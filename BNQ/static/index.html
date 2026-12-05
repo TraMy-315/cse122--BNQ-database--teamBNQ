@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BNQ — Học Cơ sở dữ liệu &amp; SQL trực quan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Lớp hiệu ứng lấp lánh theo bản phác thảo web CSDL.pdf -->
+  <div class="sparkle-bg" aria-hidden="true"></div>
+
+  <!-- Thanh điều hướng trên cùng theo bản phác thảo web CSDL.pdf -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <button class="global-menu-toggle" id="toggleGlobalMenu" type="button" aria-label="Mở thanh chức năng" aria-expanded="false" aria-controls="mainFeatureMenu">
+        <span aria-hidden="true">☰</span>
+      </button>
+      <a href="#home" class="brand" data-nav="home">
+        <svg class="brand-logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M35 8C20.5 8 10 19.2 10 33.5C10 47.8 21.5 58 35.8 58C43.5 58 50.4 54.4 55 48.6C45.5 50.8 34.5 45.2 31.2 35C27.9 24.8 32.8 14.2 42.2 10.2C39.9 8.8 37.5 8 35 8Z" fill="#FFE074" stroke="#4E2B15" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M46 14L48.2 19.8L54 22L48.2 24.2L46 30L43.8 24.2L38 22L43.8 19.8L46 14Z" fill="#FFE074" stroke="#4E2B15" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="54" cy="34" r="2.5" fill="#FFE074" stroke="#4E2B15" stroke-width="1.5"/>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-title">BNQ</span>
+          <span class="brand-sub">Cơ sở dữ liệu</span>
+        </div>
+      </a>
+
+      <div class="nav-search-wrap">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20L16.2 16.2"></path>
+          </svg>
+        </span>
+        <input id="globalSearchInput" type="search" class="nav-search" placeholder="Tìm bài giảng, SQL, khái niệm..." autocomplete="off" />
+        <div id="searchDropdown" class="search-dropdown hidden"></div>
+      </div>
+
+      <nav class="nav-links menu-collapsed" id="mainFeatureMenu" aria-label="Thanh chức năng">
+        <button class="nav-link active" data-nav="home">🏡 Trang chủ</button>
+        <button class="nav-link hidden" data-auth-required data-nav="dashboard" id="studentDashboardNavLink">🏠 Tổng quan</button>
+        <button class="nav-link hidden" data-auth-required data-nav="profile">👤 Trang cá nhân</button>
+        <button class="nav-link" data-nav="lectures">📚 Bài giảng</button>
+        <button class="nav-link hidden lecture-manager-only" data-auth-required id="menuUploadLectureBtn" type="button">📤 Tải bài giảng</button>
+        <button class="nav-link" data-nav="roadmap">🧭 Lộ trình</button>
+        <button class="nav-link" data-nav="lab">🧪 Bài tập &amp; Thực hành</button>
+        <button class="nav-link" data-nav="er">🧩 Mô hình ER</button>
+        <button class="nav-link" data-nav="sql">⚡ Thực hành SQL</button>
+        <button class="nav-link hidden" data-auth-required data-nav="summary">📊 Tổng kết</button>
+        <button class="nav-link hidden" data-auth-required data-nav="chat">💬 Trò chuyện nhóm</button>
+        <button class="nav-link" data-nav="rank">🏆 Xếp hạng</button>
+        <button class="nav-link hidden" data-auth-required id="lecturerNavLink" data-nav="lecturer">🎓 Tổng quan giảng viên</button>
+        <button class="nav-link hidden" data-auth-required id="adminNavLink" data-nav="admin">🔐 Tổng quan quản trị</button>
+      </nav>
+
+      <div class="nav-auth" id="navAuthArea">
+        <button class="btn-outline-brown" id="openLoginBtn">Đăng nhập</button>
+        <button class="btn-solid-brown" id="openRegisterBtn">Đăng ký</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="appMain" class="app-main">
+    <!-- ==================== TRANG CHỦ (Theo bản phác thảo web CSDL.pdf, trang 1 và 2) ==================== -->
+    <section id="view-home" class="view active">
+      <!-- Phần giới thiệu trang 1 -->
+      <div class="hero-section">
+        <div class="hero-media">
+          <div class="hero-cat-card">
+            <img src="catSQL.png" class="hero-image" alt="Mèo học SQL" />
+          </div>
+        </div>
+
+        <div class="hero-copy">
+          <h1 class="hero-title">Học SQL cơ sở dữ liệu từ nền tảng đến thực hành</h1>
+          <p class="hero-subtitle">Môi trường trực tuyến dành cho giảng viên, sinh viên.</p>
+          <div class="hero-actions">
+            <button class="btn-hero-cta" data-nav="lectures">Bắt đầu học</button>
+            <button class="btn-hero-secondary hidden" data-auth-required data-nav="roadmap">🗺️ Xem lộ trình</button>
+            <button class="btn-hero-secondary hidden lecture-manager-only" data-auth-required id="quickUploadTrigger">📤 Tải bài giảng của bạn</button>
+          </div>
+          <div class="hero-quick-stats" id="heroQuickStats"></div>
+        </div>
+      </div>
+
+      <!-- Giá trị nổi bật và thẻ đăng nhập nghiêng ở trang 2 -->
+      <div class="landing-split">
+        <div class="split-left">
+          <h2 class="split-title">
+            Nền tảng học tập SQL cơ sở dữ liệu trực tuyến dành cho
+            <span class="megaphone-icon" aria-hidden="true">📣</span>
+          </h2>
+          <p class="split-desc">Sinh viên, giảng viên và những người có nhu cầu tự học</p>
+          <div class="pill-benefits">
+            <div class="benefit-pill">
+              <span>+) Mở lối tư duy</span>
+              <span class="cat-badge" title="Mèo chăm chỉ">🐱</span>
+            </div>
+            <div class="benefit-pill">
+              <span>+) Học cơ sở dữ liệu từ con số 0</span>
+              <span class="cat-badge" title="Mèo nghiêm túc">😺</span>
+            </div>
+            <div class="benefit-pill">
+              <span>+) Mở ra cơ hội việc làm trong tương lai</span>
+              <span class="cat-badge" title="Mèo xịn">😼</span>
+            </div>
+          </div>
+
+          <div class="feature-mosaic">
+            <div class="mosaic-card" data-nav="lectures">
+              <div class="mosaic-icon">📚</div>
+              <h3>6 Chương BNQ Trực quan</h3>
+              <p>Chuyển thể toàn bộ slide Chương 1–6 thành bài học dễ hiểu, có sơ đồ tương tác.</p>
+            </div>
+            <div class="mosaic-card" data-nav="sql">
+              <div class="mosaic-icon">⚡</div>
+              <h3>Môi trường thực hành SQL thực tế</h3>
+              <p>Chạy SQL trực tiếp trên dữ liệu thật QLHangHoa, QLSV, COMPANY và chấm điểm ngay.</p>
+            </div>
+            <div class="mosaic-card hidden" data-auth-required data-nav="roadmap">
+              <div class="mosaic-icon">🧭</div>
+              <h3>Lộ trình Cá nhân hóa</h3>
+              <p>Chọn lộ trình mặc định 45 tiết / Cấp tốc 7 ngày hoặc tự tạo lộ trình riêng.</p>
+            </div>
+            <div class="mosaic-card hidden" data-auth-required data-nav="chat">
+              <div class="mosaic-icon">💬</div>
+              <h3>Trò chuyện nhóm &amp; Tự tải bài</h3>
+              <p>Tạo phòng học nhóm để chia sẻ SQL, hoặc tải tệp PDF/Markdown của bạn lên để học theo ý muốn.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="split-right">
+          <div class="tilted-card-wrapper">
+            <div class="tilted-backdrop"></div>
+            <div class="brown-card" id="homeAuthCard">
+              <!-- Nội dung được tạo tự động: khung đăng nhập khi là khách hoặc thẻ tiến độ khi đã đăng nhập -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TỔNG QUAN SINH VIÊN ==================== -->
+    <section id="view-dashboard" class="view">
+      <div class="student-dashboard-layout">
+        <aside class="student-dashboard-sidebar">
+          <button class="student-sidebar-menu-toggle" id="toggleStudentMenu" type="button" aria-label="Mở thanh chức năng" aria-expanded="false" aria-controls="studentSidebarNav">
+            <span aria-hidden="true">☰</span>
+          </button>
+          <nav class="student-sidebar-nav hidden" id="studentSidebarNav" aria-label="Điều hướng sinh viên">
+            <button class="student-sidebar-link" data-nav="home">🏡 Trang chủ</button>
+            <button class="student-sidebar-link" data-nav="profile">👤 Trang cá nhân</button>
+            <button class="student-sidebar-link active" data-nav="dashboard">🏠 Tổng quan</button>
+            <button class="student-sidebar-link" data-nav="lectures">📚 Bài giảng</button>
+            <button class="student-sidebar-link" data-nav="roadmap">🧭 Lộ trình</button>
+            <button class="student-sidebar-link" data-nav="lab">🧪 Bài tập &amp; Thực hành</button>
+            <button class="student-sidebar-link" data-nav="er">🧩 Mô hình ER</button>
+            <button class="student-sidebar-link" data-nav="sql">⚡ Thực hành SQL</button>
+            <button class="student-sidebar-link" data-nav="summary">📊 Kết quả học tập</button>
+            <button class="student-sidebar-link" data-nav="chat">💬 Nhóm học tập</button>
+            <button class="student-sidebar-link" data-nav="rank">🏆 Xếp hạng</button>
+          </nav>
+        </aside>
+        <div class="student-dashboard-main">
+          <div id="studentDashboard"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== KHO BÀI GIẢNG (Các chương BNQ và bài giảng do người dùng tải lên) ==================== -->
+    <section id="view-lectures" class="view">
+      <div class="view-header">
+        <div>
+          <h2 class="section-heading">📚 Kho Bài Giảng Cơ Sở Dữ Liệu</h2>
+          <p class="section-sub">Học qua nội dung trực quan; giảng viên có thể bổ sung tài liệu và bài giảng riêng.</p>
+        </div>
+        <div class="segmented-tabs">
+          <button class="seg-btn active" id="tabBnqLectures">Bài giảng BNQ (6 Chương)</button>
+          <button class="seg-btn hidden" id="tabMyLectures">Bài giảng giảng viên</button>
+        </div>
+      </div>
+
+      <!-- Khu vực A: Bài giảng BNQ có sẵn -->
+      <div id="panelBnqLectures" class="lecture-workspace">
+        <aside class="chapter-sidebar" id="chapterSidebar"></aside>
+        <div class="lecture-content" id="lectureContent"></div>
+      </div>
+
+      <!-- Khu vực B: Bài giảng riêng do người dùng tải lên -->
+      <div id="panelMyLectures" class="hidden">
+        <div class="upload-banner-card lecture-manager-only hidden">
+          <div class="upload-dropzone" id="lectureDropzone">
+            <div class="drop-icon">📤</div>
+            <h3>Tải bài giảng lên để học theo cách trực quan</h3>
+            <p>Hỗ trợ tệp <strong>.PDF, .MD, .TXT, .HTML</strong> — hoặc dán trực tiếp nội dung slide/ghi chú. BNQ sẽ tự động chia mục, làm nổi bật ghi nhớ và tạo bộ <strong>thẻ ghi nhớ</strong> ôn tập!</p>
+            <div class="upload-controls">
+              <input type="file" id="lectureFileInput" accept=".pdf,.md,.txt,.html,.htm" class="hidden" />
+              <button class="btn-solid-brown" id="pickLectureFileBtn">Chọn tệp từ máy</button>
+              <button class="btn-outline-brown" id="openPasteLectureBtn">✍️ Dán nội dung ghi chú</button>
+              <button class="btn-outline-brown" id="loadSampleLectureBtn">✨ Dùng thử mẫu Markdown</button>
+            </div>
+            <div id="uploadStatusMsg" class="upload-status"></div>
+          </div>
+        </div>
+
+        <div class="my-lectures-layout">
+          <aside class="chapter-sidebar" id="myLecturesSidebar"></aside>
+          <div class="lecture-content" id="myLectureReader"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LỘ TRÌNH HỌC TẬP (Lộ trình có sẵn và công cụ tự thiết kế) ==================== -->
+    <section id="view-roadmap" class="view">
+      <div class="view-header">
+        <div>
+          <h2 class="section-heading">🗺️ Lộ Trình Học Tập CSDL</h2>
+          <p class="section-sub">Chọn lộ trình mặc định có sẵn theo đề cương hoặc tự thiết kế lộ trình cá nhân (kết hợp bài giảng BNQ, SQL &amp; bài tự tải lên).</p>
+        </div>
+        <button class="btn-solid-brown" id="openCustomRoadmapBtn">+ Tạo lộ trình cá nhân</button>
+      </div>
+
+      <div id="roadmapGrid" class="roadmap-grid"></div>
+      <div id="activeRoadmapDetail" class="active-roadmap-panel"></div>
+    </section>
+
+    <!-- ==================== BÀI TẬP VÀ THỰC HÀNH ==================== -->
+    <section id="view-lab" class="view">
+      <div class="view-header">
+        <div>
+          <h2 class="section-heading">🧪 Bài tập &amp; Thực hành theo chương</h2>
+          <p class="section-sub">Xem bài tập giảng viên đẩy theo nhóm lớp và bài tập chuẩn theo chương, sau đó nộp trực tiếp qua nút “Nộp bài”.</p>
+        </div>
+        <button class="btn-solid-brown hidden lecture-manager-only" data-auth-required id="openPushAssignmentFromLabBtn" type="button">📤 Đẩy bài tập vào nhóm</button>
+      </div>
+      <div id="groupAssignmentsSection" class="group-assignments-section hidden"></div>
+      <div id="labExercisesContainer" class="lab-grid"></div>
+    </section>
+
+    <!-- ==================== KHÔNG GIAN THỰC HÀNH SQL ==================== -->
+    <section id="view-sql" class="view sql-view">
+      <div class="sql-app-shell">
+        <div class="sql-app-toolbar">
+          <div class="sql-toolbar-left">
+            <button class="sql-menu-button" id="sqlNewQueryBtn" type="button">＋ Truy vấn mới</button>
+            <label class="sql-database-control" for="sqlDbSelect"><span>Chủ sở hữu CSDL</span>
+              <select id="sqlDbSelect" class="pill-select">
+                <option value="QLHangHoa">QLHangHoa</option>
+                <option value="QLSV">QLSV</option>
+                <option value="COMPANY">COMPANY</option>
+              </select>
+            </label>
+          </div>
+          <div class="sql-toolbar-actions">
+            <input type="file" id="sqlImportFile" accept=".sql,text/plain" class="hidden" />
+            <button class="sql-tool-button" id="sqlRunBtn" type="button">▶ Chạy</button>
+            <button class="sql-tool-button" id="sqlExportBtn" type="button">⬇ Xuất</button>
+            <button class="sql-tool-button" id="sqlImportBtn" type="button">⬆ Nhập</button>
+            <button class="sql-tool-button" id="sqlTabSchema" type="button">▤ Cấu trúc CSDL</button>
+            <button class="sql-tool-button" id="sqlHintBtn" type="button">💡 Gợi ý</button>
+          </div>
+        </div>
+        <div class="sql-workbench">
+          <aside class="sql-left-panel">
+            <div class="sql-sidebar-heading">
+              <strong>▤ Không gian SQL</strong>
+              <span>QL</span>
+            </div>
+            <button class="mini-tab active sql-challenges-tab" id="sqlTabChallenges" type="button">Thử thách SQL</button>
+            <div id="sqlChallengeList" class="sql-sidebar-body"></div>
+            <div id="sqlSchemaViewer" class="sql-sidebar-body hidden"></div>
+          </aside>
+
+          <div class="sql-right-panel">
+            <div id="activeSqlChallengeBanner" class="challenge-banner"></div>
+            <div class="sql-editor-tabbar">
+              <div id="sqlEditorTabs" class="sql-editor-tabs"></div>
+              <span class="sql-editor-hint">SQLite · Hỗ trợ TOP n</span>
+            </div>
+            <div class="editor-box">
+              <div class="sql-editor-shell">
+                <pre id="sqlLineNumbers" class="sql-line-numbers" aria-hidden="true">1</pre>
+                <textarea id="sqlEditor" class="sql-textarea" spellcheck="false" placeholder="-- Viết câu lệnh SQL của bạn tại đây (ví dụ: SELECT ... FROM ...;)&#10;-- Khung được cố định chiều cao, khi viết dài bạn có thể lăn chuột để xem xuống dưới."></textarea>
+              </div>
+            </div>
+            <div class="sql-secondary-actions">
+              <button class="btn-outline-brown btn-sm" id="sqlShareToChatBtn">💬 Gửi câu lệnh vào trò chuyện nhóm</button>
+            </div>
+            <div id="sqlResultBox" class="sql-result-box">
+              <div class="result-placeholder">Bấm <strong>Chạy</strong> để xem kết quả và kiểm tra đáp án.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CÔNG CỤ THIẾT KẾ MÔ HÌNH ER ==================== -->
+    <section id="view-er" class="view er-view">
+      <div class="er-editor-shell">
+        <aside class="er-project-sidebar">
+          <div class="er-project-brand">BNQ <span>Mô hình ER</span></div>
+          <p class="er-sidebar-caption">KHÔNG GIAN LÀM VIỆC</p>
+          <div class="er-project-item active" aria-current="page"><span>▧</span><span>Bản vẽ cá nhân</span></div>
+          <div class="er-project-divider"></div>
+          <p class="er-sidebar-caption">MÔ HÌNH HIỆN TẠI</p>
+          <div id="erEntityList" class="er-project-entities"></div>
+          <button class="er-project-new" id="clearErModelBtn" type="button">＋ Mô hình mới</button>
+        </aside>
+
+        <aside class="er-tools">
+          <div class="er-palette-heading">
+            <h2>Hình dạng</h2>
+            <span>Thêm thành phần vào bản vẽ</span>
+          </div>
+          <div class="er-shape-palette" aria-label="Bảng hình dạng mô hình ER">
+            <button type="button" class="er-shape-tool" data-focus-er="erEntityName"><span class="er-shape-preview entity"></span>Thực thể</button>
+            <button type="button" class="er-shape-tool" data-focus-er="erRelationName"><span class="er-shape-preview relation"></span>Liên kết</button>
+            <button type="button" class="er-shape-tool" data-focus-er="erEntityAttributes"><span class="er-shape-preview attribute"></span>Thuộc tính</button>
+            <button type="button" class="er-shape-tool" data-focus-er="erCardinality"><span class="er-shape-preview cardinality">1:N</span>Lực lượng</button>
+          </div>
+          <form id="erEntityForm" class="er-form">
+            <h3>▦ Tạo thực thể</h3>
+            <label for="erEntityName">Tên thực thể</label>
+            <input id="erEntityName" class="cream-input" placeholder="Ví dụ: SINHVIEN" required />
+            <label for="erEntityAttributes">Thuộc tính (dùng dấu phẩy)</label>
+            <input id="erEntityAttributes" class="cream-input" placeholder="MaSV*, HoTen, NgaySinh" required />
+            <p class="er-help">Đánh dấu khóa chính bằng dấu * sau tên thuộc tính.</p>
+            <button type="submit" class="btn-solid-brown">＋ Thêm thực thể</button>
+          </form>
+          <form id="erRelationForm" class="er-form">
+            <h3>◇ Tạo liên kết</h3>
+            <label for="erRelationName">Tên liên kết</label>
+            <input id="erRelationName" class="cream-input" placeholder="Ví dụ: thuộc về" required />
+            <div class="er-relation-fields">
+              <label>Thực thể A<select id="erEntityA" class="cream-input" required></select></label>
+              <label>Thực thể B<select id="erEntityB" class="cream-input" required></select></label>
+            </div>
+            <label for="erCardinality">Lực lượng</label>
+            <select id="erCardinality" class="cream-input">
+              <option value="1:1">Một - Một (1:1)</option>
+              <option value="1:N" selected>Một - Nhiều (1:N)</option>
+              <option value="N:M">Nhiều - Nhiều (N:M)</option>
+            </select>
+            <p class="er-help">Với 1:N, thực thể A là phía 1 và thực thể B là phía N.</p>
+            <button type="submit" class="btn-solid-brown">＋ Thêm liên kết</button>
+          </form>
+        </aside>
+
+        <div class="er-model-panel">
+          <div class="er-canvas-toolbar">
+            <div>
+              <h2>Bản vẽ ER</h2>
+              <span id="erModelStatus">Mô hình được lưu tự động trên trình duyệt này.</span>
+            </div>
+            <div class="er-canvas-actions">
+              <button class="btn-outline-brown btn-sm" id="exportErSqlBtn">Xuất SQL</button>
+            </div>
+          </div>
+          <div id="erModelCanvas" class="er-model-canvas"></div>
+          <div id="erSqlExport" class="er-sql-export hidden">
+            <div class="er-panel-heading"><strong>Lược đồ quan hệ (SQL)</strong><div><button class="btn-outline-brown btn-sm" id="downloadErSqlBtn">Tải .sql</button> <button class="btn-outline-brown btn-sm" id="sendErSqlBtn">Mở trong SQL</button></div></div>
+            <pre id="erSqlOutput"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hộp thoại nộp bài tập -->
+    <div id="labSubmissionModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="labSubmissionTitle">
+      <div class="generic-modal-box">
+        <div class="generic-modal-head">
+          <h3 id="labSubmissionTitle">Nộp bài tập</h3>
+          <button class="modal-close-dark" id="closeLabSubmissionModal" type="button" aria-label="Đóng">✕</button>
+        </div>
+        <form id="labSubmissionForm" class="generic-modal-body">
+          <p id="labSubmissionPrompt" class="lab-submission-prompt"></p>
+          <fieldset class="lab-submission-method">
+            <legend>Hình thức nộp</legend>
+            <label><input type="radio" name="labSubmissionType" value="text" checked /> Viết bài làm</label>
+            <label><input type="radio" name="labSubmissionType" value="file" /> Tải tệp</label>
+            <label><input type="radio" name="labSubmissionType" value="link" /> Gửi liên kết</label>
+          </fieldset>
+          <label class="form-label" for="labSubmissionAnswer">Lời giải / ghi chú</label>
+          <textarea id="labSubmissionAnswer" class="cream-textarea" rows="5" maxlength="20000" placeholder="Nhập lời giải hoặc ghi chú (không bắt buộc khi nộp tệp/liên kết)..."></textarea>
+          <div id="labSubmissionFileFields" class="lab-submission-fields hidden">
+            <label class="form-label" for="labSubmissionFile">Tệp bài làm (tối đa 2 MB)</label>
+            <input id="labSubmissionFile" type="file" accept=".pdf,.doc,.docx,.zip,.png,.jpg,.jpeg,.sql,.txt,.md" />
+            <p id="labSubmissionExistingFile" class="lab-existing-file hidden"></p>
+          </div>
+          <div id="labSubmissionLinkFields" class="lab-submission-fields hidden">
+            <label class="form-label" for="labSubmissionUrl">Liên kết bài làm</label>
+            <input id="labSubmissionUrl" class="cream-input" type="url" maxlength="2048" placeholder="https://..." />
+          </div>
+          <div class="modal-footer-btns">
+            <button type="button" class="btn-outline-brown" id="cancelLabSubmission">Hủy</button>
+            <button type="submit" class="btn-solid-brown" id="submitLabAnswerBtn">Gửi bài làm</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== TỔNG KẾT VÀ PHÂN TÍCH TIẾN ĐỘ ==================== -->
+    <section id="view-summary" class="view">
+      <div class="view-header">
+        <div>
+          <h2 class="section-heading">📊 Tổng Kết Tiến Trình Học Tập</h2>
+          <p class="section-sub">Theo dõi toàn bộ mức độ hoàn thành bài giảng, điểm thực hành SQL, lộ trình hiện tại và ước tính điểm Quá trình.</p>
+        </div>
+      </div>
+      <div id="summaryDashboard"></div>
+    </section>
+
+    <!-- ==================== KHÔNG GIAN TRÒ CHUYỆN NHÓM ==================== -->
+    <section id="view-chat" class="view">
+      <div class="view-header">
+        <div>
+          <h2 class="section-heading">💬 Trò chuyện nhóm học CSDL</h2>
+          <p class="section-sub">Tạo nhóm học cùng bạn bè bằng mã mời, chia sẻ bài giảng, gửi câu lệnh SQL hoặc gõ <code>@bot</code> để hỏi trợ lý BNQ ngay trong nhóm!</p>
+        </div>
+        <div class="chat-header-actions">
+          <div class="join-code-box">
+            <input id="joinInviteInput" type="text" placeholder="Nhập mã mời (VD: BNQ101)" />
+            <button class="btn-outline-brown btn-sm" id="joinByCodeBtn">Vào nhóm</button>
+          </div>
+          <button class="btn-solid-brown" id="openCreateGroupBtn">+ Tạo nhóm học</button>
+        </div>
+      </div>
+
+      <div class="chat-workspace">
+        <aside class="chat-groups-sidebar" id="chatGroupsList"></aside>
+        <div class="chat-main-pane">
+          <div class="chat-room-header" id="chatRoomHeader"></div>
+          <div id="chatRoomAssignments" class="chat-room-assignments hidden"></div>
+          <div class="chat-messages" id="chatMessagesFeed"></div>
+          <form class="chat-composer" id="chatComposerForm">
+            <button type="button" class="btn-outline-brown btn-sm" id="attachLectureChatBtn" title="Chia sẻ bài giảng vào nhóm">📎 Bài giảng</button>
+            <input id="chatMessageInput" type="text" placeholder="Nhắn tin thảo luận với nhóm (hoặc gõ @bot 3NF / @bot JOIN / @bot tìm khóa)..." autocomplete="off" />
+            <button type="submit" class="btn-solid-brown">Gửi</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BẢNG XẾP HẠNG ==================== -->
+    <section id="view-rank" class="view">
+      <div class="view-header">
+        <div>
+          <h2 class="section-heading">🏆 Bảng Xếp Hạng Học Viên BNQ</h2>
+          <p class="section-sub">Tích lũy XP khi hoàn thành bài giảng, giải bài tập và thực hành, vượt thử thách SQL và tải tài liệu học tập.</p>
+        </div>
+      </div>
+      <div id="leaderboardContainer" class="leaderboard-card"></div>
+    </section>
+
+    <section id="view-lecturer" class="view">
+      <div class="view-header">
+        <div>
+          <h2 class="section-heading">🎓 Không gian quản lý giảng dạy</h2>
+          <p class="section-sub">Quản lý sinh viên, theo dõi tiến độ, trao đổi nhóm và tải bài giảng.</p>
+        </div>
+      </div>
+      <div id="lecturerDashboard"></div>
+    </section>
+
+    <section id="view-admin" class="view admin-view">
+      <header class="admin-page-header">
+        <div>
+          <span class="admin-eyebrow">BNQ · BẢNG ĐIỀU KHIỂN QUẢN TRỊ</span>
+          <h2>Quản trị hệ thống</h2>
+          <p>Quản lý tài khoản và theo dõi tổng quan nền tảng học tập.</p>
+        </div>
+        <span class="admin-access-badge"><i></i> Khu vực quản trị</span>
+      </header>
+      <div class="admin-dashboard-layout">
+        <aside class="admin-sidebar">
+          <strong>QUẢN LÝ</strong>
+          <a href="#adminOverview">▦ Tổng quan</a>
+          <a href="#adminUserManagement">♙ Tài khoản người dùng</a>
+          <div class="admin-sidebar-note">Vai trò chỉ được cấp bởi quản trị viên.</div>
+        </aside>
+        <div id="adminDashboard" class="admin-dashboard-content"></div>
+      </div>
+    </section>
+
+    <section id="view-profile" class="view">
+      <div class="view-header">
+        <div>
+          <h2 class="section-heading">👤 Trang cá nhân</h2>
+          <p class="section-sub">Quản lý thông tin tài khoản và xem tiến độ học tập của bạn.</p>
+        </div>
+      </div>
+      <div class="profile-layout">
+        <section class="profile-summary-card" aria-label="Thông tin tài khoản">
+          <div class="profile-avatar" id="profileAvatar">H</div>
+          <h3 id="profileDisplayName">Học viên</h3>
+          <p id="profileUsername">@username</p>
+          <span class="profile-role" id="profileRole">Sinh viên</span>
+          <p class="profile-note">Tên tài khoản và vai trò do hệ thống quản lý, không thể chỉnh sửa tại đây.</p>
+        </section>
+        <div class="profile-main">
+          <form id="profileForm" class="profile-form-card">
+            <h3>Thông tin cá nhân</h3>
+            <div class="profile-form-grid">
+              <label class="profile-field">
+                <span>Họ và tên</span>
+                <input id="profileFullName" class="cream-input" type="text" maxlength="100" required />
+              </label>
+              <label class="profile-field">
+                <span>Email</span>
+                <input id="profileEmail" class="cream-input" type="email" maxlength="254" required />
+              </label>
+              <label class="profile-field">
+                <span>Tên tài khoản</span>
+                <input id="profileUsernameInput" class="cream-input" type="text" readonly />
+              </label>
+              <label class="profile-field">
+                <span>Vai trò</span>
+                <input id="profileRoleInput" class="cream-input" type="text" readonly />
+              </label>
+            </div>
+            <div class="profile-form-footer">
+              <p>Thay đổi họ tên hoặc email sẽ cập nhật thông tin hiển thị trên BNQ.</p>
+              <button class="btn-solid-brown" id="saveProfileBtn" type="submit">Lưu thay đổi</button>
+            </div>
+          </form>
+          <section class="profile-progress-card" aria-label="Tiến độ học tập">
+            <h3>Tiến độ học tập</h3>
+            <div class="profile-stats">
+              <article><span>Điểm tích lũy</span><strong id="profileXp">0 XP</strong></article>
+              <article><span>Chuỗi học tập</span><strong id="profileStreak">0 ngày</strong></article>
+              <article><span>Chương đã học</span><strong id="profileChapters">0</strong></article>
+              <article><span>Bài SQL hoàn thành</span><strong id="profileSql">0</strong></article>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== HỘP THOẠI (Đăng nhập theo trang 3 của bản phác thảo web CSDL.pdf và các công cụ) ==================== -->
+  <div id="authModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="auth-modal-box">
+      <button class="modal-close" id="closeAuthModal" aria-label="Đóng">✕</button>
+      <div class="auth-modal-tabs">
+        <button class="auth-tab" id="modalTabLogin">Đăng nhập</button>
+        <button class="auth-tab active" id="modalTabRegister">Đăng ký</button>
+      </div>
+      <div class="auth-modal-body">
+        <p class="auth-modal-lead" id="authModalLead">Đăng ký tài khoản mới</p>
+        <div class="oauth-row">
+          <button class="oauth-btn" data-oauth="Google" title="Tiếp tục với Google">
+            <svg width="24" height="24" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.9-5.4 3.9-3.2 0-5.9-2.7-5.9-6s2.7-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.8 9.1-9.2 0-.6-.1-1.1-.2-1.6H12z"/></svg>
+          </button>
+          <button class="oauth-btn" data-oauth="Microsoft" title="Tiếp tục với Microsoft">
+            <svg width="22" height="22" viewBox="0 0 22 22"><rect x="1" y="1" width="9" height="9" fill="#F25022"/><rect x="12" y="1" width="9" height="9" fill="#7FBA00"/><rect x="1" y="12" width="9" height="9" fill="#00A4EF"/><rect x="12" y="12" width="9" height="9" fill="#FFB900"/></svg>
+          </button>
+          <button class="oauth-btn" data-oauth="GitHub" title="Tiếp tục với GitHub">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="#111827"><path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.9 1.57 2.35 1.12 2.92.85.09-.67.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.64 1.03 2.76 0 3.94-2.34 4.8-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.6.69.49A10.22 10.22 0 0 0 22 12.23C22 6.58 17.52 2 12 2z"/></svg>
+          </button>
+        </div>
+        <div class="or-divider"><span>---------- Hoặc ----------</span></div>
+        <form id="modalAuthForm">
+          <input id="modalAuthUsername" class="modal-input" type="text" placeholder="Tên tài khoản" required />
+          <input id="modalAuthEmail" class="modal-input" type="email" placeholder="Email" />
+          <input id="modalAuthPassword" class="modal-input" type="password" placeholder="Mật khẩu" required />
+          <label class="remember-account" id="modalRememberAccountWrap">
+            <input id="modalRememberAccount" type="checkbox" checked />
+            <span>Ghi nhớ tài khoản trên thiết bị này</span>
+          </label>
+          <label for="modalAuthRole" id="modalAuthRoleLabel" class="auth-role-label">Bạn đăng ký với vai trò</label>
+          <select id="modalAuthRole" class="modal-input auth-role-select">
+            <option value="student" selected>Sinh viên</option>
+            <option value="lecturer">Giảng viên</option>
+          </select>
+          <div id="modalAuthError" class="auth-error hidden"></div>
+          <button type="submit" class="btn-blue-auth" id="modalAuthSubmitBtn">Đăng ký</button>
+        </form>
+        <p class="auth-switch-hint" id="authSwitchHint">
+          Bạn đã có tài khoản? <a href="#" id="switchAuthLink">Đăng nhập</a>
+        </p>
+        <button type="button" class="btn-guest-entry" id="continueAsGuestBtn">Tiếp tục với tư cách khách</button>
+        <p class="guest-entry-hint">Xem bài giảng và thử SQL mà không cần tạo tài khoản.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hộp thoại tự thiết kế lộ trình học -->
+  <div id="customRoadmapModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="generic-modal-box">
+      <div class="generic-modal-head">
+        <h3>🧭 Tạo Lộ Trình Học Tập Cá Nhân</h3>
+        <button class="modal-close-dark" id="closeRoadmapModal">✕</button>
+      </div>
+      <form id="customRoadmapForm" class="generic-modal-body">
+        <label class="form-label">Tên lộ trình của bạn</label>
+        <input id="rmNameInput" class="cream-input" type="text" placeholder="VD: Ôn thi giữa kỳ trong 2 tuần" required />
+        <label class="form-label">Mục tiêu &amp; ghi chú</label>
+        <input id="rmDescInput" class="cream-input" type="text" placeholder="VD: Tập trung ER, Đại số quan hệ và 5 bài SQL" />
+        <label class="form-label">Chọn nhanh khung thời gian</label>
+        <div class="rm-duration-presets" id="rmDurationPresets">
+          <button type="button" class="rm-preset-chip" data-dur="7" data-unit="day">🔥 7 ngày (Cấp tốc)</button>
+          <button type="button" class="rm-preset-chip active" data-dur="4" data-unit="week">⚡ 4 tuần (Tiêu chuẩn)</button>
+          <button type="button" class="rm-preset-chip" data-dur="3" data-unit="month">📘 3 tháng (Học kỳ)</button>
+          <button type="button" class="rm-preset-chip" data-dur="1" data-unit="year">🏆 1 năm (Chuyên sâu)</button>
+        </div>
+        <label class="form-label">Thời gian dự kiến (Ngày / Tuần / Tháng / Năm)</label>
+        <div class="rm-duration-row">
+          <input id="rmDurationInput" class="cream-input" type="number" min="1" max="52" value="4" required />
+          <select id="rmUnitSelect" class="cream-input" aria-label="Đơn vị thời gian lộ trình">
+            <option value="day">Ngày</option>
+            <option value="week" selected>Tuần</option>
+            <option value="month">Tháng</option>
+            <option value="year">Năm</option>
+          </select>
+        </div>
+        <div id="rmSchedulePreview" class="rm-schedule-preview"></div>
+        <label class="form-label">Chọn các chặng học (bao gồm cả bài bạn tự tải lên):</label>
+        <div id="rmStepPicker" class="step-picker-list"></div>
+        <div class="modal-footer-btns">
+          <button type="button" class="btn-outline-brown" id="cancelRoadmapModal">Hủy</button>
+          <button type="submit" class="btn-solid-brown">Lưu &amp; Kích hoạt lộ trình</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hộp thoại dán hoặc tạo bài giảng riêng -->
+  <div id="pasteLectureModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="generic-modal-box">
+      <div class="generic-modal-head">
+        <h3>✍️ Tạo / Dán Nội Dung Bài Giảng Cá Nhân</h3>
+        <button class="modal-close-dark" id="closePasteModal">✕</button>
+      </div>
+      <form id="pasteLectureForm" class="generic-modal-body">
+        <label class="form-label">Tên bài giảng</label>
+        <input id="pasteLecTitle" class="cream-input" type="text" placeholder="VD: Ghi chú ôn thi SQL Server & Trigger" required />
+        <label class="form-label">Nội dung bài giảng (dùng # cho tiêu đề mục, - cho ý chính)</label>
+        <textarea id="pasteLecBody" class="cream-textarea" rows="10" placeholder="# 1. Khái niệm khung nhìn (VIEW) trong SQL&#10;- VIEW: Bảng ảo được tạo từ câu lệnh SELECT&#10;- Lưu ý: VIEW giúp bảo mật cột nhạy cảm..." required></textarea>
+        <div class="modal-footer-btns">
+          <button type="button" class="btn-outline-brown" id="cancelPasteModal">Hủy</button>
+          <button type="submit" class="btn-solid-brown">Tạo bài học &amp; thẻ ghi nhớ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hộp thoại tạo nhóm trò chuyện -->
+  <div id="createGroupModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="generic-modal-box">
+      <div class="generic-modal-head">
+        <h3>💬 Tạo Nhóm Học Tập Mới</h3>
+        <button class="modal-close-dark" id="closeGroupModal">✕</button>
+      </div>
+      <form id="createGroupForm" class="generic-modal-body">
+        <label class="form-label">Tên nhóm học</label>
+        <input id="grpNameInput" class="cream-input" type="text" placeholder="VD: Nhóm BTL Quản lý Thư viện" required />
+        <label class="form-label">Chủ đề trọng tâm</label>
+        <input id="grpTopicInput" class="cream-input" type="text" placeholder="VD: Mô hình ER & Chuẩn hóa 3NF" />
+        <label class="form-label">Mô tả ngắn</label>
+        <input id="grpDescInput" class="cream-input" type="text" placeholder="Trao đổi bài tập lớn và test câu lệnh SQL" />
+        <div class="modal-footer-btns">
+          <button type="button" class="btn-outline-brown" id="cancelGroupModal">Hủy</button>
+          <button type="submit" class="btn-solid-brown">Tạo nhóm &amp; Lấy mã mời</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hộp thoại giảng viên đẩy bài tập vào nhóm -->
+  <div id="pushAssignmentModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="generic-modal-box">
+      <div class="generic-modal-head">
+        <h3>📤 Đẩy Bài Tập Cho Nhóm Lớp</h3>
+        <button class="modal-close-dark" id="closePushAsgModal" type="button">✕</button>
+      </div>
+      <form id="pushAssignmentForm" class="generic-modal-body">
+        <label class="form-label" for="asgGroupSelect">Chọn nhóm lớp nhận bài tập</label>
+        <select id="asgGroupSelect" class="cream-input" required></select>
+        <label class="form-label" for="asgTitleInput">Tiêu đề bài tập</label>
+        <input id="asgTitleInput" class="cream-input" type="text" placeholder="VD: Bài tập tuần 3 — Chuẩn hóa 3NF & Truy vấn SQL" required />
+        <div class="rm-duration-row">
+          <div>
+            <label class="form-label" for="asgChapterInput">Chương / Chủ đề</label>
+            <input id="asgChapterInput" class="cream-input" type="text" placeholder="VD: Chương 4 · SQL" value="Bài tập nhóm" />
+          </div>
+          <div>
+            <label class="form-label" for="asgDueDateInput">Hạn nộp (tùy chọn)</label>
+            <input id="asgDueDateInput" class="cream-input" type="date" />
+          </div>
+        </div>
+        <label class="form-label" for="asgDescInput">Bối cảnh / Dữ liệu đề bài (tùy chọn)</label>
+        <textarea id="asgDescInput" class="cream-textarea" rows="3" placeholder="VD: Sử dụng CSDL QLHangHoa hoặc lược đồ quan hệ R(A,B,C,D)..."></textarea>
+        <label class="form-label" for="asgQuestionInput">Yêu cầu sinh viên thực hiện</label>
+        <textarea id="asgQuestionInput" class="cream-textarea" rows="4" placeholder="VD: Viết câu lệnh SQL thống kê tổng doanh thu từng khách hàng và nộp file .sql hoặc lời giải." required></textarea>
+        <label class="form-label" for="asgXpInput">Điểm thưởng XP</label>
+        <input id="asgXpInput" class="cream-input" type="number" min="10" max="200" value="50" />
+        <div class="modal-footer-btns">
+          <button type="button" class="btn-outline-brown" id="cancelPushAsgModal">Hủy</button>
+          <button type="submit" class="btn-solid-brown">📤 Đẩy bài tập vào nhóm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hộp thoại giảng viên xem bài nộp sinh viên -->
+  <div id="viewSubmissionsModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="generic-modal-box">
+      <div class="generic-modal-head">
+        <h3 id="viewSubmissionsTitle">📋 Danh sách bài nộp sinh viên</h3>
+        <button class="modal-close-dark" id="closeViewSubsModal" type="button">✕</button>
+      </div>
+      <div id="viewSubmissionsBody" class="generic-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Hộp thoại xem tài liệu PDF gốc -->
+  <div id="pdfViewerModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="pdf-modal-box">
+      <div class="generic-modal-head">
+        <h3 id="pdfModalTitle">📄 Slide gốc BNQ</h3>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <a id="downloadPdfBtn" class="btn-outline-brown btn-sm" href="#" download style="text-decoration:none;">⬇️ Tải xuống</a>
+          <a id="openPdfNewTabBtn" class="btn-outline-brown btn-sm" href="#" target="_blank" rel="noopener" style="text-decoration:none;">↗️ Mở trang mới</a>
+          <button class="modal-close-dark" id="closePdfModal">✕</button>
+        </div>
+      </div>
+      <iframe id="pdfModalFrame" class="pdf-iframe" title="Xem tài liệu PDF gốc"></iframe>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/sql-engine.js"></script>
+  <script src="diagrams.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
