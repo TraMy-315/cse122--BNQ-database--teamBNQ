@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BNQ Giảng viên — Bảng điều khiển</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../../static/css/styles.css" />
+  <link rel="stylesheet" href="../../static/css/responsive.css" />
+  <link rel="stylesheet" href="../../static/css/lms.css" />
+  <link rel="stylesheet" href="teacher.css" />
+</head>
+<body class="teacher-body">
+  <div class="sparkle-bg" aria-hidden="true"></div>
+  <div id="teacherHeaderHost"></div>
+
+  <main class="teacher-main">
+    <section class="teacher-hero">
+      <div>
+        <span class="teacher-eyebrow"><i class="bi bi-easel2-fill"></i> MÀN HÌNH 9 · BẢNG ĐIỀU KHIỂN GIẢNG VIÊN</span>
+        <h1>Tổng quan lớp học &amp; Mức độ thực hành ER / SQL</h1>
+        <p>Theo dõi tiến độ hoàn thành 6 chương CSDL, mức độ luyện tập mô hình ER và truy vấn SQL của sinh viên theo từng lớp.</p>
+      </div>
+      <div class="lms-actions">
+        <span class="teacher-crud-badge">CRUD: R</span>
+        <select id="dashClassFilter" class="cream-input" aria-label="Chọn lớp học" style="min-width:220px;">
+          <option value="all">Tất cả lớp đang phụ trách</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="lms-kpi-grid" id="dashKpiGrid"></section>
+
+    <section class="teacher-quick-grid">
+      <a class="teacher-quick-card" href="teacher-schema-builder.html">
+        <span class="q-icon"><i class="bi bi-diagram-3-fill"></i></span>
+        <strong>Xây schema mẫu</strong>
+        <small>Dựng bảng, khóa chính/ngoại và quan hệ 1:N, N:M cho học liệu và bài tập.</small>
+      </a>
+      <a class="teacher-quick-card" href="teacher-exercise-build.html">
+        <span class="q-icon"><i class="bi bi-journal-code"></i></span>
+        <strong>Xây bài tập CSDL</strong>
+        <small>Tạo, chỉnh sửa và quản lý bài tập SQL ngắn &amp; chuẩn hóa dài kèm đáp án mẫu.</small>
+      </a>
+      <a class="teacher-quick-card" href="teacher-grading.html">
+        <span class="q-icon"><i class="bi bi-check2-square"></i></span>
+        <strong>Chấm bài &amp; Nhận xét</strong>
+        <small>Xem bài nộp sinh viên, chấm điểm và gắn thẻ lỗi thiết kế CSDL thường gặp.</small>
+      </a>
+      <a class="teacher-quick-card" href="teacher-class-analysis.html">
+        <span class="q-icon"><i class="bi bi-bar-chart-line-fill"></i></span>
+        <strong>Phân tích năng lực lớp</strong>
+        <small>Báo cáo biểu đồ năng lực SQL / ER chi tiết theo từng chương từ 1 đến 6.</small>
+      </a>
+    </section>
+
+    <section class="lms-card">
+      <div class="lms-card-head">
+        <h3><i class="bi bi-book-half me-1"></i> Tiến độ 6 chương CSDL &amp; Mức độ thực hành ER / SQL</h3>
+        <a href="teacher-class-analysis.html" class="btn-outline-brown btn-sm" style="text-decoration:none;">Xem báo cáo chuyên sâu →</a>
+      </div>
+      <div class="lms-table-wrap">
+        <table class="lms-table">
+          <thead>
+            <tr>
+              <th>Chương</th>
+              <th>Nội dung trọng tâm</th>
+              <th>Hoàn thành bài giảng</th>
+              <th>Mức thực hành ER</th>
+              <th>Mức thực hành SQL</th>
+              <th>Đánh giá chung</th>
+            </tr>
+          </thead>
+          <tbody id="dashChapterRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="lms-card">
+      <div class="lms-card-head">
+        <h3><i class="bi bi-people-fill me-1"></i> Theo dõi thực hành ER / SQL từng sinh viên</h3>
+        <div class="lms-toolbar" style="margin-bottom:0;">
+          <input id="dashStudentSearch" type="search" placeholder="Tìm tên hoặc tài khoản SV..." />
+          <select id="dashActivityFilter">
+            <option value="all">Tất cả mức độ</option>
+            <option value="good">Tiến độ tốt (≥ 4 chương)</option>
+            <option value="warn">Cần nhắc nhở (&lt; 4 chương)</option>
+          </select>
+        </div>
+      </div>
+      <div class="lms-table-wrap">
+        <table class="lms-table">
+          <thead>
+            <tr>
+              <th>Sinh viên</th>
+              <th>Lớp</th>
+              <th>Chương đã học</th>
+              <th>Thực hành ER</th>
+              <th>Thực hành SQL</th>
+              <th>XP tích lũy</th>
+              <th>Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody id="dashStudentRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="teacher-common.js"></script>
+  <script>
+    (function () {
+      const T = window.BNQTeacher;
+      T.renderHeader("teacher-dashboard.html");
+
+      const classSel = document.getElementById("dashClassFilter");
+      const searchInput = document.getElementById("dashStudentSearch");
+      const activitySel = document.getElementById("dashActivityFilter");
+
+      T.CLASSES.forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = `[${c.id}] ${c.name}`;
+        classSel.appendChild(opt);
+      });
+
+      function getFilteredAnalytics(classId) {
+        if (classId !== "all" && T.CHAPTER_ANALYTICS[classId]) {
+          return T.CHAPTER_ANALYTICS[classId];
+        }
+        const lists = Object.values(T.CHAPTER_ANALYTICS);
+        return T.CHAPTERS.map((ch, idx) => {
+          const avg = (key) => Math.round(lists.reduce((s, arr) => s + arr[idx][key], 0) / lists.length);
+          return {
+            chapterId: ch.id,
+            completion: avg("completion"),
+            sqlAvg: avg("sqlAvg"),
+            erAvg: avg("erAvg"),
+          };
+        });
+      }
+
+      function render() {
+        const cid = classSel.value;
+        const students = T.STUDENTS.filter((s) => cid === "all" || s.classId === cid);
+        const subs = T.getSubmissions().filter((s) => cid === "all" || s.classId === cid);
+        const pendingSubs = subs.filter((s) => s.status === "pending").length;
+        const analytics = getFilteredAnalytics(cid);
+
+        const avgCompletion = Math.round(analytics.reduce((a, b) => a + b.completion, 0) / analytics.length);
+        const avgEr = Math.round(analytics.reduce((a, b) => a + b.erAvg, 0) / analytics.length);
+        const avgSql = Math.round(analytics.reduce((a, b) => a + b.sqlAvg, 0) / analytics.length);
+
+        document.getElementById("dashKpiGrid").innerHTML = `
+          <div class="lms-kpi-card"><span>Tổng sinh viên theo dõi</span><strong>${students.length}</strong><small>${cid === "all" ? T.CLASSES.length + " lớp học phần" : cid}</small></div>
+          <div class="lms-kpi-card"><span>Hoàn thành chương TB</span><strong>${avgCompletion}%</strong><small>Trên 6 chương BNQ</small></div>
+          <div class="lms-kpi-card"><span>Mức thực hành ER</span><strong>${avgEr}%</strong><small>Vẽ &amp; chuyển đổi lược đồ</small></div>
+          <div class="lms-kpi-card"><span>Mức thực hành SQL</span><strong>${avgSql}%</strong><small>DDL, SELECT, JOIN, GROUP BY</small></div>
+          <div class="lms-kpi-card ${pendingSubs > 0 ? "warn" : ""}"><span>Bài nộp chờ chấm</span><strong>${pendingSubs}</strong><small><a href="teacher-grading.html" style="color:#8A5400;font-weight:700;">Mở bàn chấm bài →</a></small></div>
+        `;
+
+        document.getElementById("dashChapterRows").innerHTML = analytics.map((row) => {
+          const ch = T.CHAPTERS.find((c) => c.id === row.chapterId);
+          const level = (row.erAvg + row.sqlAvg) / 2;
+          const badge = level >= 78
+            ? '<span class="lms-badge green">Vững kiến thức</span>'
+            : level >= 65
+              ? '<span class="lms-badge amber">Đang tiến bộ</span>'
+              : '<span class="lms-badge red">Cần ôn tập thêm</span>';
+          return `
+            <tr>
+              <td><strong>${T.escHtml(ch.code)}</strong></td>
+              <td>${T.escHtml(ch.name)}</td>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="bnq-progress" style="flex:1;"><div class="bnq-progress-bar" style="width:${row.completion}%"></div></div>
+                  <strong>${row.completion}%</strong>
+                </div>
+              </td>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="bnq-progress" style="flex:1;"><div class="bnq-progress-bar er" style="width:${row.erAvg}%"></div></div>
+                  <strong>${row.erAvg}%</strong>
+                </div>
+              </td>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="bnq-progress" style="flex:1;"><div class="bnq-progress-bar sql" style="width:${row.sqlAvg}%"></div></div>
+                  <strong>${row.sqlAvg}%</strong>
+                </div>
+              </td>
+              <td>${badge}</td>
+            </tr>`;
+        }).join("");
+
+        const q = searchInput.value.trim().toLowerCase();
+        const act = activitySel.value;
+        const visibleStudents = students.filter((s) => {
+          const matchQ = !q || `${s.fullName} ${s.username} ${s.classId}`.toLowerCase().includes(q);
+          const matchAct = act === "all" || (act === "good" ? s.chaptersDone >= 4 : s.chaptersDone < 4);
+          return matchQ && matchAct;
+        });
+
+        document.getElementById("dashStudentRows").innerHTML = visibleStudents.length
+          ? visibleStudents.map((s) => {
+              const erPct = Math.round((s.erDone / s.erTotal) * 100);
+              const sqlPct = Math.round((s.sqlDone / s.sqlTotal) * 100);
+              const statusBadge = s.chaptersDone >= 4
+                ? '<span class="lms-badge green">Tích cực</span>'
+                : s.chaptersDone >= 2
+                  ? '<span class="lms-badge amber">Chậm tiến độ</span>'
+                  : '<span class="lms-badge red">Cần hỗ trợ</span>';
+              return `
+                <tr>
+                  <td><strong>${T.escHtml(s.fullName)}</strong><br/><small>@${T.escHtml(s.username)}</small></td>
+                  <td><span class="lms-badge blue">${T.escHtml(s.classId)}</span></td>
+                  <td><strong>${s.chaptersDone}/6</strong> chương</td>
+                  <td>${s.erDone}/${s.erTotal} bài (${erPct}%)</td>
+                  <td>${s.sqlDone}/${s.sqlTotal} bài (${sqlPct}%)</td>
+                  <td><strong>${s.xp} XP</strong></td>
+                  <td>${statusBadge}</td>
+                </tr>`;
+            }).join("")
+          : '<tr><td colspan="7" class="lms-empty">Không tìm thấy sinh viên phù hợp bộ lọc.</td></tr>';
+      }
+
+      classSel.addEventListener("change", render);
+      searchInput.addEventListener("input", render);
+      activitySel.addEventListener("change", render);
+      render();
+    })();
+  </script>
+</body>
+</html>

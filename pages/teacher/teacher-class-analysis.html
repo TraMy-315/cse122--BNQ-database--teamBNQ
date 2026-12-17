@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BNQ Giảng viên — Phân tích lớp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../../static/css/styles.css" />
+  <link rel="stylesheet" href="../../static/css/responsive.css" />
+  <link rel="stylesheet" href="../../static/css/lms.css" />
+  <link rel="stylesheet" href="teacher.css" />
+</head>
+<body class="teacher-body">
+  <div class="sparkle-bg" aria-hidden="true"></div>
+  <div id="teacherHeaderHost"></div>
+
+  <main class="teacher-main">
+    <section class="teacher-hero">
+      <div>
+        <span class="teacher-eyebrow"><i class="bi bi-bar-chart-line-fill"></i> MÀN HÌNH 13 · PHÂN TÍCH LỚP</span>
+        <h1>Báo cáo năng lực SQL / ER theo từng chương</h1>
+        <p>Đánh giá trực quan điểm mạnh, điểm yếu và các lỗi phổ biến của lớp qua 6 chương Cơ sở dữ liệu để điều chỉnh kế hoạch ôn tập.</p>
+      </div>
+      <div class="lms-actions">
+        <span class="teacher-crud-badge">CRUD: R</span>
+        <select id="analysisClassSel" aria-label="Chọn lớp phân tích" style="min-width:220px;"></select>
+        <button id="exportCsvBtn" class="btn-solid-brown btn-sm" type="button"><i class="bi bi-filetype-csv me-1"></i> Xuất báo cáo CSV</button>
+      </div>
+    </section>
+
+    <section class="lms-kpi-grid" id="analysisKpis"></section>
+
+    <!-- Biểu đồ cột đôi SQL vs ER theo 6 chương -->
+    <section class="lms-card">
+      <div class="lms-card-head">
+        <h3><i class="bi bi-bar-chart-steps me-1"></i> Biểu đồ đối chiếu năng lực SQL &amp; ER qua 6 chương</h3>
+        <div class="dual-chart-legend">
+          <span><i class="legend-dot sql"></i>Năng lực SQL (%)</span>
+          <span><i class="legend-dot er"></i>Năng lực ER / Thiết kế (%)</span>
+        </div>
+      </div>
+      <div id="dualChapterChart" class="dual-chart-wrap"></div>
+    </section>
+
+    <!-- Bảng ma trận phân tích theo từng chương -->
+    <section class="lms-card">
+      <div class="lms-card-head">
+        <h3><i class="bi bi-table me-1"></i> Ma trận năng lực &amp; Lỗi phổ biến theo từng chương</h3>
+      </div>
+      <div class="lms-table-wrap">
+        <table class="lms-table">
+          <thead>
+            <tr>
+              <th>Chương</th>
+              <th>Hoàn thành</th>
+              <th>Năng lực SQL</th>
+              <th>Năng lực ER</th>
+              <th>Lỗi phổ biến nhất của lớp</th>
+              <th>Đề xuất điều chỉnh giảng dạy</th>
+            </tr>
+          </thead>
+          <tbody id="analysisMatrixRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Phân nhóm sinh viên -->
+    <div class="teacher-split-equal">
+      <section class="lms-card">
+        <div class="lms-card-head">
+          <h3><i class="bi bi-exclamation-triangle-fill me-1" style="color:#B91C1C;"></i> Nhóm sinh viên cần hỗ trợ thêm</h3>
+        </div>
+        <div id="atRiskList" class="lms-item-list"></div>
+      </section>
+
+      <section class="lms-card">
+        <div class="lms-card-head">
+          <h3><i class="bi bi-trophy-fill me-1" style="color:#C27803;"></i> Nhóm sinh viên nổi bật (SQL &amp; ER)</h3>
+        </div>
+        <div id="topPerformersList" class="lms-item-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="teacher-common.js"></script>
+  <script>
+    (function () {
+      const T = window.BNQTeacher;
+      T.renderHeader("teacher-class-analysis.html");
+
+      const classSel = document.getElementById("analysisClassSel");
+      T.CLASSES.forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = `[${c.id}] ${c.name}`;
+        classSel.appendChild(opt);
+      });
+
+      function render() {
+        const cid = classSel.value;
+        const rows = T.CHAPTER_ANALYTICS[cid] || T.CHAPTER_ANALYTICS["CSDL-K65-01"];
+        const students = T.STUDENTS.filter((s) => s.classId === cid);
+
+        const avgSql = Math.round(rows.reduce((a, r) => a + r.sqlAvg, 0) / rows.length);
+        const avgEr = Math.round(rows.reduce((a, r) => a + r.erAvg, 0) / rows.length);
+        const sorted = [...rows].sort((a, b) => (b.sqlAvg + b.erAvg) - (a.sqlAvg + a.erAvg));
+        const bestCh = T.CHAPTERS.find((c) => c.id === sorted[0].chapterId);
+        const weakCh = T.CHAPTERS.find((c) => c.id === sorted[sorted.length - 1].chapterId);
+
+        document.getElementById("analysisKpis").innerHTML = `
+          <div class="lms-kpi-card"><span>Năng lực SQL trung bình</span><strong>${avgSql}%</strong><small>Lớp ${T.escHtml(cid)}</small></div>
+          <div class="lms-kpi-card"><span>Năng lực ER trung bình</span><strong>${avgEr}%</strong><small>Mô hình hóa &amp; chuẩn hóa</small></div>
+          <div class="lms-kpi-card"><span>Chương vững nhất</span><strong>${T.escHtml(bestCh.code)}</strong><small>${T.escHtml(bestCh.name)}</small></div>
+          <div class="lms-kpi-card danger"><span>Chương cần ôn tập</span><strong>${T.escHtml(weakCh.code)}</strong><small>${T.escHtml(weakCh.name)}</small></div>
+        `;
+
+        document.getElementById("dualChapterChart").innerHTML = rows.map((r) => {
+          const ch = T.CHAPTERS.find((c) => c.id === r.chapterId);
+          return `
+            <div class="dual-chart-group">
+              <div class="dual-bars">
+                <div class="dual-bar-col">
+                  <span class="lms-bar-val">${r.sqlAvg}%</span>
+                  <div class="dual-bar-fill sql" style="height:${Math.max(10, Math.round(r.sqlAvg * 1.25))}px;" title="SQL: ${r.sqlAvg}%"></div>
+                </div>
+                <div class="dual-bar-col">
+                  <span class="lms-bar-val">${r.erAvg}%</span>
+                  <div class="dual-bar-fill er" style="height:${Math.max(10, Math.round(r.erAvg * 1.25))}px;" title="ER: ${r.erAvg}%"></div>
+                </div>
+              </div>
+              <strong style="font-size:0.82rem;color:#4E2B15;">${T.escHtml(ch.code)}</strong>
+            </div>`;
+        }).join("");
+
+        document.getElementById("analysisMatrixRows").innerHTML = rows.map((r) => {
+          const ch = T.CHAPTERS.find((c) => c.id === r.chapterId);
+          return `
+            <tr>
+              <td><strong>${T.escHtml(ch.code)}</strong><br/><small style="color:#7D5A3C;">${T.escHtml(ch.name)}</small></td>
+              <td><strong>${r.completion}%</strong></td>
+              <td><span class="lms-badge ${r.sqlAvg >= 75 ? "green" : r.sqlAvg >= 65 ? "amber" : "red"}">${r.sqlAvg}%</span></td>
+              <td><span class="lms-badge ${r.erAvg >= 75 ? "green" : r.erAvg >= 65 ? "amber" : "red"}">${r.erAvg}%</span></td>
+              <td>${T.escHtml(r.commonError)}</td>
+              <td>${T.escHtml(r.action)}</td>
+            </tr>`;
+        }).join("");
+
+        const atRisk = students.filter((s) => s.avgSql < 6.5 || s.avgEr < 6.5);
+        document.getElementById("atRiskList").innerHTML = atRisk.length
+          ? atRisk.map((s) => `
+              <div class="lms-item-card">
+                <div class="lms-item-top">
+                  <strong>${T.escHtml(s.fullName)} (@${T.escHtml(s.username)})</strong>
+                  <span class="lms-badge red">SQL ${s.avgSql} · ER ${s.avgEr}</span>
+                </div>
+                <small>Hoàn thành ${s.chaptersDone}/6 chương · Gợi ý giao thêm bài SQL ngắn Chương 4 và bài chuẩn hóa Chương 5.</small>
+              </div>`).join("")
+          : '<div class="lms-empty">Không có sinh viên nào ở nhóm cảnh báo trong lớp này.</div>';
+
+        const top = students.filter((s) => s.avgSql >= 8.0 && s.avgEr >= 7.5);
+        document.getElementById("topPerformersList").innerHTML = top.length
+          ? top.map((s) => `
+              <div class="lms-item-card">
+                <div class="lms-item-top">
+                  <strong>${T.escHtml(s.fullName)} (@${T.escHtml(s.username)})</strong>
+                  <span class="lms-badge green">SQL ${s.avgSql} · ER ${s.avgEr}</span>
+                </div>
+                <small>Hoàn thành ${s.chaptersDone}/6 chương · ${s.xp} XP · Có thể làm nhóm trưởng hỗ trợ thực hành.</small>
+              </div>`).join("")
+          : '<div class="lms-empty">Chưa có sinh viên đạt mốc xuất sắc.</div>';
+      }
+
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const cid = classSel.value;
+        const rows = T.CHAPTER_ANALYTICS[cid] || [];
+        const header = "Lop,Chuong,TenChuong,HoanThanh(%),NangLucSQL(%),NangLucER(%),LoiPhoBien,DeXuat";
+        const lines = rows.map((r) => {
+          const ch = T.CHAPTERS.find((c) => c.id === r.chapterId);
+          return [cid, ch.code, ch.name, r.completion, r.sqlAvg, r.erAvg, r.commonError, r.action]
+            .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+            .join(",");
+        });
+        T.downloadText(`phan-tich-lop-${cid.toLowerCase()}.csv`, "\uFEFF" + [header, ...lines].join("\n"), "text/csv;charset=utf-8");
+        T.showToast(`Đã xuất báo cáo phân tích lớp ${cid} (.csv)!`);
+      });
+
+      classSel.addEventListener("change", render);
+      render();
+    })();
+  </script>
+</body>
+</html>
