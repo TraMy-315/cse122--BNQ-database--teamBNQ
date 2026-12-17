@@ -1,0 +1,7 @@
+backups/
+*.db-journal
+*.db-wal
+.env
+
+*.db
+static/server.exe
