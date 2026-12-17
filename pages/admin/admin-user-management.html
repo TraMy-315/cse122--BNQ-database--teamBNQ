@@ -4,160 +4,158 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard | BNQ LMS</title>
 
-    <!-- <link rel="stylesheet" href="../../css/styles.css">
-    <link rel="stylesheet" href="../../css/lms.css">
-    <link rel="stylesheet" href="../../css/admin/admin-common.css">
-    <link rel="stylesheet" href="../../css/admin/admin-dashboard.css"> -->
+    <title>Quản lý người dùng | BNQ LMS Admin</title>
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/responsive.css">
 </head>
 
-<body class="admin-body">
+<body class="admin-page">
 
     <div class="admin-layout">
 
         <aside class="admin-sidebar">
-            <div class="admin-brand">
+
+            <div class="admin-logo">
                 <h2>BNQ LMS</h2>
                 <span>ADMIN PANEL</span>
             </div>
 
-            <nav class="admin-menu">
-                <a href="admin-dashboard.html" class="active">
-                    <span>▦</span> Tổng quan
-                </a>
+            <nav class="admin-navigation">
+                <a href="admin-dashboard.html">Tổng quan</a>
 
-                <a href="admin-user-management.html">
-                    <span>♙</span> Quản lý người dùng
+                <a href="admin-user-management.html" class="active">
+                    Quản lý người dùng
                 </a>
 
                 <a href="admin-course-config.html">
-                    <span>⚙</span> Cấu hình hệ thống
+                    Cấu hình hệ thống
                 </a>
 
-                <a href="../../index.html">
-                    <span>↩</span> Quay lại trang học tập
-                </a>
+                <a href="admin/index.html">Quay lại LMS</a>
             </nav>
 
-            <div class="admin-sidebar-footer">
-                <p>BNQ Learning System</p>
-                <small>Administrator Panel</small>
-            </div>
         </aside>
 
-        <main class="admin-main">
+        <main class="admin-content">
 
             <header class="admin-header">
                 <div>
-                    <h1>Tổng quan hệ thống</h1>
-                    <p>Chào mừng đến với trang quản trị BNQ LMS.</p>
+                    <h1>Quản lý người dùng</h1>
+                    <p>Quản lý tài khoản sinh viên, giảng viên và quản trị viên.</p>
                 </div>
 
-                <div class="admin-profile">
-                    <div class="admin-avatar">A</div>
-                    <div>
-                        <strong>Administrator</strong>
-                        <small>Quản trị viên</small>
-                    </div>
-                </div>
+                <strong>Administrator</strong>
             </header>
 
-            <section class="admin-stat-grid">
+            <section class="admin-card">
 
-                <div class="admin-stat-card">
-                    <div class="stat-icon blue">♙</div>
+                <div class="admin-toolbar">
+
                     <div>
-                        <p>Tổng sinh viên</p>
-                        <h2 id="totalStudents">0</h2>
+                        <h3>Danh sách người dùng</h3>
+                        <p>Tra cứu và quản lý tài khoản hệ thống.</p>
                     </div>
+
+                    <button type="button" id="addUserBtn">
+                        + Thêm người dùng
+                    </button>
+
                 </div>
 
-                <div class="admin-stat-card">
-                    <div class="stat-icon purple">♧</div>
-                    <div>
-                        <p>Tổng giảng viên</p>
-                        <h2 id="totalLecturers">0</h2>
-                    </div>
+                <div class="admin-filters">
+
+                    <input
+                        type="search"
+                        id="searchUser"
+                        placeholder="Tìm kiếm tên hoặc email..."
+                    >
+
+                    <select id="roleFilter">
+                        <option value="all">Tất cả vai trò</option>
+                        <option value="student">Sinh viên</option>
+                        <option value="teacher">Giảng viên</option>
+                        <option value="admin">Quản trị viên</option>
+                    </select>
+
+                    <select id="statusFilter">
+                        <option value="all">Tất cả trạng thái</option>
+                        <option value="active">Hoạt động</option>
+                        <option value="locked">Đã khóa</option>
+                    </select>
+
                 </div>
 
-                <div class="admin-stat-card">
-                    <div class="stat-icon orange">▦</div>
-                    <div>
-                        <p>Tổng lớp học</p>
-                        <h2 id="totalClasses">0</h2>
-                    </div>
-                </div>
+                <div class="table-responsive">
 
-                <div class="admin-stat-card">
-                    <div class="stat-icon green">✓</div>
-                    <div>
-                        <p>Tài khoản hoạt động</p>
-                        <h2 id="activeUsers">0</h2>
-                    </div>
-                </div>
-
-            </section>
-
-            <section class="admin-chart-grid">
-
-                <div class="admin-panel">
-                    <div class="panel-heading">
-                        <h3>Thống kê người dùng</h3>
-                        <p>Số lượng tài khoản theo vai trò</p>
-                    </div>
-
-                    <div class="chart-container">
-                        <canvas id="userChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="admin-panel">
-                    <div class="panel-heading">
-                        <h3>Tình trạng tài khoản</h3>
-                        <p>Thống kê trạng thái người dùng</p>
-                    </div>
-
-                    <div class="chart-container">
-                        <canvas id="statusChart"></canvas>
-                    </div>
-                </div>
-
-            </section>
-
-            <section class="admin-panel admin-activity">
-                <div class="panel-heading">
-                    <h3>Hoạt động gần đây</h3>
-                    <p>Các hoạt động được ghi nhận trong hệ thống</p>
-                </div>
-
-                <div class="admin-table-wrapper">
-                    <table class="admin-table">
+                    <table>
                         <thead>
                             <tr>
-                                <th>Người thực hiện</th>
-                                <th>Hoạt động</th>
-                                <th>Thời gian</th>
+                                <th>Họ tên</th>
+                                <th>Email</th>
+                                <th>Vai trò</th>
                                 <th>Trạng thái</th>
+                                <th>Thao tác</th>
                             </tr>
                         </thead>
 
-                        <tbody id="activityTable">
+                        <tbody id="userTableBody">
                             <tr>
-                                <td colspan="4">Chưa có dữ liệu.</td>
+                                <td colspan="5">Đang tải dữ liệu...</td>
                             </tr>
                         </tbody>
                     </table>
+
                 </div>
+
             </section>
 
+            <div class="admin-modal" id="userModal">
+
+                <div class="admin-modal-content">
+
+                    <h3 id="modalTitle">Thêm người dùng</h3>
+
+                    <form id="userForm">
+
+                        <input type="hidden" id="userId">
+
+                        <label for="userName">Họ và tên</label>
+                        <input type="text" id="userName" required>
+
+                        <label for="userEmail">Email</label>
+                        <input type="email" id="userEmail" required>
+
+                        <label for="userRole">Vai trò</label>
+                        <select id="userRole">
+                            <option value="student">Sinh viên</option>
+                            <option value="teacher">Giảng viên</option>
+                            <option value="admin">Quản trị viên</option>
+                        </select>
+
+                        <div class="modal-actions">
+                            <button type="button" id="cancelModalBtn">
+                                Hủy
+                            </button>
+
+                            <button type="submit">
+                                Lưu
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
         </main>
+
     </div>
 
-    <!-- <script src="../../js/admin/admin-common.js"></script>
-    <script src="../../js/admin/admin-dashboard.js"></script> -->
+    <script src="admin/js/api.js"></script>
+    <script src="admin/js/main.js"></script>
 
 </body>
 </html>
