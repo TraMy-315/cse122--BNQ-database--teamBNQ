@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Quản lý người dùng | BNQ LMS Admin</title>
+
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+
+<body class="admin-page">
+
+    <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+
+            <div class="admin-logo">
+                <h2>BNQ LMS</h2>
+                <span>ADMIN PANEL</span>
+            </div>
+
+            <nav class="admin-navigation">
+                <a href="admin-dashboard.html">Tổng quan</a>
+
+                <a href="admin-user-management.html" class="active">
+                    Quản lý người dùng
+                </a>
+
+                <a href="admin-course-config.html">
+                    Cấu hình hệ thống
+                </a>
+
+                <a href="admin/index.html">Quay lại LMS</a>
+            </nav>
+
+        </aside>
+
+        <main class="admin-content">
+
+            <header class="admin-header">
+                <div>
+                    <h1>Quản lý người dùng</h1>
+                    <p>Quản lý tài khoản sinh viên, giảng viên và quản trị viên.</p>
+                </div>
+
+                <strong>Administrator</strong>
+            </header>
+
+            <section class="admin-card">
+
+                <div class="admin-toolbar">
+
+                    <div>
+                        <h3>Danh sách người dùng</h3>
+                        <p>Tra cứu và quản lý tài khoản hệ thống.</p>
+                    </div>
+
+                    <button type="button" id="addUserBtn">
+                        + Thêm người dùng
+                    </button>
+
+                </div>
+
+                <div class="admin-filters">
+
+                    <input
+                        type="search"
+                        id="searchUser"
+                        placeholder="Tìm kiếm tên hoặc email..."
+                    >
+
+                    <select id="roleFilter">
+                        <option value="all">Tất cả vai trò</option>
+                        <option value="student">Sinh viên</option>
+                        <option value="teacher">Giảng viên</option>
+                        <option value="admin">Quản trị viên</option>
+                    </select>
+
+                    <select id="statusFilter">
+                        <option value="all">Tất cả trạng thái</option>
+                        <option value="active">Hoạt động</option>
+                        <option value="locked">Đã khóa</option>
+                    </select>
+
+                </div>
+
+                <div class="table-responsive">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Họ tên</th>
+                                <th>Email</th>
+                                <th>Vai trò</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="userTableBody">
+                            <tr>
+                                <td colspan="5">Đang tải dữ liệu...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </section>
+
+            <div class="admin-modal" id="userModal">
+
+                <div class="admin-modal-content">
+
+                    <h3 id="modalTitle">Thêm người dùng</h3>
+
+                    <form id="userForm">
+
+                        <input type="hidden" id="userId">
+
+                        <label for="userName">Họ và tên</label>
+                        <input type="text" id="userName" required>
+
+                        <label for="userEmail">Email</label>
+                        <input type="email" id="userEmail" required>
+
+                        <label for="userRole">Vai trò</label>
+                        <select id="userRole">
+                            <option value="student">Sinh viên</option>
+                            <option value="teacher">Giảng viên</option>
+                            <option value="admin">Quản trị viên</option>
+                        </select>
+
+                        <div class="modal-actions">
+                            <button type="button" id="cancelModalBtn">
+                                Hủy
+                            </button>
+
+                            <button type="submit">
+                                Lưu
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script src="admin/js/api.js"></script>
+    <script src="admin/js/main.js"></script>
+
+</body>
+</html>
