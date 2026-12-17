@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BNQ Giảng viên — Xây schema mẫu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/styles.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/lms.css" />
+  <link rel="stylesheet" href="teacher.css" />
+</head>
+<body class="teacher-body">
+  <div class="sparkle-bg" aria-hidden="true"></div>
+  <div id="teacherHeaderHost"></div>
+
+  <main class="teacher-main">
+    <section class="teacher-hero">
+      <div>
+        <span class="teacher-eyebrow"><i class="bi bi-diagram-3-fill"></i> MÀN HÌNH 10 · XÂY SCHEMA MẪU</span>
+        <h1>Dựng bảng, khóa &amp; quan hệ cho học liệu / bài tập</h1>
+        <p>Thiết kế lược đồ quan hệ mẫu (Primary Key, Foreign Key, ràng buộc &amp; liên kết 1:1, 1:N, N:M) và tự động sinh mã SQL DDL.</p>
+      </div>
+      <div class="lms-actions">
+        <span class="teacher-crud-badge">CRUD: C / R / U</span>
+        <button id="newSchemaBtn" class="btn-solid-brown btn-sm" type="button"><i class="bi bi-plus-circle me-1"></i> Tạo schema mới</button>
+      </div>
+    </section>
+
+    <div class="teacher-split">
+      <!-- Cột trái: Danh sách schema mẫu -->
+      <aside class="lms-card">
+        <div class="lms-card-head">
+          <h3><i class="bi bi-collection-fill me-1"></i> Kho schema mẫu</h3>
+        </div>
+        <div id="schemaList" class="lms-item-list"></div>
+      </aside>
+
+      <!-- Cột phải: Chỉnh sửa & Xem trước -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <section class="lms-card">
+          <div class="lms-card-head">
+            <h3 id="schemaEditorHeading"><i class="bi bi-sliders me-1"></i> Thông tin schema mẫu</h3>
+            <button id="saveSchemaBtn" class="btn-solid-brown btn-sm" type="button"><i class="bi bi-floppy-fill me-1"></i> Lưu schema</button>
+          </div>
+          <div class="lms-form-grid">
+            <div class="lms-field">
+              <label for="schemaNameInput">Tên lược đồ (Schema) *</label>
+              <input id="schemaNameInput" type="text" placeholder="VD: QLThuVien" />
+            </div>
+            <div class="lms-field">
+              <label for="schemaChapterInput">Chương áp dụng</label>
+              <input id="schemaChapterInput" type="text" placeholder="VD: Chương 2 · ER & Chương 4 · SQL" />
+            </div>
+            <div class="lms-field">
+              <label for="schemaUsageInput">Mục đích sử dụng</label>
+              <select id="schemaUsageInput">
+                <option value="Học liệu chính & Bài tập SQL">Học liệu chính &amp; Bài tập SQL</option>
+                <option value="Bài tập thực hành & Kiểm tra">Bài tập thực hành &amp; Kiểm tra</option>
+                <option value="Ví dụ chuẩn hóa 3NF/BCNF">Ví dụ chuẩn hóa 3NF/BCNF</option>
+              </select>
+            </div>
+            <div class="lms-field" style="grid-column:1/-1;">
+              <label for="schemaDescInput">Mô tả nghiệp vụ</label>
+              <input id="schemaDescInput" type="text" placeholder="Mô tả ngắn về bài toán CSDL của lược đồ này..." />
+            </div>
+          </div>
+        </section>
+
+        <!-- Dựng bảng & cột -->
+        <section class="lms-card">
+          <div class="lms-card-head">
+            <h3><i class="bi bi-table me-1"></i> Dựng bảng &amp; thuộc tính (Khóa chính / Khóa ngoại)</h3>
+          </div>
+          <form id="addTableForm" class="lms-toolbar">
+            <input id="newTableName" type="text" placeholder="Tên bảng mới (VD: DOCGIA)" required style="min-width:220px;" />
+            <button class="btn-solid-brown btn-sm" type="submit"><i class="bi bi-plus-lg me-1"></i> Thêm bảng</button>
+          </form>
+
+          <form id="addColForm" class="lms-form-grid" style="padding:12px;background:#FFF9EE;border:1.5px solid #E5CFA9;border-radius:14px;margin-bottom:14px;">
+            <div class="lms-field">
+              <label for="colTableSel">Chọn bảng</label>
+              <select id="colTableSel"></select>
+            </div>
+            <div class="lms-field">
+              <label for="colNameInput">Tên cột *</label>
+              <input id="colNameInput" type="text" placeholder="VD: MaDG" required />
+            </div>
+            <div class="lms-field">
+              <label for="colTypeSel">Kiểu dữ liệu</label>
+              <select id="colTypeSel">
+                <option value="VARCHAR(10)">VARCHAR(10)</option>
+                <option value="NVARCHAR(100)">NVARCHAR(100)</option>
+                <option value="INT">INT</option>
+                <option value="DECIMAL(12,2)">DECIMAL(12,2)</option>
+                <option value="DATE">DATE</option>
+                <option value="BIT">BIT</option>
+              </select>
+            </div>
+            <div class="lms-field">
+              <label for="colFkInput">Khóa ngoại FK (Bảng.Cột)</label>
+              <input id="colFkInput" type="text" placeholder="VD: KHACHHANG.MaKH" />
+            </div>
+            <div class="lms-field" style="grid-column:1/-1;flex-direction:row;align-items:center;gap:18px;flex-wrap:wrap;">
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input id="colPkChk" type="checkbox" style="width:auto;" /> Khóa chính (PK)</label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input id="colNnChk" type="checkbox" checked style="width:auto;" /> NOT NULL</label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input id="colUqChk" type="checkbox" style="width:auto;" /> UNIQUE</label>
+              <button class="btn-outline-brown btn-sm" type="submit"><i class="bi bi-plus-circle me-1"></i> Thêm cột vào bảng</button>
+            </div>
+          </form>
+
+          <!-- Quan hệ giữa các bảng -->
+          <form id="addRelForm" class="lms-toolbar" style="margin-bottom:16px;">
+            <strong>Quan hệ:</strong>
+            <select id="relFromSel" aria-label="Bảng nguồn"></select>
+            <select id="relCardSel" aria-label="Lực lượng">
+              <option value="1:1">1 : 1</option>
+              <option value="1:N" selected>1 : N</option>
+              <option value="N:M">N : M</option>
+            </select>
+            <select id="relToSel" aria-label="Bảng đích"></select>
+            <input id="relLabelInput" type="text" placeholder="Nhãn quan hệ (VD: mượn)" />
+            <button class="btn-outline-brown btn-sm" type="submit">+ Thêm quan hệ</button>
+          </form>
+
+          <div id="relationBadges" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;"></div>
+          <div id="schemaVisualGrid" class="schema-visual-grid"></div>
+        </section>
+
+        <!-- SQL DDL sinh tự động -->
+        <section class="lms-card">
+          <div class="lms-card-head">
+            <h3><i class="bi bi-code-square me-1"></i> Mã SQL DDL sinh tự động</h3>
+            <div class="lms-actions">
+              <button id="copyDdlBtn" class="btn-outline-brown btn-sm" type="button"><i class="bi bi-clipboard me-1"></i> Sao chép SQL</button>
+              <button id="downloadDdlBtn" class="btn-solid-brown btn-sm" type="button"><i class="bi bi-download me-1"></i> Tải tệp .sql</button>
+            </div>
+          </div>
+          <pre id="ddlPreview" class="code-preview-box"></pre>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="teacher-common.js"></script>
+  <script>
+    (function () {
+      const T = window.BNQTeacher;
+      T.renderHeader("teacher-schema-builder.html");
+
+      let schemas = T.getSchemas();
+      let activeId = schemas[0]?.id || "";
+
+      function getActive() {
+        return schemas.find((s) => s.id === activeId) || schemas[0];
+      }
+
+      function renderSchemaList() {
+        const listEl = document.getElementById("schemaList");
+        listEl.innerHTML = schemas.map((s) => `
+          <button type="button" class="schema-list-item ${s.id === activeId ? "active" : ""}" data-sid="${T.escHtml(s.id)}">
+            <strong>${T.escHtml(s.name)}</strong>
+            <small>${(s.tables || []).length} bảng · ${(s.relations || []).length} quan hệ</small>
+            <small>${T.escHtml(s.chapter || "")}</small>
+          </button>`).join("");
+        listEl.querySelectorAll("[data-sid]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeId = btn.dataset.sid;
+            renderAll();
+          });
+        });
+      }
+
+      function renderEditor() {
+        const cur = getActive();
+        if (!cur) return;
+        document.getElementById("schemaNameInput").value = cur.name || "";
+        document.getElementById("schemaChapterInput").value = cur.chapter || "";
+        document.getElementById("schemaUsageInput").value = cur.usage || "Học liệu chính & Bài tập SQL";
+        document.getElementById("schemaDescInput").value = cur.description || "";
+
+        const tableOpts = (cur.tables || []).map((t) => `<option value="${T.escHtml(t.name)}">${T.escHtml(t.name)}</option>`).join("");
+        document.getElementById("colTableSel").innerHTML = tableOpts || '<option value="">Chưa có bảng</option>';
+        document.getElementById("relFromSel").innerHTML = tableOpts || '<option value="">—</option>';
+        document.getElementById("relToSel").innerHTML = tableOpts || '<option value="">—</option>';
+
+        document.getElementById("relationBadges").innerHTML = (cur.relations || []).length
+          ? cur.relations.map((r, i) => `
+              <span class="lms-badge blue">
+                ${T.escHtml(r.from)} <strong>(${T.escHtml(r.cardinality)})</strong> ${T.escHtml(r.to)}
+                ${r.label ? `· <em>${T.escHtml(r.label)}</em>` : ""}
+                <button type="button" data-rm-rel="${i}" style="border:none;background:none;color:#A62B17;cursor:pointer;font-weight:800;margin-left:4px;" title="Gỡ quan hệ">×</button>
+              </span>`).join("")
+          : '<small style="color:#7D5A3C;">Chưa khai báo quan hệ trực quan giữa các bảng.</small>';
+
+        document.getElementById("relationBadges").querySelectorAll("[data-rm-rel]").forEach((b) => {
+          b.addEventListener("click", () => {
+            cur.relations.splice(Number(b.dataset.rmRel), 1);
+            T.saveSchemas(schemas);
+            renderAll();
+          });
+        });
+
+        document.getElementById("schemaVisualGrid").innerHTML = (cur.tables || []).length
+          ? cur.tables.map((t, ti) => `
+              <div class="schema-table-card">
+                <div class="schema-table-head">
+                  <span><i class="bi bi-table me-1"></i> ${T.escHtml(t.name)}</span>
+                  <small style="opacity:0.85;">${(t.columns || []).length} cột</small>
+                </div>
+                <div>
+                  ${(t.columns || []).map((c, ci) => `
+                    <div class="schema-col-row">
+                      <div>
+                        <span class="schema-col-name">${c.pk ? "🔑 " : ""}${c.fk ? "🔗 " : ""}${T.escHtml(c.name)}</span>
+                        ${c.fk ? `<div style="font-size:0.74rem;color:#1C5599;">→ ${T.escHtml(c.fk)}</div>` : ""}
+                      </div>
+                      <div style="display:flex;align-items:center;gap:6px;">
+                        <span class="schema-col-type">${T.escHtml(c.type)}</span>
+                        <button type="button" data-rm-col="${ti}:${ci}" style="border:none;background:none;color:#B91C1C;cursor:pointer;font-weight:700;" title="Xóa cột">×</button>
+                      </div>
+                    </div>`).join("") || '<div class="schema-col-row"><em>Chưa có cột nào</em></div>'}
+                </div>
+              </div>`).join("")
+          : '<div class="lms-empty" style="grid-column:1/-1;">Chưa có bảng nào. Hãy thêm bảng đầu tiên ở trên.</div>';
+
+        document.getElementById("schemaVisualGrid").querySelectorAll("[data-rm-col]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const [ti, ci] = b.dataset.rmCol.split(":").map(Number);
+            cur.tables[ti].columns.splice(ci, 1);
+            T.saveSchemas(schemas);
+            renderAll();
+          });
+        });
+
+        document.getElementById("ddlPreview").textContent = T.generateDDL(cur);
+      }
+
+      function renderAll() {
+        renderSchemaList();
+        renderEditor();
+      }
+
+      document.getElementById("newSchemaBtn").addEventListener("click", () => {
+        const id = "sch-" + Date.now();
+        schemas.unshift({
+          id,
+          name: "SchemaMoi_" + (schemas.length + 1),
+          chapter: "Chương 2 · Mô hình ER",
+          usage: "Bài tập thực hành & Kiểm tra",
+          description: "Lược đồ mẫu mới do giảng viên khởi tạo.",
+          updatedAt: new Date().toISOString().slice(0, 10),
+          tables: [],
+          relations: [],
+        });
+        activeId = id;
+        T.saveSchemas(schemas);
+        renderAll();
+        T.showToast("Đã tạo schema mẫu mới. Hãy thêm bảng và cột!");
+      });
+
+      document.getElementById("saveSchemaBtn").addEventListener("click", () => {
+        const cur = getActive();
+        if (!cur) return;
+        const name = document.getElementById("schemaNameInput").value.trim();
+        if (!name) return T.showToast("Vui lòng nhập tên lược đồ.");
+        cur.name = name;
+        cur.chapter = document.getElementById("schemaChapterInput").value.trim();
+        cur.usage = document.getElementById("schemaUsageInput").value;
+        cur.description = document.getElementById("schemaDescInput").value.trim();
+        cur.updatedAt = new Date().toISOString().slice(0, 10);
+        T.saveSchemas(schemas);
+        renderAll();
+        T.showToast(`Đã lưu schema mẫu "${cur.name}"!`);
+      });
+
+      document.getElementById("addTableForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const cur = getActive();
+        const raw = document.getElementById("newTableName").value.trim().toUpperCase().replace(/\s+/g, "_");
+        if (!raw) return;
+        if (cur.tables.some((t) => t.name === raw)) return T.showToast("Bảng này đã tồn tại trong schema.");
+        cur.tables.push({ name: raw, columns: [] });
+        document.getElementById("newTableName").value = "";
+        T.saveSchemas(schemas);
+        renderAll();
+        T.showToast(`Đã thêm bảng ${raw}.`);
+      });
+
+      document.getElementById("addColForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const cur = getActive();
+        const tName = document.getElementById("colTableSel").value;
+        const table = cur.tables.find((t) => t.name === tName);
+        if (!table) return T.showToast("Hãy tạo ít nhất 1 bảng trước khi thêm cột.");
+        const colName = document.getElementById("colNameInput").value.trim();
+        if (!colName) return;
+        table.columns.push({
+          name: colName,
+          type: document.getElementById("colTypeSel").value,
+          pk: document.getElementById("colPkChk").checked,
+          notNull: document.getElementById("colNnChk").checked,
+          unique: document.getElementById("colUqChk").checked,
+          fk: document.getElementById("colFkInput").value.trim(),
+        });
+        document.getElementById("colNameInput").value = "";
+        document.getElementById("colFkInput").value = "";
+        document.getElementById("colPkChk").checked = false;
+        T.saveSchemas(schemas);
+        renderAll();
+        T.showToast(`Đã thêm cột ${colName} vào bảng ${tName}.`);
+      });
+
+      document.getElementById("addRelForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const cur = getActive();
+        const from = document.getElementById("relFromSel").value;
+        const to = document.getElementById("relToSel").value;
+        if (!from || !to) return T.showToast("Cần ít nhất 1 bảng để tạo quan hệ.");
+        cur.relations.push({
+          from,
+          to,
+          cardinality: document.getElementById("relCardSel").value,
+          label: document.getElementById("relLabelInput").value.trim(),
+        });
+        document.getElementById("relLabelInput").value = "";
+        T.saveSchemas(schemas);
+        renderAll();
+        T.showToast("Đã thêm quan hệ giữa hai bảng.");
+      });
+
+      document.getElementById("copyDdlBtn").addEventListener("click", async () => {
+        const sql = document.getElementById("ddlPreview").textContent;
+        try {
+          await navigator.clipboard.writeText(sql);
+          T.showToast("Đã sao chép mã SQL DDL vào clipboard!");
+        } catch {
+          T.showToast("Không thể truy cập clipboard, hãy chọn và copy trực tiếp.");
+        }
+      });
+
+      document.getElementById("downloadDdlBtn").addEventListener("click", () => {
+        const cur = getActive();
+        T.downloadText(`${(cur?.name || "schema").toLowerCase()}.sql`, document.getElementById("ddlPreview").textContent);
+        T.showToast("Đã tải tệp SQL schema mẫu!");
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

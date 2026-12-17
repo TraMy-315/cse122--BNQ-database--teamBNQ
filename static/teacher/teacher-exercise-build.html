@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BNQ Giảng viên — Xây bài tập</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/styles.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/lms.css" />
+  <link rel="stylesheet" href="teacher.css" />
+</head>
+<body class="teacher-body">
+  <div class="sparkle-bg" aria-hidden="true"></div>
+  <div id="teacherHeaderHost"></div>
+
+  <main class="teacher-main">
+    <section class="teacher-hero">
+      <div>
+        <span class="teacher-eyebrow"><i class="bi bi-journal-code"></i> MÀN HÌNH 11 · XÂY BÀI TẬP CSDL</span>
+        <h1>Tạo &amp; Quản lý bài tập SQL ngắn / Chuẩn hóa dài kèm đáp án</h1>
+        <p>Biên soạn ngân hàng bài tập gắn với schema mẫu, hỗ trợ đầy đủ tạo mới, xem, chỉnh sửa và xóa cùng đáp án chuẩn &amp; biểu điểm.</p>
+      </div>
+      <div class="lms-actions">
+        <span class="teacher-crud-badge">CRUD: C / R / U / D</span>
+        <button id="resetExFormBtn" class="btn-outline-brown btn-sm" type="button"><i class="bi bi-plus-circle me-1"></i> Tạo bài mới</button>
+      </div>
+    </section>
+
+    <div class="teacher-split-equal">
+      <!-- Form Tạo / Cập nhật bài tập -->
+      <section class="lms-card">
+        <div class="lms-card-head">
+          <h3 id="exFormTitle"><i class="bi bi-pencil-square me-1"></i> Tạo bài tập mới</h3>
+          <span id="exEditBadge" class="lms-badge amber hidden">Đang chỉnh sửa</span>
+        </div>
+
+        <form id="exerciseForm" class="lms-form-grid">
+          <input type="hidden" id="exIdInput" />
+
+          <div class="lms-field">
+            <label for="exTypeSel">Loại bài tập *</label>
+            <select id="exTypeSel">
+              <option value="sql_short">Bài tập SQL ngắn (Truy vấn / DDL / DML)</option>
+              <option value="norm_long">Bài tập Chuẩn hóa dài (Bao đóng / 1NF–BCNF)</option>
+            </select>
+          </div>
+
+          <div class="lms-field">
+            <label for="exChapterSel">Chương CSDL</label>
+            <select id="exChapterSel"></select>
+          </div>
+
+          <div class="lms-field" style="grid-column:1/-1;">
+            <label for="exTitleInput">Tiêu đề bài tập *</label>
+            <input id="exTitleInput" type="text" required placeholder="VD: Truy vấn tổng doanh thu khách hàng bằng GROUP BY & HAVING" />
+          </div>
+
+          <div class="lms-field">
+            <label for="exSchemaSel">Gắn Schema mẫu</label>
+            <select id="exSchemaSel"></select>
+          </div>
+
+          <div class="lms-field">
+            <label for="exDiffSel">Độ khó &amp; Thang điểm</label>
+            <div style="display:flex;gap:8px;">
+              <select id="exDiffSel" style="flex:1;">
+                <option value="Cơ bản">Cơ bản</option>
+                <option value="Trung bình" selected>Trung bình</option>
+                <option value="Khó">Khó</option>
+              </select>
+              <input id="exMaxScore" type="number" min="1" max="100" step="0.5" value="10" style="width:86px;" title="Thang điểm" />
+            </div>
+          </div>
+
+          <div class="lms-field" style="grid-column:1/-1;">
+            <label for="exPromptInput">Đề bài &amp; Yêu cầu sinh viên *</label>
+            <textarea id="exPromptInput" rows="3" required placeholder="Mô tả rõ yêu cầu truy vấn hoặc các bước chuẩn hóa cần trình bày..."></textarea>
+          </div>
+
+          <!-- Trường riêng cho bài tập chuẩn hóa dài -->
+          <div id="normExtraFields" style="grid-column:1/-1;display:none;flex-direction:column;gap:10px;padding:12px;background:#FFF9EE;border:1.5px dashed #E5BC66;border-radius:12px;">
+            <div class="lms-field">
+              <label for="exRelationInput">Lược đồ quan hệ ban đầu R(...)</label>
+              <input id="exRelationInput" type="text" placeholder="VD: R(MaDA, TenDA, MaNV, HoTenNV, ChucVu, LuongGio, SoGio)" />
+            </div>
+            <div class="lms-field">
+              <label for="exFdInput">Tập phụ thuộc hàm F</label>
+              <input id="exFdInput" type="text" placeholder="VD: MaDA -> TenDA; MaNV -> HoTenNV, ChucVu; ChucVu -> LuongGio" />
+            </div>
+          </div>
+
+          <div class="lms-field" style="grid-column:1/-1;">
+            <label for="exAnswerInput">Đáp án mẫu (SQL chuẩn hoặc lời giải chuẩn hóa) *</label>
+            <textarea id="exAnswerInput" rows="6" required style="font-family:'JetBrains Mono',monospace;font-size:0.84rem;" placeholder="Nhập câu lệnh SQL đáp án hoặc từng bước phân rã 3NF/BCNF..."></textarea>
+          </div>
+
+          <div class="lms-field" style="grid-column:1/-1;">
+            <label for="exRubricInput">Tiêu chí chấm điểm (Rubric)</label>
+            <input id="exRubricInput" type="text" placeholder="VD: Đúng JOIN (4đ), GROUP BY (2đ), HAVING (2.5đ), ORDER BY (1.5đ)" />
+          </div>
+
+          <div class="lms-actions" style="grid-column:1/-1;">
+            <button class="btn-solid-brown" type="submit" id="exSubmitBtn"><i class="bi bi-check-circle me-1"></i> Lưu bài tập</button>
+            <button class="btn-outline-brown" type="button" id="exCancelEditBtn" style="display:none;">Hủy chỉnh sửa</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Danh sách bài tập hiện có -->
+      <section class="lms-card">
+        <div class="lms-card-head">
+          <h3><i class="bi bi-list-task me-1"></i> Ngân hàng bài tập (<span id="exCountSpan">0</span>)</h3>
+          <div class="lms-toolbar" style="margin-bottom:0;">
+            <select id="exFilterType">
+              <option value="all">Tất cả loại</option>
+              <option value="sql_short">SQL ngắn</option>
+              <option value="norm_long">Chuẩn hóa dài</option>
+            </select>
+            <input id="exSearchInput" type="search" placeholder="Tìm tiêu đề, từ khóa..." />
+          </div>
+        </div>
+        <div id="exerciseList" class="lms-item-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="teacher-common.js"></script>
+  <script>
+    (function () {
+      const T = window.BNQTeacher;
+      T.renderHeader("teacher-exercise-build.html");
+
+      let exercises = T.getExercises();
+      const schemas = T.getSchemas();
+
+      const chSel = document.getElementById("exChapterSel");
+      T.CHAPTERS.forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = `${c.code}: ${c.name}`;
+        chSel.appendChild(opt);
+      });
+      chSel.value = "4";
+
+      const schSel = document.getElementById("exSchemaSel");
+      schSel.innerHTML = '<option value="">— Không gắn schema —</option>' + schemas.map((s) => `<option value="${T.escHtml(s.id)}">${T.escHtml(s.name)}</option>`).join("");
+
+      const typeSel = document.getElementById("exTypeSel");
+      const normBox = document.getElementById("normExtraFields");
+      function syncTypeFields() {
+        normBox.style.display = typeSel.value === "norm_long" ? "flex" : "none";
+      }
+      typeSel.addEventListener("change", syncTypeFields);
+
+      function resetForm() {
+        document.getElementById("exIdInput").value = "";
+        document.getElementById("exTitleInput").value = "";
+        document.getElementById("exPromptInput").value = "";
+        document.getElementById("exRelationInput").value = "";
+        document.getElementById("exFdInput").value = "";
+        document.getElementById("exAnswerInput").value = "";
+        document.getElementById("exRubricInput").value = "";
+        document.getElementById("exMaxScore").value = "10";
+        document.getElementById("exFormTitle").innerHTML = '<i class="bi bi-pencil-square me-1"></i> Tạo bài tập mới';
+        document.getElementById("exEditBadge").classList.add("hidden");
+        document.getElementById("exCancelEditBtn").style.display = "none";
+        syncTypeFields();
+      }
+
+      function renderList() {
+        const ft = document.getElementById("exFilterType").value;
+        const q = document.getElementById("exSearchInput").value.trim().toLowerCase();
+        const filtered = exercises.filter((ex) => {
+          const okT = ft === "all" || ex.type === ft;
+          const okQ = !q || `${ex.title} ${ex.prompt} ${ex.answerKey}`.toLowerCase().includes(q);
+          return okT && okQ;
+        });
+        document.getElementById("exCountSpan").textContent = filtered.length;
+
+        const listEl = document.getElementById("exerciseList");
+        listEl.innerHTML = filtered.length
+          ? filtered.map((ex) => {
+              const sch = schemas.find((s) => s.id === ex.schemaId);
+              const isSql = ex.type === "sql_short";
+              return `
+                <article class="lms-item-card">
+                  <div class="lms-item-top">
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                      <strong>${T.escHtml(ex.title)}</strong>
+                      <span class="lms-badge ${isSql ? "blue" : "amber"}">${isSql ? "SQL ngắn" : "Chuẩn hóa dài"}</span>
+                      <span class="lms-badge gray">Chương ${ex.chapter} · ${T.escHtml(ex.difficulty)}</span>
+                      ${sch ? `<span class="lms-badge green">Schema: ${T.escHtml(sch.name)}</span>` : ""}
+                    </div>
+                    <div class="lms-actions">
+                      <button type="button" class="btn-outline-brown btn-sm" data-edit-ex="${T.escHtml(ex.id)}"><i class="bi bi-pencil"></i> Sửa</button>
+                      <button type="button" class="btn-outline-brown btn-sm" data-del-ex="${T.escHtml(ex.id)}"><i class="bi bi-trash"></i> Xóa</button>
+                    </div>
+                  </div>
+                  <div style="font-size:0.89rem;color:#3A2214;">${T.escHtml(ex.prompt)}</div>
+                  ${ex.relationInput ? `<div style="font-size:0.83rem;color:#5C3A21;"><strong>Quan hệ:</strong> <code>${T.escHtml(ex.relationInput)}</code><br/><strong>F:</strong> <code>${T.escHtml(ex.fdInput || "")}</code></div>` : ""}
+                  <details>
+                    <summary style="cursor:pointer;font-weight:700;font-size:0.84rem;color:#6B3E26;">Xem đáp án mẫu &amp; Rubric (Thang ${ex.maxScore})</summary>
+                    <pre class="code-preview-box" style="margin-top:8px;">${T.escHtml(ex.answerKey)}</pre>
+                    ${ex.rubric ? `<div class="lms-formula-box" style="margin-top:8px;font-size:0.83rem;"><strong>Rubric:</strong> ${T.escHtml(ex.rubric)}</div>` : ""}
+                  </details>
+                </article>`;
+            }).join("")
+          : '<div class="lms-empty">Chưa có bài tập nào khớp bộ lọc.</div>';
+
+        listEl.querySelectorAll("[data-edit-ex]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const ex = exercises.find((x) => x.id === btn.dataset.editEx);
+            if (!ex) return;
+            document.getElementById("exIdInput").value = ex.id;
+            document.getElementById("exTypeSel").value = ex.type;
+            document.getElementById("exChapterSel").value = String(ex.chapter);
+            document.getElementById("exTitleInput").value = ex.title;
+            document.getElementById("exSchemaSel").value = ex.schemaId || "";
+            document.getElementById("exDiffSel").value = ex.difficulty || "Trung bình";
+            document.getElementById("exMaxScore").value = ex.maxScore || 10;
+            document.getElementById("exPromptInput").value = ex.prompt;
+            document.getElementById("exRelationInput").value = ex.relationInput || "";
+            document.getElementById("exFdInput").value = ex.fdInput || "";
+            document.getElementById("exAnswerInput").value = ex.answerKey;
+            document.getElementById("exRubricInput").value = ex.rubric || "";
+            document.getElementById("exFormTitle").innerHTML = '<i class="bi bi-pencil-fill me-1"></i> Cập nhật bài tập';
+            document.getElementById("exEditBadge").classList.remove("hidden");
+            document.getElementById("exCancelEditBtn").style.display = "inline-flex";
+            syncTypeFields();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        });
+
+        listEl.querySelectorAll("[data-del-ex]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.delEx;
+            if (!confirm("Bạn có chắc muốn xóa bài tập này khỏi ngân hàng đề?")) return;
+            exercises = exercises.filter((x) => x.id !== id);
+            T.saveExercises(exercises);
+            if (document.getElementById("exIdInput").value === id) resetForm();
+            renderList();
+            T.showToast("Đã xóa bài tập.");
+          });
+        });
+      }
+
+      document.getElementById("exerciseForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const editId = document.getElementById("exIdInput").value;
+        const record = {
+          id: editId || "ex-" + Date.now(),
+          type: typeSel.value,
+          chapter: Number(chSel.value),
+          title: document.getElementById("exTitleInput").value.trim(),
+          schemaId: schSel.value,
+          difficulty: document.getElementById("exDiffSel").value,
+          maxScore: Number(document.getElementById("exMaxScore").value) || 10,
+          prompt: document.getElementById("exPromptInput").value.trim(),
+          relationInput: document.getElementById("exRelationInput").value.trim(),
+          fdInput: document.getElementById("exFdInput").value.trim(),
+          answerKey: document.getElementById("exAnswerInput").value.trim(),
+          rubric: document.getElementById("exRubricInput").value.trim(),
+          updatedAt: new Date().toISOString().slice(0, 10),
+        };
+        if (editId) {
+          const idx = exercises.findIndex((x) => x.id === editId);
+          if (idx >= 0) exercises[idx] = record;
+          T.showToast("Đã cập nhật bài tập thành công!");
+        } else {
+          exercises.unshift(record);
+          T.showToast("Đã tạo bài tập mới kèm đáp án mẫu!");
+        }
+        T.saveExercises(exercises);
+        resetForm();
+        renderList();
+      });
+
+      document.getElementById("resetExFormBtn").addEventListener("click", resetForm);
+      document.getElementById("exCancelEditBtn").addEventListener("click", resetForm);
+      document.getElementById("exFilterType").addEventListener("change", renderList);
+      document.getElementById("exSearchInput").addEventListener("input", renderList);
+
+      syncTypeFields();
+      renderList();
+    })();
+  </script>
+</body>
+</html>
