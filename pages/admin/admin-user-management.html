@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | BNQ LMS</title>
+
+    <!-- <link rel="stylesheet" href="../../css/styles.css">
+    <link rel="stylesheet" href="../../css/lms.css">
+    <link rel="stylesheet" href="../../css/admin/admin-common.css">
+    <link rel="stylesheet" href="../../css/admin/admin-dashboard.css"> -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="admin-body">
+
+    <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+            <div class="admin-brand">
+                <h2>BNQ LMS</h2>
+                <span>ADMIN PANEL</span>
+            </div>
+
+            <nav class="admin-menu">
+                <a href="admin-dashboard.html" class="active">
+                    <span>▦</span> Tổng quan
+                </a>
+
+                <a href="admin-user-management.html">
+                    <span>♙</span> Quản lý người dùng
+                </a>
+
+                <a href="admin-course-config.html">
+                    <span>⚙</span> Cấu hình hệ thống
+                </a>
+
+                <a href="../../index.html">
+                    <span>↩</span> Quay lại trang học tập
+                </a>
+            </nav>
+
+            <div class="admin-sidebar-footer">
+                <p>BNQ Learning System</p>
+                <small>Administrator Panel</small>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+
+            <header class="admin-header">
+                <div>
+                    <h1>Tổng quan hệ thống</h1>
+                    <p>Chào mừng đến với trang quản trị BNQ LMS.</p>
+                </div>
+
+                <div class="admin-profile">
+                    <div class="admin-avatar">A</div>
+                    <div>
+                        <strong>Administrator</strong>
+                        <small>Quản trị viên</small>
+                    </div>
+                </div>
+            </header>
+
+            <section class="admin-stat-grid">
+
+                <div class="admin-stat-card">
+                    <div class="stat-icon blue">♙</div>
+                    <div>
+                        <p>Tổng sinh viên</p>
+                        <h2 id="totalStudents">0</h2>
+                    </div>
+                </div>
+
+                <div class="admin-stat-card">
+                    <div class="stat-icon purple">♧</div>
+                    <div>
+                        <p>Tổng giảng viên</p>
+                        <h2 id="totalLecturers">0</h2>
+                    </div>
+                </div>
+
+                <div class="admin-stat-card">
+                    <div class="stat-icon orange">▦</div>
+                    <div>
+                        <p>Tổng lớp học</p>
+                        <h2 id="totalClasses">0</h2>
+                    </div>
+                </div>
+
+                <div class="admin-stat-card">
+                    <div class="stat-icon green">✓</div>
+                    <div>
+                        <p>Tài khoản hoạt động</p>
+                        <h2 id="activeUsers">0</h2>
+                    </div>
+                </div>
+
+            </section>
+
+            <section class="admin-chart-grid">
+
+                <div class="admin-panel">
+                    <div class="panel-heading">
+                        <h3>Thống kê người dùng</h3>
+                        <p>Số lượng tài khoản theo vai trò</p>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="userChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="admin-panel">
+                    <div class="panel-heading">
+                        <h3>Tình trạng tài khoản</h3>
+                        <p>Thống kê trạng thái người dùng</p>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+
+            </section>
+
+            <section class="admin-panel admin-activity">
+                <div class="panel-heading">
+                    <h3>Hoạt động gần đây</h3>
+                    <p>Các hoạt động được ghi nhận trong hệ thống</p>
+                </div>
+
+                <div class="admin-table-wrapper">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Người thực hiện</th>
+                                <th>Hoạt động</th>
+                                <th>Thời gian</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="activityTable">
+                            <tr>
+                                <td colspan="4">Chưa có dữ liệu.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- <script src="../../js/admin/admin-common.js"></script>
+    <script src="../../js/admin/admin-dashboard.js"></script> -->
+
+</body>
+</html>
