@@ -1,0 +1,478 @@
+/* DataLesson Arcade — Đấu trường tri thức
+   Gaming Palette: Deep Navy – Electric Blue – Purple – Gold – Green – Red
+   Scoped strictly inside .arcade-shell so shared Header & existing BNQ pages stay untouched. */
+
+.arcade-shell {
+  --arc-navy: #0B132B;
+  --arc-panel: #131E3A;
+  --arc-card: #1A274A;
+  --arc-border: #2B3D6B;
+  --arc-blue: #3B82F6;
+  --arc-purple: #8B5CF6;
+  --arc-gold: #F59E0B;
+  --arc-green: #10B981;
+  --arc-red: #EF4444;
+  --arc-text: #F1F5F9;
+  --arc-muted: #94A3B8;
+
+  background: radial-gradient(circle at top right, #1D2B53 0%, var(--arc-navy) 60%);
+  color: var(--arc-text);
+  border-radius: 22px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-shadow: 0 18px 40px rgba(11, 19, 43, 0.28);
+  border: 1.5px solid var(--arc-border);
+}
+
+.arcade-hero {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  align-items: center;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.18), rgba(139, 92, 246, 0.2));
+  border: 1.5px solid rgba(139, 92, 246, 0.35);
+  border-radius: 18px;
+  padding: 20px;
+}
+
+.arcade-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.arcade-logo-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, var(--arc-blue), var(--arc-purple));
+  box-shadow: 0 6px 18px rgba(59, 130, 246, 0.38);
+  flex-shrink: 0;
+}
+
+.arcade-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--arc-gold);
+}
+
+.arcade-title {
+  margin: 0;
+  font-family: "Baloo 2", sans-serif;
+  font-size: 1.8rem;
+  line-height: 1.15;
+  color: #FFFFFF;
+}
+
+.arcade-slogan {
+  margin: 4px 0 0;
+  color: #CBD5E1;
+  font-size: 0.95rem;
+}
+
+.arcade-profile-box {
+  background: rgba(11, 19, 43, 0.65);
+  border: 1px solid var(--arc-border);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.arcade-player-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.arcade-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--arc-gold), #EA580C);
+  color: #0B132B;
+  font-weight: 800;
+  font-size: 1.1rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.arcade-player-name { font-weight: 700; font-size: 1rem; color: #FFFFFF; }
+.arcade-player-level { font-size: 0.82rem; color: var(--arc-gold); font-weight: 600; }
+
+.arcade-xp-bar {
+  width: 100%;
+  height: 10px;
+  background: #1E293B;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.arcade-xp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--arc-blue), var(--arc-purple), var(--arc-gold));
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.arcade-xp-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--arc-muted);
+}
+
+.arcade-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.arcade-stat-card {
+  background: var(--arc-panel);
+  border: 1px solid var(--arc-border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.arcade-stat-label { font-size: 0.78rem; color: var(--arc-muted); }
+.arcade-stat-val { font-family: "Baloo 2", sans-serif; font-size: 1.45rem; font-weight: 800; color: #FFFFFF; }
+.arcade-stat-val.gold { color: var(--arc-gold); }
+.arcade-stat-val.green { color: var(--arc-green); }
+.arcade-stat-val.blue { color: #60A5FA; }
+
+.arcade-nav-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.arcade-tab {
+  border: 1.5px solid var(--arc-border);
+  background: var(--arc-panel);
+  color: #CBD5E1;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.88rem;
+  padding: 8px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.arcade-tab:hover { background: var(--arc-card); color: #FFFFFF; transform: translateY(-1px); }
+.arcade-tab.active { background: linear-gradient(135deg, var(--arc-blue), var(--arc-purple)); border-color: transparent; color: #FFFFFF; }
+
+.arcade-games-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.arcade-game-card {
+  background: var(--arc-panel);
+  border: 1.5px solid var(--arc-border);
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.arcade-game-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--arc-blue);
+  box-shadow: 0 12px 26px rgba(59, 130, 246, 0.18);
+}
+
+.arcade-card-art {
+  height: 112px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  font-size: 2.6rem;
+}
+
+.arcade-card-art.sql-master { background: linear-gradient(135deg, #1D4ED8, #7C3AED); }
+.arcade-card-art.db-puzzle { background: linear-gradient(135deg, #0F766E, #2563EB); }
+.arcade-card-art.sql-detective { background: linear-gradient(135deg, #B45309, #DC2626); }
+.arcade-card-art.escape-room { background: linear-gradient(135deg, #6D28D9, #0E7490); }
+
+.arcade-diff-pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(11, 19, 43, 0.55);
+  color: #FDE68A;
+  border: 1px solid rgba(253, 230, 138, 0.35);
+}
+
+.arcade-card-title { margin: 0; font-family: "Baloo 2", sans-serif; font-size: 1.25rem; color: #FFFFFF; }
+.arcade-card-desc { margin: 0; font-size: 0.88rem; color: #CBD5E1; line-height: 1.5; flex: 1; }
+
+.arcade-btn {
+  border: none;
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.arcade-btn:hover:not(:disabled) { transform: translateY(-1px); }
+.arcade-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.arcade-btn.primary { background: linear-gradient(135deg, var(--arc-blue), var(--arc-purple)); color: #FFFFFF; }
+.arcade-btn.gold { background: linear-gradient(135deg, #F59E0B, #D97706); color: #0B132B; }
+.arcade-btn.ghost { background: var(--arc-card); color: #E2E8F0; border: 1px solid var(--arc-border); }
+.arcade-btn.success { background: var(--arc-green); color: #052E16; }
+
+/* Game Play Arena */
+.arcade-stage {
+  background: var(--arc-panel);
+  border: 1.5px solid var(--arc-border);
+  border-radius: 18px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.arcade-stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--arc-border);
+}
+
+.arcade-timer-badge {
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid var(--arc-gold);
+  color: #FDE68A;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.arcade-code-box {
+  background: #070C1B;
+  border: 1px solid #26355E;
+  border-radius: 12px;
+  padding: 14px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.88rem;
+  color: #93C5FD;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+.arcade-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.arcade-opt-btn {
+  text-align: left;
+  background: var(--arc-card);
+  border: 1.5px solid var(--arc-border);
+  color: #F8FAFC;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.arcade-opt-btn:hover:not(:disabled) { border-color: var(--arc-blue); background: #223462; }
+.arcade-opt-btn.correct { border-color: var(--arc-green); background: rgba(16, 185, 129, 0.22); }
+.arcade-opt-btn.wrong { border-color: var(--arc-red); background: rgba(239, 68, 68, 0.22); }
+
+.arcade-feedback {
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.arcade-feedback.ok { background: rgba(16, 185, 129, 0.16); border: 1px solid var(--arc-green); color: #A7F3D0; }
+.arcade-feedback.err { background: rgba(239, 68, 68, 0.16); border: 1px solid var(--arc-red); color: #FECACA; }
+.arcade-feedback.info { background: rgba(59, 130, 246, 0.16); border: 1px solid var(--arc-blue); color: #BFDBFE; }
+
+/* Drag & Drop Puzzle */
+.arcade-puzzle-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 16px;
+}
+
+.arcade-chip-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  background: #0D1630;
+  border: 1px dashed var(--arc-border);
+  border-radius: 12px;
+  min-height: 84px;
+}
+
+.arcade-drag-chip {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2563EB, #4F46E5);
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: grab;
+  user-select: none;
+  border: 2px solid transparent;
+}
+
+.arcade-drag-chip.selected { border-color: var(--arc-gold); box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35); }
+
+.arcade-drop-zones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.arcade-drop-zone {
+  background: #0D1630;
+  border: 2px dashed #3B528A;
+  border-radius: 14px;
+  padding: 12px;
+  min-height: 110px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.arcade-drop-zone.drag-over { border-color: var(--arc-gold); background: rgba(245, 158, 11, 0.1); }
+.arcade-drop-zone-title { font-weight: 700; font-size: 0.88rem; color: #93C5FD; }
+
+/* Escape Room Map */
+.arcade-rooms-map {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.arcade-room-node {
+  background: var(--arc-card);
+  border: 1.5px solid var(--arc-border);
+  border-radius: 14px;
+  padding: 12px;
+  text-align: center;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  color: #FFFFFF;
+}
+
+.arcade-room-node.unlocked { border-color: var(--arc-blue); }
+.arcade-room-node.cleared { border-color: var(--arc-green); background: rgba(16, 185, 129, 0.15); }
+.arcade-room-node.locked { opacity: 0.5; cursor: not-allowed; }
+.arcade-room-node.current { box-shadow: 0 0 0 2px var(--arc-gold); }
+
+/* Badges, Leaderboard, AI Tutor */
+.arcade-badges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.arcade-badge-card {
+  background: var(--arc-panel);
+  border: 1px solid var(--arc-border);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.arcade-badge-card.locked { opacity: 0.45; filter: grayscale(0.8); }
+.arcade-badge-icon { font-size: 1.8rem; }
+
+.arcade-table-wrap { width: 100%; overflow-x: auto; }
+.arcade-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.arcade-table th, .arcade-table td { padding: 10px 12px; border-bottom: 1px solid var(--arc-border); text-align: left; }
+.arcade-table th { color: #93C5FD; background: rgba(11, 19, 43, 0.5); }
+
+.arcade-tutor-box {
+  background: rgba(139, 92, 246, 0.12);
+  border: 1.5px solid rgba(139, 92, 246, 0.45);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.arcade-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--arc-border);
+  background: #070C1B;
+  color: #F8FAFC;
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+.arcade-state-box {
+  padding: 26px 16px;
+  text-align: center;
+  border-radius: 14px;
+  background: rgba(11, 19, 43, 0.45);
+  border: 1px dashed var(--arc-border);
+  color: var(--arc-muted);
+}
+
+@media (max-width: 960px) {
+  .arcade-hero { grid-template-columns: 1fr; }
+  .arcade-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .arcade-games-grid { grid-template-columns: 1fr; }
+  .arcade-puzzle-layout { grid-template-columns: 1fr; }
+  .arcade-rooms-map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 540px) {
+  .arcade-shell { padding: 14px; border-radius: 16px; }
+  .arcade-title { font-size: 1.45rem; }
+  .arcade-options-grid { grid-template-columns: 1fr; }
+  .arcade-rooms-map { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,94 @@
+/* BNQ LMS Compact Theme Overlay (uses Bootstrap 5.3.9 CDN for base grid/utilities) */
+
+/* Keep BNQ custom components intact alongside Bootstrap 5 */
+.toast { display: block !important; width: auto !important; border: 0; }
+.nav-link { display: inline-flex; align-items: center; }
+
+.lms-shell { display: flex; flex-direction: column; gap: 16px; }
+
+.lms-tabs {
+  display: flex; flex-wrap: wrap; gap: 8px; padding: 8px;
+  background: #FFF9EC; border: 2px solid #E8D5B5; border-radius: 16px;
+}
+.lms-tab-btn {
+  border: 1.5px solid transparent; background: transparent; color: #5C3A21;
+  font-weight: 600; font-size: .9rem; padding: 8px 14px; border-radius: 12px; cursor: pointer;
+}
+.lms-tab-btn:hover { background: #F7E8C8; }
+.lms-tab-btn.active { background: #6B3E26; color: #FFFDF7; border-color: #4E2B15; }
+
+.lms-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+.lms-kpi-card {
+  background: #FFFDF7; border: 2px solid #EAD7B7; border-radius: 16px; padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.lms-kpi-card span { font-size: .8rem; color: #7D5A3C; font-weight: 600; }
+.lms-kpi-card strong { font-family: "Baloo 2", sans-serif; font-size: 1.65rem; color: #4E2B15; line-height: 1.15; }
+.lms-kpi-card.warn { border-color: #E09F3E; background: #FFF8E7; }
+.lms-kpi-card.danger { border-color: #D65A31; background: #FFF2ED; }
+
+.lms-card { background: #FFFDF7; border: 2px solid #EAD7B7; border-radius: 18px; padding: 18px; }
+.lms-card-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1.5px dashed #E8D5B5;
+}
+.lms-card-head h3 { margin: 0; font-family: "Baloo 2", sans-serif; font-size: 1.2rem; color: #4E2B15; }
+
+.lms-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+.lms-toolbar input, .lms-toolbar select,
+.lms-field input, .lms-field select, .lms-field textarea {
+  padding: 8px 12px; border: 1.5px solid #D9C29C; border-radius: 10px;
+  background: #FFFDF7; color: #3E2311; font-size: .9rem;
+}
+
+.lms-table-wrap { width: 100%; overflow-x: auto; }
+.lms-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.lms-table th, .lms-table td { padding: 10px 12px; border-bottom: 1px solid #EFE0C6; vertical-align: top; }
+.lms-table th { background: #FAF0DC; color: #4E2B15; font-weight: 700; white-space: nowrap; }
+.lms-table tr:hover td { background: #FFF9EE; }
+
+.lms-badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px;
+  border-radius: 999px; font-size: .78rem; font-weight: 700; white-space: nowrap;
+}
+.lms-badge.green { background: #E3F6E8; color: #1F6E3D; }
+.lms-badge.amber { background: #FFF0CC; color: #8A5400; }
+.lms-badge.red { background: #FDE4DF; color: #A62B17; }
+.lms-badge.blue { background: #E4F0FD; color: #1C5599; }
+.lms-badge.gray { background: #EFECE6; color: #5C5248; }
+
+.lms-chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+.lms-chart-box { background: #FFFDF7; border: 2px solid #EAD7B7; border-radius: 16px; padding: 14px; }
+.lms-chart-bars { display: flex; align-items: flex-end; gap: 6px; height: 150px; padding-top: 16px; border-bottom: 1.5px solid #DEC8A4; }
+.lms-bar-col { flex: 1; min-width: 16px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+.lms-bar-fill { width: 100%; max-width: 30px; background: linear-gradient(180deg, #E2A336, #8C5127); border-radius: 6px 6px 0 0; min-height: 3px; }
+.lms-bar-fill.alt { background: linear-gradient(180deg, #4B9CE2, #255E99); }
+.lms-bar-val { font-size: .72rem; font-weight: 700; color: #5C3A21; }
+.lms-bar-lbl { font-size: .7rem; color: #7D5A3C; }
+
+.lms-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.lms-field { display: flex; flex-direction: column; gap: 5px; }
+.lms-field label { font-size: .84rem; font-weight: 700; color: #5C3A21; }
+
+.lms-empty { padding: 24px 16px; text-align: center; color: #7D5A3C; background: #FFF9EE; border: 1.5px dashed #DEC8A4; border-radius: 14px; }
+.lms-item-list { display: flex; flex-direction: column; gap: 12px; }
+.lms-item-card { background: #FFF9EE; border: 1.5px solid #E5CFA9; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.lms-item-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.lms-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.lms-formula-box { background: #FFF6DF; border: 1.5px solid #E5BC66; border-radius: 14px; padding: 12px 16px; color: #4E2B15; font-size: .92rem; }
+
+.lms-chatbot-wrap { display: grid; grid-template-columns: 280px 1fr; gap: 16px; }
+@media (max-width: 860px) { .lms-chatbot-wrap { grid-template-columns: 1fr; } }
+.lms-chat-feed { min-height: 320px; max-height: 460px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px; background: #FFF9EE; border: 1.5px solid #E5CFA9; border-radius: 14px; }
+.lms-chat-msg { padding: 10px 14px; border-radius: 14px; max-width: 88%; line-height: 1.5; font-size: .92rem; white-space: pre-wrap; }
+.lms-chat-msg.user { align-self: flex-end; background: #6B3E26; color: #FFFDF7; }
+.lms-chat-msg.assistant { align-self: flex-start; background: #FFFDF7; border: 1.5px solid #E0C79C; color: #3E2311; }
+.lms-chat-sources { margin-top: 8px; padding-top: 6px; border-top: 1px dashed #DFC7A0; font-size: .8rem; color: #6B4A2D; }
+
+body.lms-admin-mode .nav-search-wrap,
+body.lms-admin-mode #studentWorkspaceNav,
+body.lms-admin-mode [data-learning-only] { display: none !important; }
+
+.lms-notif-btn { position: relative; border: 1.5px solid #D9C29C; background: #FFF9EC; color: #4E2B15; border-radius: 10px; padding: 6px 10px; cursor: pointer; font-weight: 700; }
+.lms-notif-dot { position: absolute; top: -5px; right: -5px; background: #D6402B; color: #fff; font-size: .7rem; min-width: 18px; height: 18px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; }
+.lms-exam-banner { background: #FFF4D6; border: 1.5px solid #E0A33A; border-radius: 12px; padding: 10px 14px; font-size: .88rem; color: #5C3A21; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
