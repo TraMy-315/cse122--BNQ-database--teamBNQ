@@ -343,7 +343,7 @@ window.BNQTeacher = (function () {
       <header class="navbar site-header teacher-header">
         <div class="nav-inner">
           <div class="nav-left">
-            <a href="../index.html" class="brand" title="Về trang chủ BNQ">
+            <a href="../../static/index.html" class="brand" title="Về trang chủ BNQ">
               <svg class="brand-logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
                 <path d="M35 8C20.5 8 10 19.2 10 33.5C10 47.8 21.5 58 35.8 58C43.5 58 50.4 54.4 55 48.6C45.5 50.8 34.5 45.2 31.2 35C27.9 24.8 32.8 14.2 42.2 10.2C39.9 8.8 37.5 8 35 8Z" fill="#FFE074" stroke="#4E2B15" stroke-width="3" stroke-linejoin="round"/>
                 <path d="M46 14L48.2 19.8L54 22L48.2 24.2L46 30L43.8 24.2L38 22L43.8 19.8L46 14Z" fill="#FFE074" stroke="#4E2B15" stroke-width="2" stroke-linejoin="round"/>
@@ -364,7 +364,7 @@ window.BNQTeacher = (function () {
           </nav>
 
           <div>
-            <a href="../index.html" class="teacher-back-btn">
+            <a href="../../static/index.html" class="teacher-back-btn">
               <i class="bi bi-arrow-left"></i> Trang chính
             </a>
           </div>
