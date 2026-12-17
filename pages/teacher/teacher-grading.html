@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BNQ Giảng viên — Chấm bài</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../../static/css/styles.css" />
+  <link rel="stylesheet" href="../../static/css/responsive.css" />
+  <link rel="stylesheet" href="../../static/css/lms.css" />
+  <link rel="stylesheet" href="teacher.css" />
+</head>
+<body class="teacher-body">
+  <div class="sparkle-bg" aria-hidden="true"></div>
+  <div id="teacherHeaderHost"></div>
+
+  <main class="teacher-main">
+    <section class="teacher-hero">
+      <div>
+        <span class="teacher-eyebrow"><i class="bi bi-check2-square"></i> MÀN HÌNH 12 · CHẤM BÀI &amp; NHẬN XÉT</span>
+        <h1>Xem bài nộp, chấm điểm &amp; nhận xét lỗi thiết kế CSDL</h1>
+        <p>Đối chiếu trực tiếp bài làm của sinh viên với đáp án mẫu, đánh dấu các lỗi thiết kế (khóa ngoại, 3NF, JOIN, GROUP BY/HAVING) và công bố điểm.</p>
+      </div>
+      <div class="lms-actions">
+        <span class="teacher-crud-badge">CRUD: R / U</span>
+        <select id="gradeStatusFilter" aria-label="Lọc trạng thái">
+          <option value="all">Tất cả bài nộp</option>
+          <option value="pending">Chờ chấm</option>
+          <option value="graded">Đã chấm</option>
+          <option value="returned">Yêu cầu sửa</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="lms-kpi-grid" id="gradingKpis"></section>
+
+    <div class="teacher-split">
+      <!-- Danh sách bài nộp bên trái -->
+      <aside class="lms-card">
+        <div class="lms-card-head">
+          <h3><i class="bi bi-inbox-fill me-1"></i> Danh sách bài nộp</h3>
+        </div>
+        <div id="submissionList" class="lms-item-list"></div>
+      </aside>
+
+      <!-- Bàn chấm bài chi tiết bên phải -->
+      <section class="lms-card" id="gradingDetailPane">
+        <div class="lms-empty">Chọn một bài nộp bên trái để bắt đầu chấm điểm và nhận xét.</div>
+      </section>
+    </div>
+  </main>
+
+  <script src="teacher-common.js"></script>
+  <script>
+    (function () {
+      const T = window.BNQTeacher;
+      T.renderHeader("teacher-grading.html");
+
+      const DESIGN_ERROR_TAGS = [
+        "Dùng WHERE thay vì HAVING",
+        "Thiếu cột trong GROUP BY",
+        "Thiếu khóa ngoại (FK)",
+        "Chưa khử phụ thuộc bắc cầu (3NF)",
+        "Chưa tách phụ thuộc bộ phận (2NF)",
+        "Sai điều kiện JOIN",
+        "Nhầm khóa chính / khóa dự tuyển",
+        "Đa trị chưa chuẩn hóa 1NF",
+      ];
+
+      let submissions = T.getSubmissions();
+      const exercises = T.getExercises();
+      let activeSubId = submissions[0]?.id || "";
+      const statusSel = document.getElementById("gradeStatusFilter");
+
+      function renderKpis() {
+        const total = submissions.length;
+        const pending = submissions.filter((s) => s.status === "pending").length;
+        const graded = submissions.filter((s) => s.status === "graded").length;
+        const returned = submissions.filter((s) => s.status === "returned").length;
+        document.getElementById("gradingKpis").innerHTML = `
+          <div class="lms-kpi-card"><span>Tổng bài nộp</span><strong>${total}</strong><small>Toàn bộ lớp phụ trách</small></div>
+          <div class="lms-kpi-card ${pending > 0 ? "warn" : ""}"><span>Chờ chấm</span><strong>${pending}</strong><small>Cần giảng viên xem xét</small></div>
+          <div class="lms-kpi-card"><span>Đã chấm &amp; công bố</span><strong>${graded}</strong><small>Đã ghi nhận điểm thang 10</small></div>
+          <div class="lms-kpi-card"><span>Đã trả yêu cầu sửa</span><strong>${returned}</strong><small>Đang chờ SV nộp lại</small></div>
+        `;
+      }
+
+      function statusBadge(st) {
+        if (st === "graded") return '<span class="lms-badge green">Đã chấm</span>';
+        if (st === "returned") return '<span class="lms-badge amber">Yêu cầu sửa</span>';
+        return '<span class="lms-badge blue">Chờ chấm</span>';
+      }
+
+      function renderList() {
+        const f = statusSel.value;
+        const list = submissions.filter((s) => f === "all" || s.status === f);
+        if (!list.some((s) => s.id === activeSubId)) {
+          activeSubId = list[0]?.id || "";
+        }
+        const host = document.getElementById("submissionList");
+        host.innerHTML = list.length
+          ? list.map((s) => `
+              <button type="button" class="schema-list-item ${s.id === activeSubId ? "active" : ""}" data-sub-id="${T.escHtml(s.id)}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <strong>${T.escHtml(s.studentName)}</strong>
+                  ${s.score != null ? `<span class="lms-badge green">${s.score}/10</span>` : statusBadge(s.status)}
+                </div>
+                <small>${T.escHtml(s.exerciseTitle)}</small>
+                <small>${T.escHtml(s.classId)} · ${T.escHtml(s.submittedAt)} ${s.isLate ? "· Trễ hạn" : ""}</small>
+              </button>`).join("")
+          : '<div class="lms-empty">Không có bài nộp nào ở trạng thái này.</div>';
+
+        host.querySelectorAll("[data-sub-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeSubId = btn.dataset.subId;
+            renderAll();
+          });
+        });
+      }
+
+      function renderDetail() {
+        const pane = document.getElementById("gradingDetailPane");
+        const sub = submissions.find((s) => s.id === activeSubId);
+        if (!sub) {
+          pane.innerHTML = '<div class="lms-empty">Chọn một bài nộp bên trái để xem chi tiết và chấm điểm.</div>';
+          return;
+        }
+        const ex = exercises.find((e) => e.id === sub.exerciseId);
+        const selectedTags = new Set(sub.errorTags || []);
+
+        pane.innerHTML = `
+          <div class="lms-card-head">
+            <div>
+              <h3><i class="bi bi-person-badge me-1"></i> ${T.escHtml(sub.studentName)} (@${T.escHtml(sub.studentUsername)})</h3>
+              <small style="color:#7D5A3C;">${T.escHtml(sub.classId)} · Nộp lúc ${T.escHtml(sub.submittedAt)}</small>
+            </div>
+            <div class="lms-actions">
+              <span class="lms-badge ${sub.exerciseType === "sql_short" ? "blue" : "amber"}">${sub.exerciseType === "sql_short" ? "SQL ngắn" : "Chuẩn hóa dài"}</span>
+              <span class="lms-badge ${sub.isLate ? "red" : "green"}">${sub.isLate ? "Nộp trễ" : "Đúng hạn"}</span>
+              ${statusBadge(sub.status)}
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <strong>Đề bài:</strong> ${T.escHtml(sub.exerciseTitle)}
+            ${ex ? `<div style="font-size:0.86rem;color:#5C3A21;margin-top:4px;">${T.escHtml(ex.prompt)}</div>` : ""}
+          </div>
+
+          <div class="teacher-split-equal" style="margin-bottom:16px;">
+            <div>
+              <div style="font-weight:700;font-size:0.86rem;color:#4E2B15;margin-bottom:6px;"><i class="bi bi-file-earmark-code me-1"></i> Bài làm của sinh viên</div>
+              <pre class="code-preview-box">${T.escHtml(sub.answerText)}</pre>
+            </div>
+            <div>
+              <div style="font-weight:700;font-size:0.86rem;color:#1F6E3D;margin-bottom:6px;"><i class="bi bi-check-circle-fill me-1"></i> Đáp án mẫu tham chiếu</div>
+              <pre class="code-preview-box" style="background:#1E2E22;color:#DCFCE7;border-color:#15803D;">${T.escHtml(ex ? ex.answerKey : "Chưa gắn đáp án mẫu cho bài tập này.")}</pre>
+            </div>
+          </div>
+
+          ${ex?.rubric ? `<div class="lms-formula-box" style="margin-bottom:16px;"><strong>Biểu điểm (Rubric):</strong> ${T.escHtml(ex.rubric)}</div>` : ""}
+
+          <form id="gradingForm" class="lms-form-grid">
+            <div class="lms-field">
+              <label for="gradeScoreInput">Điểm chấm (Thang 10) *</label>
+              <input id="gradeScoreInput" type="number" min="0" max="10" step="0.25" value="${sub.score ?? ""}" required placeholder="VD: 8.5" />
+            </div>
+            <div class="lms-field" style="grid-column:1/-1;">
+              <label>Gắn nhanh thẻ lỗi thiết kế CSDL (bấm để chọn/bỏ chọn)</label>
+              <div class="error-chip-list" id="errorChipList">
+                ${DESIGN_ERROR_TAGS.map((tag) => `
+                  <button type="button" class="error-chip ${selectedTags.has(tag) ? "selected" : ""}" data-err-tag="${T.escHtml(tag)}">${T.escHtml(tag)}</button>`).join("")}
+              </div>
+            </div>
+            <div class="lms-field" style="grid-column:1/-1;">
+              <label for="gradeFeedbackInput">Nhận xét chi tiết lỗi thiết kế &amp; hướng khắc phục</label>
+              <textarea id="gradeFeedbackInput" rows="4" placeholder="Chỉ rõ lỗi truy vấn SQL hoặc lỗi phân rã chuẩn hóa để sinh viên rút kinh nghiệm...">${T.escHtml(sub.feedback || "")}</textarea>
+            </div>
+            <div class="lms-actions" style="grid-column:1/-1;">
+              <button type="submit" class="btn-solid-brown"><i class="bi bi-check2-circle me-1"></i> Lưu &amp; Công bố điểm</button>
+              <button type="button" id="returnSubBtn" class="btn-outline-brown"><i class="bi bi-arrow-return-left me-1"></i> Trả bài yêu cầu sinh viên sửa</button>
+            </div>
+          </form>
+        `;
+
+        pane.querySelectorAll("[data-err-tag]").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            const tag = chip.dataset.errTag;
+            if (selectedTags.has(tag)) {
+              selectedTags.delete(tag);
+              chip.classList.remove("selected");
+            } else {
+              selectedTags.add(tag);
+              chip.classList.add("selected");
+            }
+          });
+        });
+
+        document.getElementById("gradingForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const scoreVal = Number(document.getElementById("gradeScoreInput").value);
+          if (Number.isNaN(scoreVal) || scoreVal < 0 || scoreVal > 10) {
+            return T.showToast("Điểm phải nằm trong khoảng 0 đến 10.");
+          }
+          sub.score = scoreVal;
+          sub.errorTags = [...selectedTags];
+          sub.feedback = document.getElementById("gradeFeedbackInput").value.trim();
+          sub.status = "graded";
+          T.saveSubmissions(submissions);
+          renderAll();
+          T.showToast(`Đã lưu điểm ${scoreVal}/10 cho ${sub.studentName}!`);
+        });
+
+        document.getElementById("returnSubBtn").addEventListener("click", () => {
+          sub.errorTags = [...selectedTags];
+          sub.feedback = document.getElementById("gradeFeedbackInput").value.trim() || "Vui lòng rà soát lại các lỗi thiết kế đã đánh dấu và nộp lại.";
+          sub.status = "returned";
+          T.saveSubmissions(submissions);
+          renderAll();
+          T.showToast(`Đã trả bài cho ${sub.studentName} để chỉnh sửa.`);
+        });
+      }
+
+      function renderAll() {
+        renderKpis();
+        renderList();
+        renderDetail();
+      }
+
+      statusSel.addEventListener("change", renderAll);
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
