@@ -473,7 +473,9 @@ body.lms-admin-mode .nav-inner {
 .toast.error { background: var(--red-err); }
 .toast.ok { background: var(--green-ok); }
 
+<<<<<<< HEAD
 /* BNQ ADMIN — phần bổ sung riêng cho 3 trang quản trị */
+
 body.admin-page { background-color: var(--cream); }
 .admin-main { max-width: 1320px; }
 
