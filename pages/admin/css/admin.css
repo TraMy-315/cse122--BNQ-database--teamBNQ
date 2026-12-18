@@ -473,7 +473,6 @@ body.lms-admin-mode .nav-inner {
 .toast.error { background: var(--red-err); }
 .toast.ok { background: var(--green-ok); }
 
-<<<<<<< HEAD
 /* BNQ ADMIN — phần bổ sung riêng cho 3 trang quản trị */
 
 body.admin-page { background-color: var(--cream); }
@@ -631,3 +630,13 @@ body.admin-page { background-color: var(--cream); }
   .sticky-savebar { border-radius: 18px; flex-direction: column; align-items: stretch; }
   .nav-back span { display: none; }
 }
+
+/* Bootstrap Icons (1.13.x) — khoảng cách & căn dòng */
+.bi { line-height: 1; vertical-align: -.125em; }
+.adm-tab .bi, .btn-outline-brown .bi, .btn-solid-brown .bi, .btn-danger .bi, .adm-card-head h3 .bi,
+.generic-modal-head h3 .bi, .adm-chart-title .bi, .adm-note .bi, .admin-sidebar-note .bi, .dataset-card h4 .bi { margin-right: 4px; }
+.adm-shortcut .ico .bi { margin: 0; font-size: 19px; color: var(--brown); }
+.modal-close-dark .bi { font-size: 16px; }
+.admin-user-search span .bi { font-size: 15px; color: var(--text-muted); margin: 0; }
+.chapter-row .btn-sm, .chapter-row .btn-danger { padding: 5px 9px; }
+.chapter-row .btn-sm .bi, .chapter-row .btn-danger .bi { margin: 0; }
