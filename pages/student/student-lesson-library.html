@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BNQ — ER Diagram Editor</title>
+  <title>BNQ — Thư viện bài giảng</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
@@ -51,9 +51,9 @@
 
       <nav class="nav-links menu-collapsed" id="mainFeatureMenu" aria-label="Thanh chức năng">
         <a class="nav-link" href="student/student-dashboard.html" data-nav="dashboard" id="studentDashboardNavLink" data-learning-only><i class="bi bi-speedometer2 me-1"></i> Bảng điều khiển</a>
-        <a class="nav-link" href="student/student-lesson-library.html" data-nav="lectures" data-learning-only><i class="bi bi-journal-bookmark-fill me-1"></i> Thư viện bài giảng</a>
+        <a class="nav-link active" href="student/student-lesson-library.html" data-nav="lectures" data-learning-only><i class="bi bi-journal-bookmark-fill me-1"></i> Thư viện bài giảng</a>
         <a class="nav-link" href="student/student-normalization-exercise.html" data-nav="lab" data-learning-only><i class="bi bi-clipboard2-check-fill me-1"></i> Bài tập chuẩn hóa</a>
-        <a class="nav-link active" href="student/student-er-diagram-editor.html" data-nav="er" data-learning-only><i class="bi bi-diagram-3-fill me-1"></i> Mô hình ER</a>
+        <a class="nav-link" href="student/student-er-diagram-editor.html" data-nav="er" data-learning-only><i class="bi bi-diagram-3-fill me-1"></i> Mô hình ER</a>
         <a class="nav-link" href="student/student-sql-playground.html" data-nav="sql" data-learning-only><i class="bi bi-terminal-fill me-1"></i> SQL Playground</a>
       </nav>
 
@@ -65,83 +65,84 @@
   </header>
 
   <main id="appMain" class="app-main">
-    <!-- ==================== CÔNG CỤ THIẾT KẾ MÔ HÌNH ER ==================== -->
-    <section id="view-er" class="view er-view active">
-      <div class="er-editor-shell">
-        <aside class="er-project-sidebar">
-          <div class="er-project-brand">BNQ <span>Mô hình ER</span></div>
-          <p class="er-sidebar-caption">KHÔNG GIAN LÀM VIỆC</p>
-          <div class="er-project-item active" aria-current="page"><span>▧</span><span>Bản vẽ cá nhân</span></div>
-          <div class="er-project-divider"></div>
-          <p class="er-sidebar-caption">MÔ HÌNH HIỆN TẠI</p>
-          <div id="erEntityList" class="er-project-entities"></div>
-          <button class="er-project-new" id="clearErModelBtn" type="button">＋ Mô hình mới</button>
-        </aside>
+    <!-- ==================== KHO BÀI GIẢNG (Thư viện bài giảng ER, phụ thuộc hàm, chuẩn hóa) ==================== -->
+    <section id="view-lectures" class="view active">
+      <div class="view-header">
+        <div>
+          <h2 class="section-heading">📚 Thư Viện Bài Giảng Cơ Sở Dữ Liệu</h2>
+          <p class="section-sub">Duyệt và đọc bài giảng ER, phụ thuộc hàm, chuẩn hóa và SQL trực quan; giảng viên có thể bổ sung tài liệu và bài giảng riêng.</p>
+        </div>
+        <div class="segmented-tabs">
+          <button class="seg-btn active" id="tabBnqLectures">Bài giảng BNQ (6 Chương)</button>
+          <button class="seg-btn hidden" id="tabMyLectures">Bài giảng giảng viên</button>
+        </div>
+      </div>
 
-        <aside class="er-tools">
-          <div class="er-palette-heading">
-            <h2>Hình dạng</h2>
-            <span>Thêm thành phần vào bản vẽ</span>
-          </div>
-          <div class="er-shape-palette" aria-label="Bảng hình dạng mô hình ER">
-            <button type="button" class="er-shape-tool" data-focus-er="erEntityName"><span class="er-shape-preview entity"></span>Thực thể</button>
-            <button type="button" class="er-shape-tool" data-focus-er="erRelationName"><span class="er-shape-preview relation"></span>Liên kết</button>
-            <button type="button" class="er-shape-tool" data-focus-er="erEntityAttributes"><span class="er-shape-preview attribute"></span>Thuộc tính</button>
-            <button type="button" class="er-shape-tool" data-focus-er="erCardinality"><span class="er-shape-preview cardinality">1:N</span>Lực lượng</button>
-          </div>
-          <form id="erEntityForm" class="er-form">
-            <h3>▦ Tạo thực thể</h3>
-            <label for="erEntityName">Tên thực thể</label>
-            <input id="erEntityName" class="cream-input" placeholder="Ví dụ: SINHVIEN" required />
-            <label for="erEntityAttributes">Thuộc tính (dùng dấu phẩy)</label>
-            <input id="erEntityAttributes" class="cream-input" placeholder="MaSV*, HoTen, NgaySinh" required />
-            <p class="er-help">Đánh dấu khóa chính bằng dấu * sau tên thuộc tính.</p>
-            <button type="submit" class="btn-solid-brown">＋ Thêm thực thể</button>
-          </form>
-          <form id="erRelationForm" class="er-form">
-            <h3>◇ Tạo liên kết</h3>
-            <label for="erRelationName">Tên liên kết</label>
-            <input id="erRelationName" class="cream-input" placeholder="Ví dụ: thuộc về" required />
-            <div class="er-relation-fields">
-              <label>Thực thể A<select id="erEntityA" class="cream-input" required></select></label>
-              <label>Thực thể B<select id="erEntityB" class="cream-input" required></select></label>
-            </div>
-            <label for="erCardinality">Lực lượng</label>
-            <select id="erCardinality" class="cream-input">
-              <option value="1:1">Một - Một (1:1)</option>
-              <option value="1:N" selected>Một - Nhiều (1:N)</option>
-              <option value="N:M">Nhiều - Nhiều (N:M)</option>
-            </select>
-            <p class="er-help">Với 1:N, thực thể A là phía 1 và thực thể B là phía N.</p>
-            <button type="submit" class="btn-solid-brown">＋ Thêm liên kết</button>
-          </form>
-        </aside>
+      <!-- Khu vực A: Bài giảng BNQ có sẵn -->
+      <div id="panelBnqLectures" class="lecture-workspace">
+        <aside class="chapter-sidebar" id="chapterSidebar"></aside>
+        <div class="lecture-content" id="lectureContent"></div>
+      </div>
 
-        <div class="er-model-panel">
-          <div class="er-canvas-toolbar">
-            <div>
-              <h2>Bản vẽ ER</h2>
-              <span id="erModelStatus">Mô hình được lưu tự động trên trình duyệt này.</span>
+      <!-- Khu vực B: Bài giảng riêng do người dùng tải lên -->
+      <div id="panelMyLectures" class="hidden">
+        <div class="upload-banner-card lecture-manager-only hidden">
+          <div class="upload-dropzone" id="lectureDropzone">
+            <div class="drop-icon">📤</div>
+            <h3>Tải bài giảng lên để học theo cách trực quan</h3>
+            <p>Hỗ trợ tệp <strong>.PDF, .MD, .TXT, .HTML</strong> — hoặc dán trực tiếp nội dung slide/ghi chú. BNQ sẽ tự động chia mục, làm nổi bật ghi nhớ và tạo bộ <strong>thẻ ghi nhớ</strong> ôn tập!</p>
+            <div class="upload-controls">
+              <input type="file" id="lectureFileInput" accept=".pdf,.md,.txt,.html,.htm" class="hidden" />
+              <button class="btn-solid-brown" id="pickLectureFileBtn">Chọn tệp từ máy</button>
+              <button class="btn-outline-brown" id="openPasteLectureBtn">✍️ Dán nội dung ghi chú</button>
+              <button class="btn-outline-brown" id="loadSampleLectureBtn">✨ Dùng thử mẫu Markdown</button>
             </div>
-            <div class="er-canvas-actions">
-              <button class="btn-outline-brown btn-sm" id="exportErSqlBtn">Xuất SQL</button>
-            </div>
+            <div id="uploadStatusMsg" class="upload-status"></div>
           </div>
-          <div id="erModelCanvas" class="er-model-canvas"></div>
-          <div id="erSqlExport" class="er-sql-export hidden">
-            <div class="er-panel-heading">
-              <strong>Lược đồ quan hệ (SQL)</strong>
-              <div>
-                <button class="btn-outline-brown btn-sm" id="downloadErSqlBtn">Tải .sql</button>
-                <button class="btn-outline-brown btn-sm" id="sendErSqlBtn">Mở trong SQL</button>
-              </div>
-            </div>
-            <pre id="erSqlOutput"></pre>
-          </div>
+        </div>
+
+        <div class="my-lectures-layout">
+          <aside class="chapter-sidebar" id="myLecturesSidebar"></aside>
+          <div class="lecture-content" id="myLectureReader"></div>
         </div>
       </div>
     </section>
   </main>
+
+  <!-- Hộp thoại dán hoặc tạo bài giảng riêng -->
+  <div id="pasteLectureModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="generic-modal-box">
+      <div class="generic-modal-head">
+        <h3>✍️ Tạo / Dán Nội Dung Bài Giảng Cá Nhân</h3>
+        <button class="modal-close-dark" id="closePasteModal">✕</button>
+      </div>
+      <form id="pasteLectureForm" class="generic-modal-body">
+        <label class="form-label">Tên bài giảng</label>
+        <input id="pasteLecTitle" class="cream-input" type="text" placeholder="VD: Ghi chú ôn thi SQL Server & Trigger" required />
+        <label class="form-label">Nội dung bài giảng (dùng # cho tiêu đề mục, - cho ý chính)</label>
+        <textarea id="pasteLecBody" class="cream-textarea" rows="10" placeholder="# 1. Khái niệm khung nhìn (VIEW) trong SQL&#10;- VIEW: Bảng ảo được tạo từ câu lệnh SELECT&#10;- Lưu ý: VIEW giúp bảo mật cột nhạy cảm..." required></textarea>
+        <div class="modal-footer-btns">
+          <button type="button" class="btn-outline-brown" id="cancelPasteModal">Hủy</button>
+          <button type="submit" class="btn-solid-brown">Tạo bài học &amp; thẻ ghi nhớ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hộp thoại xem tài liệu PDF gốc -->
+  <div id="pdfViewerModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="pdf-modal-box">
+      <div class="generic-modal-head">
+        <h3 id="pdfModalTitle">📄 Slide gốc BNQ</h3>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <a id="downloadPdfBtn" class="btn-outline-brown btn-sm" href="#" download style="text-decoration:none;">⬇️ Tải xuống</a>
+          <a id="openPdfNewTabBtn" class="btn-outline-brown btn-sm" href="#" target="_blank" rel="noopener" style="text-decoration:none;">↗️ Mở trang mới</a>
+          <button class="modal-close-dark" id="closePdfModal">✕</button>
+        </div>
+      </div>
+      <iframe id="pdfModalFrame" class="pdf-iframe" title="Xem tài liệu PDF gốc"></iframe>
+    </div>
+  </div>
 
   <!-- Hộp thoại đăng nhập / đăng ký -->
   <div id="authModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
