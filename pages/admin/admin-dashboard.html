@@ -1,174 +1,111 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard | BNQ LMS</title>
-
-<<<<<<< HEAD
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/responsive.css">
-    <link rel="stylesheet" href="css/admin.css">
-=======
-    <link rel="stylesheet" href="styles.css">
-    <!-- <link rel="stylesheet" href="lms.css"> -->
-    <!-- <link rel="stylesheet" href="css/admin/admin-common.css">
-    <link rel="stylesheet" href="css/admin/admin-dashboard.css"> -->
->>>>>>> f1d2a093af30da3e62bad67fdcba2dd34b06f0b7
-
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BNQ — Bảng điều khiển Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/admin.css" />
 </head>
+<body class="admin-page lms-admin-mode" data-page="dashboard">
+  <div class="sparkle-bg" aria-hidden="true"></div>
 
-<body class="admin-body">
-
-    <div class="admin-layout">
-
-        <aside class="admin-sidebar">
-            <div class="admin-brand">
-                <h2>BNQ LMS</h2>
-                <span>ADMIN PANEL</span>
-            </div>
-
-            <nav class="admin-menu">
-                <a href="admin-dashboard.html" class="active">
-                    <span>▦</span> Tổng quan
-                </a>
-
-                <a href="admin-user-management.html">
-                    <span>♙</span> Quản lý người dùng
-                </a>
-
-                <a href="admin-course-config.html">
-                    <span>⚙</span> Cấu hình hệ thống
-                </a>
-
-                <a href="../../index.html">
-                    <span>↩</span> Quay lại trang học tập
-                </a>
-            </nav>
-
-            <div class="admin-sidebar-footer">
-                <p>BNQ Learning System</p>
-                <small>Administrator Panel</small>
-            </div>
-        </aside>
-
-        <main class="admin-main">
-
-            <header class="admin-header">
-                <div>
-                    <h1>Tổng quan hệ thống</h1>
-                    <p>Chào mừng đến với trang quản trị BNQ LMS.</p>
-                </div>
-
-                <div class="admin-profile">
-                    <div class="admin-avatar">A</div>
-                    <div>
-                        <strong>Administrator</strong>
-                        <small>Quản trị viên</small>
-                    </div>
-                </div>
-            </header>
-
-            <section class="admin-stat-grid">
-
-                <div class="admin-stat-card">
-                    <div class="stat-icon blue">♙</div>
-                    <div>
-                        <p>Tổng sinh viên</p>
-                        <h2 id="totalStudents">0</h2>
-                    </div>
-                </div>
-
-                <div class="admin-stat-card">
-                    <div class="stat-icon purple">♧</div>
-                    <div>
-                        <p>Tổng giảng viên</p>
-                        <h2 id="totalLecturers">0</h2>
-                    </div>
-                </div>
-
-                <div class="admin-stat-card">
-                    <div class="stat-icon orange">▦</div>
-                    <div>
-                        <p>Tổng lớp học</p>
-                        <h2 id="totalClasses">0</h2>
-                    </div>
-                </div>
-
-                <div class="admin-stat-card">
-                    <div class="stat-icon green">✓</div>
-                    <div>
-                        <p>Tài khoản hoạt động</p>
-                        <h2 id="activeUsers">0</h2>
-                    </div>
-                </div>
-
-            </section>
-
-            <section class="admin-chart-grid">
-
-                <div class="admin-panel">
-                    <div class="panel-heading">
-                        <h3>Thống kê người dùng</h3>
-                        <p>Số lượng tài khoản theo vai trò</p>
-                    </div>
-
-                    <div class="chart-container">
-                        <canvas id="userChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="admin-panel">
-                    <div class="panel-heading">
-                        <h3>Tình trạng tài khoản</h3>
-                        <p>Thống kê trạng thái người dùng</p>
-                    </div>
-
-                    <div class="chart-container">
-                        <canvas id="statusChart"></canvas>
-                    </div>
-                </div>
-
-            </section>
-
-            <section class="admin-panel admin-activity">
-                <div class="panel-heading">
-                    <h3>Hoạt động gần đây</h3>
-                    <p>Các hoạt động được ghi nhận trong hệ thống</p>
-                </div>
-
-                <div class="admin-table-wrapper">
-                    <table class="admin-table">
-                        <thead>
-                            <tr>
-                                <th>Người thực hiện</th>
-                                <th>Hoạt động</th>
-                                <th>Thời gian</th>
-                                <th>Trạng thái</th>
-                            </tr>
-                        </thead>
-
-                        <tbody id="activityTable">
-                            <tr>
-                                <td colspan="4">Chưa có dữ liệu.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-
-        </main>
+  <header class="navbar site-header">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <a href="admin-dashboard.html" class="brand">
+          <svg class="brand-logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M35 8C20.5 8 10 19.2 10 33.5C10 47.8 21.5 58 35.8 58C43.5 58 50.4 54.4 55 48.6C45.5 50.8 34.5 45.2 31.2 35C27.9 24.8 32.8 14.2 42.2 10.2C39.9 8.8 37.5 8 35 8Z" fill="#FFE074" stroke="#4E2B15" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M46 14L48.2 19.8L54 22L48.2 24.2L46 30L43.8 24.2L38 22L43.8 19.8L46 14Z" fill="#FFE074" stroke="#4E2B15" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="54" cy="34" r="2.5" fill="#FFE074" stroke="#4E2B15" stroke-width="1.5"/>
+          </svg>
+          <div class="brand-text">
+            <span class="brand-title">BNQ</span>
+            <span class="brand-sub">Quản trị hệ thống</span>
+          </div>
+        </a>
+      </div>
+      <div class="admin-nav-title">Bảng điều khiển Admin</div>
+      <div class="nav-auth">
+        <a class="nav-back" href="index.html"><i class="bi bi-box-arrow-up-left"></i><span>Về trang học</span></a>
+        <div id="navAuthArea" style="display:contents"></div>
+      </div>
     </div>
+  </header>
 
-<<<<<<< HEAD
-    <!-- <script src="../../js/admin/admin-common.js"></script>
-    <script src="../../js/admin/admin-dashboard.js"></script> -->
-=======
-    <!-- <script src="js/admin-common.js"></script>
-    <script src="js/admin-dashboard.js"></script> -->
->>>>>>> f1d2a093af30da3e62bad67fdcba2dd34b06f0b7
+  <main class="app-main admin-main">
+    <header class="admin-page-header">
+      <div>
+        <span class="admin-eyebrow">BNQ LMS · BẢNG ĐIỀU KHIỂN QUẢN TRỊ</span>
+        <h2>Bảng điều khiển Admin</h2>
+        <p>Thống kê vận hành, cảnh báo bảo mật và nhật ký hoạt động của hệ thống DataLesson.</p>
+      </div>
+      <span class="admin-access-badge"><i></i> Khu vực quản trị (/admin)</span>
+    </header>
 
+    <div class="admin-dashboard-layout">
+      <aside class="admin-sidebar" aria-label="Điều hướng quản trị">
+        <strong>QUẢN TRỊ HỆ THỐNG</strong>
+        <a href="admin-dashboard.html" class="active" aria-current="page"><i class="bi bi-speedometer2"></i> Bảng điều khiển <span class="crud-tag">R</span></a>
+        <a href="admin-user-management.html" class="" ><i class="bi bi-people-fill"></i> Quản lý người dùng <span class="crud-tag">C/R/U/D</span></a>
+        <a href="admin-course-config.html" class="" ><i class="bi bi-sliders"></i> Cấu hình khóa học <span class="crud-tag">C/R/U</span></a>
+        <p class="admin-sidebar-note" id="adminModeNote">Đang kết nối dữ liệu...</p>
+      </aside>
+
+      <div class="admin-dashboard-content">
+        <div class="admin-overview-banner">
+          <div>
+            <span>TỔNG QUAN VẬN HÀNH</span>
+            <h3>Số liệu hệ thống DataLesson</h3>
+            <p>Chỉ hiển thị số liệu tổng hợp — nội dung chat riêng tư giữa sinh viên và Chatbot được tách biệt khỏi khu vực Admin.</p>
+          </div>
+          <span class="admin-online-badge"><i></i> Hệ thống hoạt động</span>
+        </div>
+
+        <div class="adm-toolbar">
+          <strong>Khoảng thời gian:</strong>
+          <select id="admRangeSel" class="pill-select">
+            <option value="7d">7 ngày gần nhất</option>
+            <option value="30d">30 ngày gần nhất</option>
+            <option value="90d">90 ngày gần nhất</option>
+          </select>
+          <button class="btn-outline-brown btn-sm" id="admRefreshBtn" type="button"><i class="bi bi-arrow-clockwise"></i> Làm mới</button>
+        </div>
+
+        <div class="role-stat-grid admin-stat-grid" id="kpiGrid"><div class="adm-empty" style="grid-column:1/-1">Đang tải số liệu...</div></div>
+
+        <div class="adm-chart-grid" id="chartGrid"></div>
+
+        <div class="adm-shortcuts">
+          <a class="adm-shortcut" href="admin-user-management.html"><span class="ico"><i class="bi bi-people-fill"></i></span><div><strong>Quản lý người dùng</strong><span>Tạo, sửa, khóa, xóa tài khoản SV/GV</span></div></a>
+          <a class="adm-shortcut" href="admin-course-config.html"><span class="ico"><i class="bi bi-database-fill-gear"></i></span><div><strong>Cấu hình khóa học</strong><span>Chương, dataset mẫu, quyền truy cập</span></div></a>
+          <a class="adm-shortcut" href="index.html"><span class="ico"><i class="bi bi-house-door-fill"></i></span><div><strong>Về trang học</strong><span>Quay lại giao diện BNQ</span></div></a>
+        </div>
+
+        <div class="adm-two-col">
+          <section class="adm-card">
+            <div class="adm-card-head"><h3><i class="bi bi-clipboard2-data-fill"></i> Hoạt động quản trị gần đây</h3></div>
+            <div class="adm-list" id="recentActivity"></div>
+          </section>
+          <section class="adm-card">
+            <div class="adm-card-head"><h3><i class="bi bi-shield-exclamation"></i> Cảnh báo IP &amp; bảo mật</h3><span class="adm-badge red" id="openAlertBadge">0 đang mở</span></div>
+            <div class="adm-list" id="recentAlerts"></div>
+          </section>
+        </div>
+
+        <section class="adm-card" style="margin-top:16px">
+          <div class="adm-card-head"><h3><i class="bi bi-link-45deg"></i> Đường dẫn Đăng ký, Đăng nhập &amp; OAuth Callback</h3></div>
+          <div class="adm-list"><div class="adm-item" id="authLinks"></div></div>
+        </section>
+
+        <div class="adm-note"><strong><i class="bi bi-lock-fill"></i> Cam kết quyền riêng tư:</strong> Bảng điều khiển chỉ hiển thị số liệu vận hành tổng hợp và nhật ký bảo mật. Địa chỉ IP chỉ hiển thị cho Quản trị viên.</div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/admin.js"></script>
 </body>
 </html>
