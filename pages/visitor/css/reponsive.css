@@ -1,0 +1,44 @@
+@media (max-width: 900px) {
+  .nav-inner {
+    grid-template-columns: auto 1fr;
+    padding: 10px 14px;
+    gap: 10px 12px;
+  }
+  .nav-left { grid-column: 1; grid-row: 1; }
+  .nav-auth { grid-column: 2; grid-row: 1; justify-self: end; }
+  .nav-search-wrap {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    max-width: 100%;
+    justify-self: stretch;
+  }
+  .search-dropdown { width: 100%; min-width: 0; max-width: 100%; }
+  .nav-links:not(.menu-collapsed) { left: 14px; max-width: calc(100vw - 28px); }
+}
+
+@media (max-width: 540px) {
+  html, body { overflow-x: clip; max-width: 100vw; }
+  .app-main, .view { overflow-x: clip; max-width: 100%; }
+  .nav-inner { padding: 8px 10px; gap: 8px; }
+  .nav-left { flex-shrink: 0; min-width: max-content; }
+  .brand-logo { width: 34px; height: 34px; }
+  .brand-title { font-size: 17px; }
+  .brand-sub { font-size: 11px; }
+  .global-menu-toggle { width: 36px; height: 36px; font-size: 18px; }
+  .nav-auth { gap: 5px; }
+  .nav-auth .xp-chip,
+  .nav-auth .user-identity,
+  .nav-auth .user-role,
+  .nav-auth .user-name { display: none; }
+  .nav-auth .user-pill { width: 36px; min-width: 36px; height: 36px; padding: 0; gap: 0; justify-content: center; border-radius: 999px; }
+  .nav-auth .lms-notif-btn { padding: 5px 8px; font-size: 13px; }
+  .nav-auth .btn-outline-brown,
+  .nav-auth .btn-solid-brown { padding: 6px 9px; font-size: 12px; min-height: 36px; }
+  .landing-split, .split-left, .split-right, #homeAuthCard { max-width: 100%; min-width: 0; box-sizing: border-box; }
+}
+
+@media (max-width: 370px) {
+  .brand-sub { display: none; }
+  .nav-auth .btn-outline-brown,
+  .nav-auth .btn-solid-brown { padding: 6px 8px; font-size: 12px; }
+}
