@@ -1,11 +1,3 @@
-<<<<<<< HEAD
-/* ==================== ADMIN PAGE ==================== */
-body.lms-admin-mode .nav-inner {
-  grid-template-columns: auto 1fr auto;
-}
-
-=======
-/* BNQ Admin Stylesheet — tách từ style.css, giữ nguyên bảng màu :root (cream / brown / gold / rose-brown) */
 :root {
   --cream: #FBF5EA;
   --cream-soft: #F3E9D8;
@@ -280,7 +272,7 @@ body.lms-admin-mode .nav-inner {
   font-size: 11.5px;
   font-weight: 700;
 }
- /* Buttons matching Idea web CSDL.pdf  */
+/* Buttons matching Idea web CSDL.pdf */
 .btn-outline-brown {
   border: 2px solid var(--brown);
   background: transparent;
@@ -309,7 +301,7 @@ body.lms-admin-mode .nav-inner {
 .btn-solid-brown:hover { background: var(--brown-dark); transform: translateY(-1px); }
 .btn-solid-brown:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 .btn-sm { padding: 5px 12px; font-size: 12.5px; }
-/* MAIN & VIEWS */
+/* ==================== MAIN & VIEWS ==================== */
 .app-main {
   position: relative;
   z-index: 1;
@@ -342,7 +334,6 @@ body.lms-admin-mode .nav-inner {
 .role-table th, .role-table td { padding: 10px 12px; border-bottom: 1px solid var(--border-warm); text-align: left; }
 .role-table th { color: var(--text-muted); font-size: 11px; text-transform: uppercase; }
 .role-table td small { display: block; color: var(--text-muted); }
->>>>>>> f1d2a093af30da3e62bad67fdcba2dd34b06f0b7
 .admin-page-header {
   display: flex;
   justify-content: space-between;
@@ -358,202 +349,6 @@ body.lms-admin-mode .nav-inner {
 .admin-page-header h2 { margin: 3px 0; font: 800 29px "Baloo 2", cursive, sans-serif; }
 .admin-page-header p { margin: 0; color: #F3E9D8; font-size: 13px; }
 .admin-eyebrow { color: var(--gold); font-size: 10px; font-weight: 800; letter-spacing: 1.1px; }
-<<<<<<< HEAD
-
-.admin-access-badge, .admin-online-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 11px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  font-size: 11px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.admin-access-badge i, .admin-online-badge i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #86EFAC;
-}
-
-.admin-dashboard-layout {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 18px;
-  align-items: start;
-}
-
-.admin-sidebar {
-  position: sticky;
-  top: 88px;
-  display: grid;
-  gap: 7px;
-  padding: 17px 12px;
-  border: 1.5px solid var(--border-warm);
-  border-radius: 16px;
-  background: var(--cream-card);
-  box-shadow: var(--shadow-soft);
-}
-.admin-sidebar > strong {
-  padding: 4px 9px 7px;
-  color: var(--text-muted);
-  font-size: 10px;
-  letter-spacing: 1px;
-}
-.admin-sidebar a {
-  padding: 10px 9px;
-  border-radius: 9px;
-  color: var(--brown);
-  text-decoration: none;
-  font-size: 12px;
-  font-weight: 700;
-}
-.admin-sidebar a:first-of-type, .admin-sidebar a:hover { background: var(--cream-soft); }
-.admin-sidebar-note {
-  margin: 7px 4px 0;
-  padding: 10px;
-  border-radius: 9px;
-  background: #F8F1E6;
-  color: var(--text-muted);
-  font-size: 10px;
-  line-height: 1.5;
-}
-
-.admin-dashboard-content { min-width: 0; }
-
-.admin-overview-banner {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 14px;
-  padding: 17px 19px;
-  border: 1.5px solid var(--border-warm);
-  border-radius: 15px;
-  background: var(--cream-card);
-}
-.admin-overview-banner > div > span,
-.admin-users-heading > div > span {
-  color: var(--rose-brown);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 1px;
-}
-.admin-overview-banner h3 {
-  margin: 3px 0;
-  color: var(--brown);
-  font: 700 20px "Baloo 2", cursive, sans-serif;
-}
-.admin-overview-banner p,
-.admin-users-heading p {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 11px;
-}
-.admin-online-badge { background: var(--green-bg); color: var(--green-ok); }
-
-.role-stat-grid.admin-stat-grid {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
-}
-.admin-stat-grid .role-dashboard-card { padding: 14px; }
-.admin-stat-grid .role-dashboard-card strong { font-size: 23px; }
-.admin-stat-grid .role-dashboard-card small {
-  display: block;
-  margin-top: 4px;
-  color: var(--text-muted);
-  font-size: 9px;
-}
-
-.admin-users-card { padding: 18px; }
-.admin-users-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 15px;
-}
-.admin-users-heading h3 {
-  margin: 2px 0;
-  color: var(--brown);
-  font: 700 20px "Baloo 2", cursive, sans-serif;
-}
-
-.admin-user-filters {
-  display: flex;
-  gap: 9px;
-  margin-bottom: 12px;
-}
-.admin-user-search {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex: 1;
-  min-width: 0;
-  padding: 0 11px;
-  border: 1.5px solid var(--border-warm);
-  border-radius: 9px;
-  background: #FFFDF8;
-  color: var(--text-muted);
-}
-.admin-user-search span { font-size: 20px; }
-.admin-user-search input {
-  width: 100%;
-  min-width: 0;
-  padding: 9px 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--text-main);
-  font: 12px "Be Vietnam Pro", sans-serif;
-}
-.admin-user-filters > select {
-  width: 170px;
-  min-width: 150px;
-  padding: 8px 10px;
-  font-size: 11px;
-}
-
-.admin-users-table td { vertical-align: middle; }
-.admin-users-table .admin-role-select {
-  min-width: 130px;
-  padding: 7px 9px;
-  font-size: 11px;
-}
-.admin-empty-filter {
-  margin: 12px 0 0;
-  color: var(--text-muted);
-  text-align: center;
-  font-size: 12px;
-}
-
-/* ==================== ADMIN RESPONSIVE ==================== */
-@media (max-width: 960px) {
-  .admin-dashboard-layout { grid-template-columns: 1fr; }
-  .admin-sidebar {
-    position: static;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .admin-sidebar > strong,
-  .admin-sidebar-note { grid-column: 1 / -1; }
-  .role-stat-grid.admin-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-@media (max-width: 600px) {
-  .admin-page-header,
-  .admin-overview-banner {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  .admin-page-header h2 { font-size: 24px; }
-  .admin-sidebar { grid-template-columns: 1fr 1fr; }
-  .role-stat-grid.admin-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .admin-users-heading { align-items: flex-start; }
-  .admin-user-filters { flex-direction: column; }
-  .admin-user-filters > select { width: 100%; }
-=======
 .admin-access-badge, .admin-online-badge { display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px; border-radius: 999px; background: rgba(255,255,255,0.12); font-size: 11px; font-weight: 700; white-space: nowrap; }
 .admin-access-badge i, .admin-online-badge i { width: 7px; height: 7px; border-radius: 50%; background: #86EFAC; }
 .admin-dashboard-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 18px; align-items: start; }
@@ -678,7 +473,7 @@ body.lms-admin-mode .nav-inner {
 .toast.error { background: var(--red-err); }
 .toast.ok { background: var(--green-ok); }
 
-
+/* BNQ ADMIN — phần bổ sung riêng cho 3 trang quản trị */
 body.admin-page { background-color: var(--cream); }
 .admin-main { max-width: 1320px; }
 
@@ -833,5 +628,4 @@ body.admin-page { background-color: var(--cream); }
   .adm-card { padding: 14px; }
   .sticky-savebar { border-radius: 18px; flex-direction: column; align-items: stretch; }
   .nav-back span { display: none; }
->>>>>>> f1d2a093af30da3e62bad67fdcba2dd34b06f0b7
 }
