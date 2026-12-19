@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BNQ — Góp ý chủ đề SQL/ER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+:root{--brown:#4E2B15;--brown-2:#6b3d1f;--cream:#FBF6EC;--cream-2:#F3E9D6;--line:#E4D5BC;--yellow:#FFE074;--text:#3a2412;--muted:#8a6d52;--blue:#2f6fed;--ok:#2e7d4f;--bad:#b3402a}
+@media (prefers-color-scheme:dark){:root{--cream:#1f1710;--cream-2:#2a1f15;--line:#4a3826;--text:#f3e7d3;--muted:#c3a98a;--brown:#f1d9b5;--brown-2:#ffe9c4}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Be Vietnam Pro",system-ui,sans-serif;background:var(--cream);color:var(--text);line-height:1.6}
+h1,h2,h3{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;color:var(--brown);line-height:1.2;margin:0 0 .5em}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+a{color:inherit}
+.site-header{position:sticky;top:0;z-index:20;background:var(--cream);border-bottom:2px solid var(--line)}
+.nav-inner{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand-logo{width:40px;height:40px}
+.brand-title{display:block;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.35rem;color:var(--brown);line-height:1}
+.brand-sub{display:block;font-size:.72rem;color:var(--muted)}
+.nav-links{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+.nav-link{text-decoration:none;padding:8px 14px;border-radius:999px;font-weight:600;font-size:.93rem;color:var(--text)}
+.nav-link:hover{background:var(--cream-2)}
+.nav-link.active{background:var(--brown);color:var(--cream)}
+.nav-auth{display:flex;gap:8px}
+.btn{display:inline-block;text-decoration:none;cursor:pointer;font:inherit;font-weight:700;border-radius:999px;padding:9px 20px;border:2px solid var(--brown);transition:transform .12s}
+.btn:hover{transform:translateY(-1px)}
+.btn-outline{background:transparent;color:var(--brown)}
+.btn-solid{background:var(--brown);color:var(--cream)}
+.btn-cta{background:var(--yellow);color:#4E2B15;border-color:#4E2B15;padding:12px 28px;font-size:1.05rem;box-shadow:3px 3px 0 #4E2B15}
+.wrap{max-width:1120px;margin:0 auto;padding:32px 20px 56px}
+.badge-guest{display:inline-block;background:var(--yellow);color:#4E2B15;font-weight:700;font-size:.78rem;padding:3px 12px;border-radius:999px;border:1.5px solid #4E2B15;margin-bottom:10px}
+.hero{display:grid;grid-template-columns:1fr 1.2fr;gap:36px;align-items:center;padding:20px 0 40px}
+.hero-card{background:var(--cream-2);border:2px solid var(--line);border-radius:24px;padding:24px;display:grid;place-items:center;min-height:260px;font-size:6rem}
+.hero-card img{max-width:100%;max-height:300px;object-fit:contain}
+.hero h1{font-size:clamp(1.9rem,4vw,2.9rem)}
+.hero p{font-size:1.1rem;color:var(--muted);margin:0 0 22px}
+.stats{display:flex;gap:24px;margin-top:26px;flex-wrap:wrap}
+.stats b{display:block;font-family:"Baloo 2",sans-serif;font-size:1.6rem;color:var(--brown)}
+.stats span{font-size:.85rem;color:var(--muted)}
+.pills{display:flex;flex-direction:column;gap:10px;margin:18px 0 32px}
+.pill{background:var(--cream-2);border:2px solid var(--line);border-radius:999px;padding:10px 20px;display:flex;justify-content:space-between;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.card{background:var(--cream-2);border:2px solid var(--line);border-radius:18px;padding:22px;text-decoration:none;display:block;transition:transform .15s,border-color .15s}
+a.card:hover{transform:translateY(-3px);border-color:var(--brown)}
+.card .ico{font-size:2rem}
+.card h3{font-size:1.15rem;margin:.3em 0}
+.card p{margin:0;color:var(--muted);font-size:.93rem}
+.cta-band{margin-top:44px;background:var(--brown);color:var(--cream);border-radius:24px;padding:32px;text-align:center}
+.cta-band h2{color:var(--cream)}
+@media (prefers-color-scheme:dark){.cta-band{background:var(--cream-2);color:var(--text);border:2px solid var(--line)}.cta-band h2{color:var(--brown)}.btn-solid{color:#1f1710}}
+.cta-band p{margin:0 0 18px;opacity:.9}
+.site-footer{border-top:2px solid var(--line);padding:20px;text-align:center;color:var(--muted);font-size:.85rem}
+.page-head{margin-bottom:24px}
+.page-head p{color:var(--muted);margin:0;max-width:70ch}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.step-btn{font:inherit;font-weight:700;padding:9px 18px;border-radius:999px;border:2px solid var(--line);background:var(--cream-2);color:var(--text);cursor:pointer}
+.step-btn.active{background:var(--brown);border-color:var(--brown);color:var(--cream)}
+@media (prefers-color-scheme:dark){.step-btn.active{color:#1f1710}}
+.panel{display:none;background:var(--cream-2);border:2px solid var(--line);border-radius:18px;padding:24px}
+.panel.active{display:block}
+.rule{border-left:5px solid var(--yellow);background:var(--cream);padding:10px 16px;border-radius:0 12px 12px 0;margin:14px 0}
+.tbl-wrap{overflow-x:auto;margin:12px 0 18px}
+table.t{border-collapse:collapse;min-width:100%;background:var(--cream);font-size:.92rem}
+table.t caption{caption-side:top;text-align:left;font-weight:700;padding:6px 0;color:var(--brown)}
+table.t th,table.t td{border:1px solid var(--line);padding:7px 12px;text-align:left;white-space:nowrap}
+table.t th{background:var(--cream-2);font-family:"JetBrains Mono",monospace;font-size:.8rem;text-transform:none}
+.pk{text-decoration:underline;text-decoration-thickness:2px}
+.problem{color:var(--bad);font-weight:600}
+.good{color:var(--ok);font-weight:600}
+.quiz{margin-top:28px;background:var(--cream-2);border:2px dashed var(--brown);border-radius:18px;padding:22px}
+.opt{display:block;width:100%;text-align:left;font:inherit;padding:10px 14px;margin:8px 0;border-radius:12px;border:2px solid var(--line);background:var(--cream);color:var(--text);cursor:pointer}
+.opt:hover{border-color:var(--brown)}
+.opt.right{border-color:var(--ok);background:rgba(46,125,79,.14)}
+.opt.wrong{border-color:var(--bad);background:rgba(179,64,42,.12)}
+.fb-layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start}
+.form-card,.list-card{background:var(--cream-2);border:2px solid var(--line);border-radius:18px;padding:22px}
+label{display:block;font-weight:600;font-size:.9rem;margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--cream);color:var(--text)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brown)}
+.form-card .btn{margin-top:16px}
+.msg{margin-top:12px;font-weight:600;font-size:.9rem;min-height:1.2em}
+.msg.ok{color:var(--ok)}.msg.err{color:var(--bad)}
+.filters{display:flex;gap:6px;margin:8px 0 14px;flex-wrap:wrap}
+.chip{font:inherit;font-size:.82rem;font-weight:700;padding:5px 14px;border-radius:999px;border:2px solid var(--line);background:var(--cream);color:var(--text);cursor:pointer}
+.chip.active{background:var(--brown);border-color:var(--brown);color:var(--cream)}
+@media (prefers-color-scheme:dark){.chip.active{color:#1f1710}}
+.topic{background:var(--cream);border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.topic h4{margin:0 0 4px;font-size:1rem;color:var(--brown)}
+.topic p{margin:4px 0 8px;font-size:.92rem}
+.topic small{color:var(--muted)}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--yellow);color:#4E2B15;margin-right:6px}
+.empty{color:var(--muted);text-align:center;padding:24px 0}
+@media (max-width:860px){.hero,.fb-layout{grid-template-columns:1fr}.nav-auth{margin-left:auto}}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="nav-inner">
+    <a href="index.html" class="brand"><svg class="brand-logo" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M35 8C20.5 8 10 19.2 10 33.5C10 47.8 21.5 58 35.8 58C43.5 58 50.4 54.4 55 48.6C45.5 50.8 34.5 45.2 31.2 35C27.9 24.8 32.8 14.2 42.2 10.2C39.9 8.8 37.5 8 35 8Z" fill="#FFE074" stroke="#4E2B15" stroke-width="3" stroke-linejoin="round"/><path d="M46 14L48.2 19.8L54 22L48.2 24.2L46 30L43.8 24.2L38 22L43.8 19.8L46 14Z" fill="#FFE074" stroke="#4E2B15" stroke-width="2" stroke-linejoin="round"/><circle cx="54" cy="34" r="2.5" fill="#FFE074" stroke="#4E2B15" stroke-width="1.5"/></svg><span><span class="brand-title">BNQ</span><span class="brand-sub">Cơ sở dữ liệu</span></span></a>
+    <nav class="nav-links" aria-label="Điều hướng khách">
+      <a class="nav-link" href="index.html">Trang chủ</a>
+      <a class="nav-link" href="visitor-lesson-preview.html">Xem thử bài giảng</a>
+      <a class="nav-link active" href="visitor-topic-feedback.html" aria-current="page">Góp ý chủ đề</a>
+    </nav>
+    <div class="nav-auth">
+      <a class="btn btn-outline" href="../index.html">Đăng nhập</a>
+      <a class="btn btn-solid" href="../index.html">Đăng ký</a>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+
+<div class="page-head">
+  <span class="badge-guest">Khách</span>
+  <h1>Góp ý chủ đề SQL / ER cần bổ sung</h1>
+  <p>Bạn muốn BNQ có thêm bài giảng hoặc bài tập về chủ đề nào? Gửi đề xuất và xem các đề xuất đã có.</p>
+</div>
+
+<div class="fb-layout">
+  <form class="form-card" id="fbForm" novalidate>
+    <h3>Gửi đề xuất mới</h3>
+    <label for="fbName">Tên của bạn (không bắt buộc)</label>
+    <input id="fbName" maxlength="60" placeholder="Ví dụ: Lan" />
+    <label for="fbType">Nhóm chủ đề</label>
+    <select id="fbType"><option>SQL</option><option>ER</option><option>Chuẩn hóa</option><option>Khác</option></select>
+    <label for="fbTitle">Chủ đề đề xuất *</label>
+    <input id="fbTitle" maxlength="120" placeholder="Ví dụ: Window function trong SQL" required />
+    <label for="fbDesc">Mô tả / lý do cần bổ sung</label>
+    <textarea id="fbDesc" rows="4" maxlength="800" placeholder="Bạn muốn học nội dung gì, gặp khó ở đâu..."></textarea>
+    <button class="btn btn-solid" type="submit">Gửi đề xuất</button>
+    <div class="msg" id="fbMsg" role="status"></div>
+  </form>
+
+  <section class="list-card">
+    <h3>Đề xuất đã gửi <span id="fbCount" style="color:var(--muted);font-size:.9rem"></span></h3>
+    <div class="filters" id="fbFilters">
+      <button class="chip active" data-f="all">Tất cả</button>
+      <button class="chip" data-f="SQL">SQL</button>
+      <button class="chip" data-f="ER">ER</button>
+      <button class="chip" data-f="Chuẩn hóa">Chuẩn hóa</button>
+      <button class="chip" data-f="Khác">Khác</button>
+    </div>
+    <div id="fbList"></div>
+  </section>
+</div>
+
+</main>
+<footer class="site-footer">BNQ · Học Cơ sở dữ liệu &amp; SQL trực quan · Bạn đang xem với tư cách khách</footer>
+<script>
+const KEY='bnq_visitor_topic_feedback';
+const SEED=[
+  {id:'s1',name:'Minh',type:'SQL',title:'Window function (ROW_NUMBER, RANK)',desc:'Muốn có bài giảng và bài tập xếp hạng dữ liệu trong từng nhóm.',at:'2026-03-10T08:00:00'},
+  {id:'s2',name:'Hà',type:'ER',title:'Mô hình ER mở rộng: chuyên biệt hóa / tổng quát hóa',desc:'Bài giảng hiện tại chưa có ví dụ về kế thừa giữa các thực thể.',at:'2026-03-12T09:30:00'},
+  {id:'s3',name:'',type:'SQL',title:'Index và tối ưu truy vấn',desc:'Giải thích cách index hoạt động kèm ví dụ so sánh tốc độ.',at:'2026-03-15T14:10:00'}
+];
+let items=[],filter='all',persist=true;
+function load(){
+  try{const raw=localStorage.getItem(KEY);if(raw){const a=JSON.parse(raw);if(Array.isArray(a))return a;}}catch(e){persist=false;}
+  return SEED.slice();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items));}catch(e){persist=false;}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmt(iso){const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('vi-VN');}
+function render(){
+  const list=items.filter(i=>filter==='all'||i.type===filter).sort((a,b)=>new Date(b.at)-new Date(a.at));
+  document.getElementById('fbCount').textContent='('+items.length+')';
+  document.getElementById('fbList').innerHTML=list.length?list.map(i=>
+    '<article class="topic"><h4>'+esc(i.title)+'</h4>'+(i.desc?'<p>'+esc(i.desc)+'</p>':'')+
+    '<span class="tag">'+esc(i.type)+'</span><small>'+esc(i.name||'Khách ẩn danh')+' · '+fmt(i.at)+'</small></article>'
+  ).join(''):'<div class="empty">Chưa có đề xuất nào trong nhóm này.</div>';
+}
+document.getElementById('fbFilters').addEventListener('click',e=>{
+  const b=e.target.closest('.chip');if(!b)return;
+  filter=b.dataset.f;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c===b));
+  render();
+});
+document.getElementById('fbForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const msg=document.getElementById('fbMsg');
+  const title=document.getElementById('fbTitle').value.trim();
+  if(!title){msg.className='msg err';msg.textContent='Vui lòng nhập chủ đề đề xuất.';return;}
+  items.push({id:'u'+Date.now(),name:document.getElementById('fbName').value.trim(),
+    type:document.getElementById('fbType').value,title:title,
+    desc:document.getElementById('fbDesc').value.trim(),at:new Date().toISOString()});
+  save();render();
+  e.target.reset();
+  msg.className='msg ok';
+  msg.textContent=persist?'Đã gửi! Cảm ơn bạn đã góp ý.':'Đã thêm vào danh sách (trình duyệt không cho lưu lâu dài nên sẽ mất khi tải lại trang).';
+});
+items=load();render();
+</script>
+</body>
+</html>
