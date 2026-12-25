@@ -3,109 +3,123 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BNQ — Bảng điều khiển Admin</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="css/admin.css" />
+  <title>Bảng điều khiển Quản trị viên — DataLesson BNQ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/pages-shared.css" />
 </head>
-<body class="admin-page lms-admin-mode" data-page="dashboard">
-  <div class="sparkle-bg" aria-hidden="true"></div>
-
-  <header class="navbar site-header">
-    <div class="nav-inner">
-      <div class="nav-left">
-        <a href="admin-dashboard.html" class="brand">
-          <svg class="brand-logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <path d="M35 8C20.5 8 10 19.2 10 33.5C10 47.8 21.5 58 35.8 58C43.5 58 50.4 54.4 55 48.6C45.5 50.8 34.5 45.2 31.2 35C27.9 24.8 32.8 14.2 42.2 10.2C39.9 8.8 37.5 8 35 8Z" fill="#FFE074" stroke="#4E2B15" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M46 14L48.2 19.8L54 22L48.2 24.2L46 30L43.8 24.2L38 22L43.8 19.8L46 14Z" fill="#FFE074" stroke="#4E2B15" stroke-width="2" stroke-linejoin="round"/>
-            <circle cx="54" cy="34" r="2.5" fill="#FFE074" stroke="#4E2B15" stroke-width="1.5"/>
-          </svg>
-          <div class="brand-text">
-            <span class="brand-title">BNQ</span>
-            <span class="brand-sub">Quản trị hệ thống</span>
-          </div>
-        </a>
-      </div>
-      <div class="admin-nav-title">Bảng điều khiển Admin</div>
-      <div class="nav-auth">
-        <a class="nav-back" href="index.html"><i class="bi bi-box-arrow-up-left"></i><span>Về trang học</span></a>
-        <div id="navAuthArea" style="display:contents"></div>
-      </div>
-    </div>
-  </header>
-
-  <main class="app-main admin-main">
-    <header class="admin-page-header">
+<body>
+  <header id="dlTopbar" class="dl-topbar"></header>
+  <main class="dl-main">
+    <div class="dl-page-head">
       <div>
-        <span class="admin-eyebrow">BNQ LMS · BẢNG ĐIỀU KHIỂN QUẢN TRỊ</span>
-        <h2>Bảng điều khiển Admin</h2>
-        <p>Thống kê vận hành, cảnh báo bảo mật và nhật ký hoạt động của hệ thống DataLesson.</p>
+        <h1>🛡️ Bảng điều khiển Quản trị Hệ thống (Admin)</h1>
+        <p>Giám sát toàn bộ tài khoản, chương trình học Cơ sở dữ liệu, dataset mẫu SQL và phê duyệt góp ý chủ đề.</p>
       </div>
-      <span class="admin-access-badge"><i></i> Khu vực quản trị (/admin)</span>
-    </header>
-
-    <div class="admin-dashboard-layout">
-      <aside class="admin-sidebar" aria-label="Điều hướng quản trị">
-        <strong>QUẢN TRỊ HỆ THỐNG</strong>
-        <a href="admin-dashboard.html" class="active" aria-current="page"><i class="bi bi-speedometer2"></i> Bảng điều khiển <span class="crud-tag">R</span></a>
-        <a href="admin-user-management.html" class="" ><i class="bi bi-people-fill"></i> Quản lý người dùng <span class="crud-tag">C/R/U/D</span></a>
-        <a href="admin-course-config.html" class="" ><i class="bi bi-sliders"></i> Cấu hình khóa học <span class="crud-tag">C/R/U</span></a>
-        <p class="admin-sidebar-note" id="adminModeNote">Đang kết nối dữ liệu...</p>
-      </aside>
-
-      <div class="admin-dashboard-content">
-        <div class="admin-overview-banner">
-          <div>
-            <span>TỔNG QUAN VẬN HÀNH</span>
-            <h3>Số liệu hệ thống DataLesson</h3>
-            <p>Chỉ hiển thị số liệu tổng hợp — nội dung chat riêng tư giữa sinh viên và Chatbot được tách biệt khỏi khu vực Admin.</p>
-          </div>
-          <span class="admin-online-badge"><i></i> Hệ thống hoạt động</span>
-        </div>
-
-        <div class="adm-toolbar">
-          <strong>Khoảng thời gian:</strong>
-          <select id="admRangeSel" class="pill-select">
-            <option value="7d">7 ngày gần nhất</option>
-            <option value="30d">30 ngày gần nhất</option>
-            <option value="90d">90 ngày gần nhất</option>
-          </select>
-          <button class="btn-outline-brown btn-sm" id="admRefreshBtn" type="button"><i class="bi bi-arrow-clockwise"></i> Làm mới</button>
-        </div>
-
-        <div class="role-stat-grid admin-stat-grid" id="kpiGrid"><div class="adm-empty" style="grid-column:1/-1">Đang tải số liệu...</div></div>
-
-        <div class="adm-chart-grid" id="chartGrid"></div>
-
-        <div class="adm-shortcuts">
-          <a class="adm-shortcut" href="admin-user-management.html"><span class="ico"><i class="bi bi-people-fill"></i></span><div><strong>Quản lý người dùng</strong><span>Tạo, sửa, khóa, xóa tài khoản SV/GV</span></div></a>
-          <a class="adm-shortcut" href="admin-course-config.html"><span class="ico"><i class="bi bi-database-fill-gear"></i></span><div><strong>Cấu hình khóa học</strong><span>Chương, dataset mẫu, quyền truy cập</span></div></a>
-          <a class="adm-shortcut" href="index.html"><span class="ico"><i class="bi bi-house-door-fill"></i></span><div><strong>Về trang học</strong><span>Quay lại giao diện BNQ</span></div></a>
-        </div>
-
-        <div class="adm-two-col">
-          <section class="adm-card">
-            <div class="adm-card-head"><h3><i class="bi bi-clipboard2-data-fill"></i> Hoạt động quản trị gần đây</h3></div>
-            <div class="adm-list" id="recentActivity"></div>
-          </section>
-          <section class="adm-card">
-            <div class="adm-card-head"><h3><i class="bi bi-shield-exclamation"></i> Cảnh báo IP &amp; bảo mật</h3><span class="adm-badge red" id="openAlertBadge">0 đang mở</span></div>
-            <div class="adm-list" id="recentAlerts"></div>
-          </section>
-        </div>
-
-        <section class="adm-card" style="margin-top:16px">
-          <div class="adm-card-head"><h3><i class="bi bi-link-45deg"></i> Đường dẫn Đăng ký, Đăng nhập &amp; OAuth Callback</h3></div>
-          <div class="adm-list"><div class="adm-item" id="authLinks"></div></div>
-        </section>
-
-        <div class="adm-note"><strong><i class="bi bi-lock-fill"></i> Cam kết quyền riêng tư:</strong> Bảng điều khiển chỉ hiển thị số liệu vận hành tổng hợp và nhật ký bảo mật. Địa chỉ IP chỉ hiển thị cho Quản trị viên.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="dl-btn primary" href="admin-user-management.html">👥 Quản lý người dùng</a>
+        <a class="dl-btn red" href="admin-course-config.html">⚙️ Cấu hình khóa học</a>
       </div>
     </div>
-  </main>
 
-  <script src="js/admin.js"></script>
+    <div class="dl-grid-4" id="adKpis" style="margin-bottom:18px;">
+      <div class="dl-state" style="grid-column:1/-1;">⏳ Đang tải số liệu hệ thống...</div>
+    </div>
+
+    <div class="dl-grid-2" style="margin-bottom:18px;">
+      <section class="dl-card">
+        <h2>📊 Phân bổ Tài khoản theo Vai trò</h2>
+        <div id="adRoleSummary"></div>
+      </section>
+      <section class="dl-card">
+        <h2>⚡ Truy cập nhanh Quản trị</h2>
+        <div style="display:grid;gap:10px;">
+          <a class="dl-btn outline" href="admin-user-management.html">👥 Phân quyền &amp; Khóa/Mở khóa tài khoản →</a>
+          <a class="dl-btn outline" href="admin-course-config.html">📚 Quản lý chương, dataset SQL &amp; quyền truy cập →</a>
+          <a class="dl-btn outline" href="../../index.html#arcade">🎮 Kiểm tra khu DataLesson Arcade →</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="dl-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <h2 style="margin:0;">📬 Phê duyệt Góp ý Chủ đề từ Khách</h2>
+        <select id="adFbFilter" class="dl-select" style="width:auto;">
+          <option value="all">Tất cả trạng thái</option>
+          <option value="pending">Đang chờ duyệt</option>
+          <option value="approved">Đã tiếp nhận</option>
+          <option value="rejected">Bị từ chối</option>
+        </select>
+      </div>
+      <div id="adFeedbacks"></div>
+    </section>
+  </main>
+  <footer class="dl-footer">DataLesson · BNQ (BTL-22 CSE122) — Giao diện Quản trị viên: admin-dashboard.html (SV3: Phạm Bích Ngọc)</footer>
+  <script src="../../js/pages-shared.js"></script>
+  <script>
+    DataLessonMock.renderNav("admin", "admin-dashboard.html");
+    let db = null;
+
+    function renderDashboard() {
+      const users = db.users || [];
+      const activeUsers = users.filter((u) => u.status !== "disabled").length;
+      const disabledUsers = users.length - activeUsers;
+      const svCount = users.filter((u) => u.role === "student").length;
+      const gvCount = users.filter((u) => u.role === "lecturer").length;
+      const adCount = users.filter((u) => u.role === "admin").length;
+
+      document.getElementById("adKpis").innerHTML = `
+        <div class="dl-kpi"><span>Tổng tài khoản</span><strong>${users.length}</strong></div>
+        <div class="dl-kpi gold"><span>Hoạt động / Vô hiệu hóa</span><strong>${activeUsers} / ${disabledUsers}</strong></div>
+        <div class="dl-kpi red"><span>Bài tập hệ thống</span><strong>${(db.exercises || []).length}</strong></div>
+        <div class="dl-kpi"><span>Dataset mẫu SQL</span><strong>${(db.schemaBlueprints || []).length} bộ</strong></div>`;
+
+      document.getElementById("adRoleSummary").innerHTML = `
+        <div style="display:grid;gap:8px;font-size:0.9rem;">
+          <div style="display:flex;justify-content:space-between;padding:8px 10px;background:#FFFBF5;border-radius:10px;border:1px solid var(--dl-border);"><span>🎓 Sinh viên (student)</span><strong>${svCount} tài khoản</strong></div>
+          <div style="display:flex;justify-content:space-between;padding:8px 10px;background:#FFFBF5;border-radius:10px;border:1px solid var(--dl-border);"><span>👩‍🏫 Giảng viên (lecturer)</span><strong>${gvCount} tài khoản</strong></div>
+          <div style="display:flex;justify-content:space-between;padding:8px 10px;background:#FFFBF5;border-radius:10px;border:1px solid var(--dl-border);"><span>🛡️ Quản trị viên (admin)</span><strong>${adCount} tài khoản</strong></div>
+        </div>`;
+
+      renderFeedbacks();
+    }
+
+    function renderFeedbacks() {
+      const f = document.getElementById("adFbFilter").value;
+      const fbs = (db.topicFeedbacks || []).filter((x) => f === "all" || x.status === f);
+      const wrap = document.getElementById("adFeedbacks");
+      if (!fbs.length) {
+        wrap.innerHTML = '<div class="dl-state">Không có góp ý chủ đề nào ở trạng thái này.</div>';
+        return;
+      }
+      wrap.innerHTML = `<div class="dl-table-wrap"><table class="dl-table">
+        <thead><tr><th>Người gửi</th><th>Chủ đề</th><th>Nội dung</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+        <tbody>${fbs.map((fb) => `
+          <tr>
+            <td><strong>${DataLessonMock.esc(fb.author)}</strong><br/><small style="color:var(--dl-brown-muted);">${DataLessonMock.esc(fb.email || "")}</small></td>
+            <td>${DataLessonMock.esc(fb.category)}</td>
+            <td>${DataLessonMock.esc(fb.topic)}</td>
+            <td><span class="dl-badge ${fb.status === "approved" ? "ok" : fb.status === "rejected" ? "err" : "warn"}">${fb.status === "approved" ? "Đã tiếp nhận" : fb.status === "rejected" ? "Bị từ chối" : "Đang chờ"}</span></td>
+            <td style="white-space:nowrap;">
+              <button class="dl-btn gold sm" data-fb-act="approved" data-fb-id="${fb.id}">Duyệt</button>
+              <button class="dl-btn outline sm" data-fb-act="rejected" data-fb-id="${fb.id}">Từ chối</button>
+            </td>
+          </tr>`).join("")}</tbody>
+      </table></div>`;
+
+      wrap.querySelectorAll("[data-fb-act]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = db.topicFeedbacks.find((x) => x.id === btn.dataset.fbId);
+          if (item) {
+            item.status = btn.dataset.fbAct;
+            DataLessonMock.save(db);
+            renderFeedbacks();
+          }
+        });
+      });
+    }
+
+    document.getElementById("adFbFilter").addEventListener("change", renderFeedbacks);
+    (async () => { db = await DataLessonMock.load(); renderDashboard(); })();
+  </script>
 </body>
 </html>
