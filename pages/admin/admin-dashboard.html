@@ -1,163 +1,125 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard | BNQ LMS</title>
-
-    <link rel="stylesheet" href="styles.css">
-    <!-- <link rel="stylesheet" href="lms.css"> -->
-    <!-- <link rel="stylesheet" href="css/admin/admin-common.css">
-    <link rel="stylesheet" href="css/admin/admin-dashboard.css"> -->
-
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng điều khiển Quản trị viên — DataLesson BNQ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/pages-shared.css" />
 </head>
-
-<body class="admin-body">
-
-    <div class="admin-layout">
-
-        <aside class="admin-sidebar">
-            <div class="admin-brand">
-                <h2>BNQ LMS</h2>
-                <span>ADMIN PANEL</span>
-            </div>
-
-            <nav class="admin-menu">
-                <a href="admin-dashboard.html" class="active">
-                    <span>▦</span> Tổng quan
-                </a>
-
-                <a href="admin-user-management.html">
-                    <span>♙</span> Quản lý người dùng
-                </a>
-
-                <a href="admin-course-config.html">
-                    <span>⚙</span> Cấu hình hệ thống
-                </a>
-
-                <a href="../../index.html">
-                    <span>↩</span> Quay lại trang học tập
-                </a>
-            </nav>
-
-            <div class="admin-sidebar-footer">
-                <p>BNQ Learning System</p>
-                <small>Administrator Panel</small>
-            </div>
-        </aside>
-
-        <main class="admin-main">
-
-            <header class="admin-header">
-                <div>
-                    <h1>Tổng quan hệ thống</h1>
-                    <p>Chào mừng đến với trang quản trị BNQ LMS.</p>
-                </div>
-
-                <div class="admin-profile">
-                    <div class="admin-avatar">A</div>
-                    <div>
-                        <strong>Administrator</strong>
-                        <small>Quản trị viên</small>
-                    </div>
-                </div>
-            </header>
-
-            <section class="admin-stat-grid">
-
-                <div class="admin-stat-card">
-                    <div class="stat-icon blue">♙</div>
-                    <div>
-                        <p>Tổng sinh viên</p>
-                        <h2 id="totalStudents">0</h2>
-                    </div>
-                </div>
-
-                <div class="admin-stat-card">
-                    <div class="stat-icon purple">♧</div>
-                    <div>
-                        <p>Tổng giảng viên</p>
-                        <h2 id="totalLecturers">0</h2>
-                    </div>
-                </div>
-
-                <div class="admin-stat-card">
-                    <div class="stat-icon orange">▦</div>
-                    <div>
-                        <p>Tổng lớp học</p>
-                        <h2 id="totalClasses">0</h2>
-                    </div>
-                </div>
-
-                <div class="admin-stat-card">
-                    <div class="stat-icon green">✓</div>
-                    <div>
-                        <p>Tài khoản hoạt động</p>
-                        <h2 id="activeUsers">0</h2>
-                    </div>
-                </div>
-
-            </section>
-
-            <section class="admin-chart-grid">
-
-                <div class="admin-panel">
-                    <div class="panel-heading">
-                        <h3>Thống kê người dùng</h3>
-                        <p>Số lượng tài khoản theo vai trò</p>
-                    </div>
-
-                    <div class="chart-container">
-                        <canvas id="userChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="admin-panel">
-                    <div class="panel-heading">
-                        <h3>Tình trạng tài khoản</h3>
-                        <p>Thống kê trạng thái người dùng</p>
-                    </div>
-
-                    <div class="chart-container">
-                        <canvas id="statusChart"></canvas>
-                    </div>
-                </div>
-
-            </section>
-
-            <section class="admin-panel admin-activity">
-                <div class="panel-heading">
-                    <h3>Hoạt động gần đây</h3>
-                    <p>Các hoạt động được ghi nhận trong hệ thống</p>
-                </div>
-
-                <div class="admin-table-wrapper">
-                    <table class="admin-table">
-                        <thead>
-                            <tr>
-                                <th>Người thực hiện</th>
-                                <th>Hoạt động</th>
-                                <th>Thời gian</th>
-                                <th>Trạng thái</th>
-                            </tr>
-                        </thead>
-
-                        <tbody id="activityTable">
-                            <tr>
-                                <td colspan="4">Chưa có dữ liệu.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-
-        </main>
+<body>
+  <header id="dlTopbar" class="dl-topbar"></header>
+  <main class="dl-main">
+    <div class="dl-page-head">
+      <div>
+        <h1>🛡️ Bảng điều khiển Quản trị Hệ thống (Admin)</h1>
+        <p>Giám sát toàn bộ tài khoản, chương trình học Cơ sở dữ liệu, dataset mẫu SQL và phê duyệt góp ý chủ đề.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="dl-btn primary" href="admin-user-management.html">👥 Quản lý người dùng</a>
+        <a class="dl-btn red" href="admin-course-config.html">⚙️ Cấu hình khóa học</a>
+      </div>
     </div>
 
-    <!-- <script src="js/admin-common.js"></script>
-    <script src="js/admin-dashboard.js"></script> -->
+    <div class="dl-grid-4" id="adKpis" style="margin-bottom:18px;">
+      <div class="dl-state" style="grid-column:1/-1;">⏳ Đang tải số liệu hệ thống...</div>
+    </div>
 
+    <div class="dl-grid-2" style="margin-bottom:18px;">
+      <section class="dl-card">
+        <h2>📊 Phân bổ Tài khoản theo Vai trò</h2>
+        <div id="adRoleSummary"></div>
+      </section>
+      <section class="dl-card">
+        <h2>⚡ Truy cập nhanh Quản trị</h2>
+        <div style="display:grid;gap:10px;">
+          <a class="dl-btn outline" href="admin-user-management.html">👥 Phân quyền &amp; Khóa/Mở khóa tài khoản →</a>
+          <a class="dl-btn outline" href="admin-course-config.html">📚 Quản lý chương, dataset SQL &amp; quyền truy cập →</a>
+          <a class="dl-btn outline" href="../../index.html#arcade">🎮 Kiểm tra khu DataLesson Arcade →</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="dl-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <h2 style="margin:0;">📬 Phê duyệt Góp ý Chủ đề từ Khách</h2>
+        <select id="adFbFilter" class="dl-select" style="width:auto;">
+          <option value="all">Tất cả trạng thái</option>
+          <option value="pending">Đang chờ duyệt</option>
+          <option value="approved">Đã tiếp nhận</option>
+          <option value="rejected">Bị từ chối</option>
+        </select>
+      </div>
+      <div id="adFeedbacks"></div>
+    </section>
+  </main>
+  <footer class="dl-footer">DataLesson · BNQ (BTL-22 CSE122) — Giao diện Quản trị viên: admin-dashboard.html (SV3: Phạm Bích Ngọc)</footer>
+  <script src="../../js/pages-shared.js"></script>
+  <script>
+    DataLessonMock.renderNav("admin", "admin-dashboard.html");
+    let db = null;
+
+    function renderDashboard() {
+      const users = db.users || [];
+      const activeUsers = users.filter((u) => u.status !== "disabled").length;
+      const disabledUsers = users.length - activeUsers;
+      const svCount = users.filter((u) => u.role === "student").length;
+      const gvCount = users.filter((u) => u.role === "lecturer").length;
+      const adCount = users.filter((u) => u.role === "admin").length;
+
+      document.getElementById("adKpis").innerHTML = `
+        <div class="dl-kpi"><span>Tổng tài khoản</span><strong>${users.length}</strong></div>
+        <div class="dl-kpi gold"><span>Hoạt động / Vô hiệu hóa</span><strong>${activeUsers} / ${disabledUsers}</strong></div>
+        <div class="dl-kpi red"><span>Bài tập hệ thống</span><strong>${(db.exercises || []).length}</strong></div>
+        <div class="dl-kpi"><span>Dataset mẫu SQL</span><strong>${(db.schemaBlueprints || []).length} bộ</strong></div>`;
+
+      document.getElementById("adRoleSummary").innerHTML = `
+        <div style="display:grid;gap:8px;font-size:0.9rem;">
+          <div style="display:flex;justify-content:space-between;padding:8px 10px;background:#FFFBF5;border-radius:10px;border:1px solid var(--dl-border);"><span>🎓 Sinh viên (student)</span><strong>${svCount} tài khoản</strong></div>
+          <div style="display:flex;justify-content:space-between;padding:8px 10px;background:#FFFBF5;border-radius:10px;border:1px solid var(--dl-border);"><span>👩‍🏫 Giảng viên (lecturer)</span><strong>${gvCount} tài khoản</strong></div>
+          <div style="display:flex;justify-content:space-between;padding:8px 10px;background:#FFFBF5;border-radius:10px;border:1px solid var(--dl-border);"><span>🛡️ Quản trị viên (admin)</span><strong>${adCount} tài khoản</strong></div>
+        </div>`;
+
+      renderFeedbacks();
+    }
+
+    function renderFeedbacks() {
+      const f = document.getElementById("adFbFilter").value;
+      const fbs = (db.topicFeedbacks || []).filter((x) => f === "all" || x.status === f);
+      const wrap = document.getElementById("adFeedbacks");
+      if (!fbs.length) {
+        wrap.innerHTML = '<div class="dl-state">Không có góp ý chủ đề nào ở trạng thái này.</div>';
+        return;
+      }
+      wrap.innerHTML = `<div class="dl-table-wrap"><table class="dl-table">
+        <thead><tr><th>Người gửi</th><th>Chủ đề</th><th>Nội dung</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+        <tbody>${fbs.map((fb) => `
+          <tr>
+            <td><strong>${DataLessonMock.esc(fb.author)}</strong><br/><small style="color:var(--dl-brown-muted);">${DataLessonMock.esc(fb.email || "")}</small></td>
+            <td>${DataLessonMock.esc(fb.category)}</td>
+            <td>${DataLessonMock.esc(fb.topic)}</td>
+            <td><span class="dl-badge ${fb.status === "approved" ? "ok" : fb.status === "rejected" ? "err" : "warn"}">${fb.status === "approved" ? "Đã tiếp nhận" : fb.status === "rejected" ? "Bị từ chối" : "Đang chờ"}</span></td>
+            <td style="white-space:nowrap;">
+              <button class="dl-btn gold sm" data-fb-act="approved" data-fb-id="${fb.id}">Duyệt</button>
+              <button class="dl-btn outline sm" data-fb-act="rejected" data-fb-id="${fb.id}">Từ chối</button>
+            </td>
+          </tr>`).join("")}</tbody>
+      </table></div>`;
+
+      wrap.querySelectorAll("[data-fb-act]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = db.topicFeedbacks.find((x) => x.id === btn.dataset.fbId);
+          if (item) {
+            item.status = btn.dataset.fbAct;
+            DataLessonMock.save(db);
+            renderFeedbacks();
+          }
+        });
+      });
+    }
+
+    document.getElementById("adFbFilter").addEventListener("change", renderFeedbacks);
+    (async () => { db = await DataLessonMock.load(); renderDashboard(); })();
+  </script>
 </body>
 </html>
