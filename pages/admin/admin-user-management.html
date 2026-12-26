@@ -3,107 +3,149 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BNQ — Quản lý người dùng</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="css/admin.css" />
+  <title>Quản lý Người dùng — DataLesson BNQ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/pages-shared.css" />
 </head>
-<body class="admin-page lms-admin-mode" data-page="users">
-  <div class="sparkle-bg" aria-hidden="true"></div>
-
-  <header class="navbar site-header">
-    <div class="nav-inner">
-      <div class="nav-left">
-        <a href="admin-dashboard.html" class="brand">
-          <svg class="brand-logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <path d="M35 8C20.5 8 10 19.2 10 33.5C10 47.8 21.5 58 35.8 58C43.5 58 50.4 54.4 55 48.6C45.5 50.8 34.5 45.2 31.2 35C27.9 24.8 32.8 14.2 42.2 10.2C39.9 8.8 37.5 8 35 8Z" fill="#FFE074" stroke="#4E2B15" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M46 14L48.2 19.8L54 22L48.2 24.2L46 30L43.8 24.2L38 22L43.8 19.8L46 14Z" fill="#FFE074" stroke="#4E2B15" stroke-width="2" stroke-linejoin="round"/>
-            <circle cx="54" cy="34" r="2.5" fill="#FFE074" stroke="#4E2B15" stroke-width="1.5"/>
-          </svg>
-          <div class="brand-text">
-            <span class="brand-title">BNQ</span>
-            <span class="brand-sub">Quản trị hệ thống</span>
-          </div>
-        </a>
+<body>
+  <header id="dlTopbar" class="dl-topbar"></header>
+  <main class="dl-main">
+    <div class="dl-page-head">
+      <div>
+        <h1>👥 Quản lý Người dùng &amp; Phân quyền (C/R/U/D — Vô hiệu hóa)</h1>
+        <p>Tạo mới tài khoản, tìm kiếm/lọc theo vai trò &amp; trạng thái, cập nhật phân quyền và vô hiệu hóa/mở khóa tài khoản.</p>
       </div>
-      <div class="admin-nav-title">Quản lý người dùng</div>
-      <div class="nav-auth">
-        <a class="nav-back" href="index.html"><i class="bi bi-box-arrow-up-left"></i><span>Về trang học</span></a>
-        <div id="navAuthArea" style="display:contents"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input id="uSearch" class="dl-input" style="width:190px;" placeholder="Tìm tên / email..." />
+        <select id="uRoleFilter" class="dl-select" style="width:auto;">
+          <option value="all">Tất cả vai trò</option>
+          <option value="student">Sinh viên</option>
+          <option value="lecturer">Giảng viên</option>
+          <option value="admin">Quản trị viên</option>
+        </select>
+        <select id="uStatusFilter" class="dl-select" style="width:auto;">
+          <option value="all">Tất cả trạng thái</option>
+          <option value="active">Hoạt động</option>
+          <option value="disabled">Vô hiệu hóa</option>
+        </select>
       </div>
     </div>
-  </header>
 
-  <main class="app-main admin-main">
-    <header class="admin-page-header">
-      <div>
-        <span class="admin-eyebrow">BNQ LMS · QUẢN LÝ NGƯỜI DÙNG</span>
-        <h2>Quản lý người dùng</h2>
-        <p>Quản lý tài khoản sinh viên / giảng viên và phân quyền (thêm – xem – sửa – xóa).</p>
-      </div>
-      <span class="admin-access-badge"><i></i> Khu vực quản trị (/admin)</span>
-    </header>
+    <div class="dl-grid-2" style="grid-template-columns: 330px 1fr;">
+      <section class="dl-card">
+        <h2>Tạo tài khoản mới (Create)</h2>
+        <form id="userForm" novalidate>
+          <label class="dl-label" for="uName">Tên đăng nhập *</label>
+          <input id="uName" class="dl-input" required placeholder="VD: minhduc_sv" />
+          <label class="dl-label" for="uFull">Họ và tên *</label>
+          <input id="uFull" class="dl-input" required placeholder="VD: Hoàng Minh Đức" />
+          <label class="dl-label" for="uEmail">Email *</label>
+          <input id="uEmail" class="dl-input" type="email" required placeholder="duc.hm@bnq.edu.vn" />
+          <label class="dl-label" for="uRole">Vai trò</label>
+          <select id="uRole" class="dl-select">
+            <option value="student">Sinh viên</option>
+            <option value="lecturer">Giảng viên</option>
+            <option value="admin">Quản trị viên</option>
+          </select>
+          <div id="uMsg"></div>
+          <button type="submit" class="dl-btn red" style="margin-top:12px;">+ Thêm tài khoản</button>
+        </form>
+      </section>
 
-    <div class="admin-dashboard-layout">
-      <aside class="admin-sidebar" aria-label="Điều hướng quản trị">
-        <strong>QUẢN TRỊ HỆ THỐNG</strong>
-        <a href="admin-dashboard.html" class="" ><i class="bi bi-speedometer2"></i> Bảng điều khiển <span class="crud-tag">R</span></a>
-        <a href="admin-user-management.html" class="active" aria-current="page"><i class="bi bi-people-fill"></i> Quản lý người dùng <span class="crud-tag">C/R/U/D</span></a>
-        <a href="admin-course-config.html" class="" ><i class="bi bi-sliders"></i> Cấu hình khóa học <span class="crud-tag">C/R/U</span></a>
-        <p class="admin-sidebar-note" id="adminModeNote">Đang kết nối dữ liệu...</p>
-      </aside>
-
-      <div class="admin-dashboard-content">
-        <div class="role-stat-grid admin-stat-grid">
-          <div class="role-dashboard-card"><span>Tổng tài khoản</span><strong id="statTotal">0</strong></div>
-          <div class="role-dashboard-card"><span>Sinh viên</span><strong id="statStudent">0</strong></div>
-          <div class="role-dashboard-card"><span>Giảng viên</span><strong id="statLecturer">0</strong></div>
-          <div class="role-dashboard-card"><span>Quản trị viên</span><strong id="statAdmin">0</strong></div>
-          <div class="role-dashboard-card"><span>Đã khóa</span><strong id="statLocked">0</strong></div>
+      <section class="dl-card">
+        <h2>Danh sách tài khoản (Read / Update / Vô hiệu hóa)</h2>
+        <div id="userTableWrap" class="dl-table-wrap">
+          <div class="dl-state">⏳ Đang tải danh sách người dùng...</div>
         </div>
-
-        <section class="role-dashboard-card admin-users-card">
-          <div class="admin-users-heading">
-            <div>
-              <span>DANH SÁCH TÀI KHOẢN</span>
-              <h3>Người dùng hệ thống (<span id="usersCount">0</span>)</h3>
-              <p>Quản lý tài khoản sinh viên / giảng viên, phân quyền, khóa – mở khóa và xóa.</p>
-            </div>
-            <button class="btn-solid-brown" id="openCreateUserBtn" type="button"><i class="bi bi-person-plus-fill"></i> Tạo tài khoản</button>
-          </div>
-
-          <div class="admin-user-filters">
-            <label class="admin-user-search"><span aria-hidden="true"><i class="bi bi-search"></i></span><input id="admUserSearch" type="search" placeholder="Tìm tên, username, email..." /></label>
-            <select id="admRoleFilter" class="cream-input">
-              <option value="">Tất cả vai trò</option>
-              <option value="student">Sinh viên</option>
-              <option value="lecturer">Giảng viên</option>
-              <option value="admin">Quản trị viên</option>
-            </select>
-            <select id="admStatusFilter" class="cream-input">
-              <option value="">Tất cả trạng thái</option>
-              <option value="active">Đang hoạt động</option>
-              <option value="locked">Đã khóa</option>
-            </select>
-            <button class="btn-solid-brown btn-sm" id="admFilterApplyBtn" type="button">Lọc</button>
-          </div>
-
-          <div class="role-table-wrap">
-            <table class="role-table admin-users-table">
-              <thead><tr><th>Tài khoản</th><th>Vai trò</th><th>Trạng thái</th><th>Thời gian hoạt động</th><th>Đăng nhập gần nhất</th><th>Thao tác</th></tr></thead>
-              <tbody id="usersBody"><tr><td colspan="6" class="adm-empty">Đang tải...</td></tr></tbody>
-            </table>
-          </div>
-          <div class="adm-pager" id="usersPager"></div>
-        </section>
-
-        <div class="adm-note">Quản trị viên không thể đổi vai trò, khóa hoặc xóa chính tài khoản của mình. Khi khóa tài khoản, các phiên đăng nhập hiện tại bị thu hồi.</div>
-      </div>
+      </section>
     </div>
   </main>
+  <footer class="dl-footer">DataLesson · BNQ (BTL-22 CSE122) — Giao diện Quản trị viên: admin-user-management.html (SV3: Phạm Bích Ngọc)</footer>
+  <script src="../../js/pages-shared.js"></script>
+  <script>
+    DataLessonMock.renderNav("admin", "admin-user-management.html");
+    let db = null;
 
-  <script src="js/admin.js"></script>
+    function renderUsers() {
+      const kw = document.getElementById("uSearch").value.trim().toLowerCase();
+      const rf = document.getElementById("uRoleFilter").value;
+      const sf = document.getElementById("uStatusFilter").value;
+      const list = (db.users || []).filter((u) => {
+        const st = u.status === "disabled" ? "disabled" : "active";
+        const okRole = rf === "all" || u.role === rf;
+        const okStatus = sf === "all" || st === sf;
+        const okKw = !kw || (u.fullName + " " + u.username + " " + u.email).toLowerCase().includes(kw);
+        return okRole && okStatus && okKw;
+      });
+      const wrap = document.getElementById("userTableWrap");
+      if (!list.length) {
+        wrap.innerHTML = '<div class="dl-state">Không tìm thấy tài khoản nào khớp bộ lọc.</div>';
+        return;
+      }
+      wrap.innerHTML = `
+        <table class="dl-table">
+          <thead><tr><th>Tài khoản</th><th>Họ tên &amp; Email</th><th>Phân quyền (Update)</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+          <tbody>${list.map((u) => `
+            <tr>
+              <td><code>${DataLessonMock.esc(u.username)}</code></td>
+              <td><strong>${DataLessonMock.esc(u.fullName)}</strong><br/><small style="color:var(--dl-brown-muted);">${DataLessonMock.esc(u.email)}</small></td>
+              <td>
+                <select class="dl-select" style="padding:5px 8px;font-size:0.82rem;width:auto;" data-urole="${u.id}" aria-label="Đổi vai trò ${DataLessonMock.esc(u.username)}">
+                  <option value="student" ${u.role === "student" ? "selected" : ""}>Sinh viên</option>
+                  <option value="lecturer" ${u.role === "lecturer" ? "selected" : ""}>Giảng viên</option>
+                  <option value="admin" ${u.role === "admin" ? "selected" : ""}>Quản trị viên</option>
+                </select>
+              </td>
+              <td><span class="dl-badge ${u.status === "disabled" ? "err" : "ok"}">${u.status === "disabled" ? "Vô hiệu hóa" : "Hoạt động"}</span></td>
+              <td><button class="dl-btn outline sm" data-utoggle="${u.id}">${u.status === "disabled" ? "Mở khóa" : "Vô hiệu hóa"}</button></td>
+            </tr>`).join("")}</tbody>
+        </table>`;
+
+      wrap.querySelectorAll("[data-urole]").forEach((sel) => sel.addEventListener("change", () => {
+        const u = db.users.find((x) => String(x.id) === sel.dataset.urole);
+        if (u) {
+          u.role = sel.value;
+          DataLessonMock.save(db);
+          document.getElementById("uMsg").innerHTML = `<div class="dl-alert ok">✅ Đã cập nhật vai trò của <strong>${DataLessonMock.esc(u.username)}</strong> thành <strong>${DataLessonMock.esc(u.role)}</strong>.</div>`;
+        }
+      }));
+
+      wrap.querySelectorAll("[data-utoggle]").forEach((b) => b.addEventListener("click", () => {
+        const u = db.users.find((x) => String(x.id) === b.dataset.utoggle);
+        if (u) {
+          u.status = u.status === "disabled" ? "active" : "disabled";
+          DataLessonMock.save(db);
+          renderUsers();
+        }
+      }));
+    }
+
+    document.getElementById("uSearch").addEventListener("input", renderUsers);
+    document.getElementById("uRoleFilter").addEventListener("change", renderUsers);
+    document.getElementById("uStatusFilter").addEventListener("change", renderUsers);
+    document.getElementById("userForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const username = document.getElementById("uName").value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+      const fullName = document.getElementById("uFull").value.trim();
+      const email = document.getElementById("uEmail").value.trim();
+      const role = document.getElementById("uRole").value;
+      const msg = document.getElementById("uMsg");
+      if (username.length < 3 || !fullName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        msg.innerHTML = '<div class="dl-alert err">Tên đăng nhập tối thiểu 3 ký tự (a-z, 0-9, _), họ tên và email phải hợp lệ.</div>';
+        return;
+      }
+      if ((db.users || []).some((u) => u.username.toLowerCase() === username)) {
+        msg.innerHTML = '<div class="dl-alert err">Tên đăng nhập này đã tồn tại trong hệ thống.</div>';
+        return;
+      }
+      db.users.unshift({ id: Date.now(), username, fullName, email, role, status: "active", xp: 0, createdAt: new Date().toISOString() });
+      DataLessonMock.save(db);
+      e.target.reset();
+      msg.innerHTML = '<div class="dl-alert ok">✅ Đã tạo tài khoản mới thành công!</div>';
+      renderUsers();
+    });
+
+    (async () => { db = await DataLessonMock.load(); renderUsers(); })();
+  </script>
 </body>
 </html>
