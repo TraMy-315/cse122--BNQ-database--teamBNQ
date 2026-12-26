@@ -1,81 +1,156 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BNQ — Cấu hình khóa học</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="css/admin.css " />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cấu hình Khóa học &amp; Dataset — DataLesson BNQ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/pages-shared.css" />
 </head>
-<body class="admin-page lms-admin-mode" data-page="courses">
-  <div class="sparkle-bg" aria-hidden="true"></div>
-
-  <header class="navbar site-header">
-    <div class="nav-inner">
-      <div class="nav-left">
-        <a href="admin-dashboard.html" class="brand">
-          <svg class="brand-logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <path d="M35 8C20.5 8 10 19.2 10 33.5C10 47.8 21.5 58 35.8 58C43.5 58 50.4 54.4 55 48.6C45.5 50.8 34.5 45.2 31.2 35C27.9 24.8 32.8 14.2 42.2 10.2C39.9 8.8 37.5 8 35 8Z" fill="#FFE074" stroke="#4E2B15" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M46 14L48.2 19.8L54 22L48.2 24.2L46 30L43.8 24.2L38 22L43.8 19.8L46 14Z" fill="#FFE074" stroke="#4E2B15" stroke-width="2" stroke-linejoin="round"/>
-            <circle cx="54" cy="34" r="2.5" fill="#FFE074" stroke="#4E2B15" stroke-width="1.5"/>
-          </svg>
-          <div class="brand-text">
-            <span class="brand-title">BNQ</span>
-            <span class="brand-sub">Quản trị hệ thống</span>
-          </div>
-        </a>
-      </div>
-      <div class="admin-nav-title">Cấu hình khóa học</div>
-      <div class="nav-auth">
-        <a class="nav-back" href="index.html"><i class="bi bi-box-arrow-up-left"></i><span>Về trang học</span></a>
-        <div id="navAuthArea" style="display:contents"></div>
+<body>
+  <header id="dlTopbar" class="dl-topbar"></header>
+  <main class="dl-main">
+    <div class="dl-page-head">
+      <div>
+        <h1>⚙️ Cấu hình Khóa học, Dataset Mẫu &amp; Quyền Truy cập (C/R/U)</h1>
+        <p>Quản trị chương trình môn Cơ sở dữ liệu, bật/tắt dataset mẫu cho SQL Playground và thiết lập quyền truy cập hệ thống.</p>
       </div>
     </div>
-  </header>
 
-  <main class="app-main admin-main">
-    <header class="admin-page-header">
-      <div>
-        <span class="admin-eyebrow">BNQ LMS · CẤU HÌNH KHÓA HỌC</span>
-        <h2>Cấu hình khóa học</h2>
-        <p>Cấu hình chương, dataset mẫu và quyền truy cập cho từng khóa học.</p>
-      </div>
-      <span class="admin-access-badge"><i></i> Khu vực quản trị (/admin)</span>
-    </header>
+    <div class="dl-grid-2" style="margin-bottom:18px;">
+      <section class="dl-card">
+        <h2>1. Thêm chương mới (Create)</h2>
+        <form id="chapForm" novalidate>
+          <label class="dl-label" for="chTitle">Tên chương *</label>
+          <input id="chTitle" class="dl-input" required placeholder="VD: Chương 7: Giao tác & Khôi phục CSDL" />
+          <label class="dl-label" for="chCount">Số bài giảng dự kiến</label>
+          <input id="chCount" class="dl-input" type="number" min="1" max="20" value="3" />
+          <div id="chMsg"></div>
+          <button type="submit" class="dl-btn red" style="margin-top:12px;">+ Thêm chương</button>
+        </form>
+      </section>
 
-    <div class="admin-dashboard-layout">
-      <aside class="admin-sidebar" aria-label="Điều hướng quản trị">
-        <strong>QUẢN TRỊ HỆ THỐNG</strong>
-        <a href="admin-dashboard.html" class="" ><i class="bi bi-speedometer2"></i> Bảng điều khiển <span class="crud-tag">R</span></a>
-        <a href="admin-user-management.html" class="" ><i class="bi bi-people-fill"></i> Quản lý người dùng <span class="crud-tag">C/R/U/D</span></a>
-        <a href="admin-course-config.html" class="active" aria-current="page"><i class="bi bi-sliders"></i> Cấu hình khóa học <span class="crud-tag">C/R/U</span></a>
-        <p class="admin-sidebar-note" id="adminModeNote">Đang kết nối dữ liệu...</p>
-      </aside>
+      <section class="dl-card">
+        <h2>2. Danh sách chương trình học (Read / Update)</h2>
+        <div id="chapList"><div class="dl-state">⏳ Đang tải danh sách chương...</div></div>
+      </section>
+    </div>
 
-      <div class="admin-dashboard-content">
-        <div class="admin-overview-banner">
+    <div class="dl-grid-2">
+      <section class="dl-card">
+        <h2>3. Cấu hình Dataset mẫu SQL Playground</h2>
+        <p style="font-size:0.86rem;color:var(--dl-brown-muted);margin-top:0;">Bật hoặc lưu trữ các lược đồ mẫu hiển thị cho sinh viên thực hành SQL.</p>
+        <div id="datasetList"></div>
+      </section>
+
+      <section class="dl-card">
+        <h2>4. Cấu hình Quyền Truy cập Hệ thống</h2>
+        <form id="accessConfigForm" style="display:grid;gap:10px;">
+          <label style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--dl-border);border-radius:10px;background:#FFFBF5;">
+            <input type="checkbox" id="cfgGuestPreview" />
+            <span><strong>Cho phép Khách xem thử bài giảng</strong> (visitor-lesson-preview.html)</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--dl-border);border-radius:10px;background:#FFFBF5;">
+            <input type="checkbox" id="cfgSelfRegister" />
+            <span><strong>Cho phép Sinh viên tự đăng ký tài khoản</strong></span>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--dl-border);border-radius:10px;background:#FFFBF5;">
+            <input type="checkbox" id="cfgAiTutor" />
+            <span><strong>Bật trợ lý AI gợi ý trong SQL Playground &amp; Arcade</strong></span>
+          </label>
+          <div id="cfgMsg"></div>
           <div>
-            <span>CẤU HÌNH KHÓA HỌC</span>
-            <h3>Chương · Dataset mẫu · Quyền truy cập</h3>
-            <p>Tạo khóa học mới, chỉnh cấu hình rồi bấm <strong>Lưu cấu hình</strong>. Khóa học không bị xóa — chuyển sang “Lưu trữ” để ẩn.</p>
+            <button type="submit" class="dl-btn primary">💾 Lưu cấu hình quyền truy cập</button>
           </div>
-          <button class="btn-solid-brown" id="openCreateCourseBtn" type="button"><i class="bi bi-plus-lg"></i> Tạo khóa học</button>
-        </div>
-
-        <div class="course-layout">
-          <aside class="adm-card" style="margin-bottom:0">
-            <div class="adm-card-head"><h3>Khóa học (<span id="courseCount">0</span>)</h3></div>
-            <div class="course-list" id="courseList"><div class="adm-empty">Đang tải...</div></div>
-          </aside>
-          <div id="courseEditor"></div>
-        </div>
-      </div>
+        </form>
+      </section>
     </div>
   </main>
+  <footer class="dl-footer">DataLesson · BNQ (BTL-22 CSE122) — Giao diện Quản trị viên: admin-course-config.html (SV3: Phạm Bích Ngọc)</footer>
+  <script src="../../js/pages-shared.js"></script>
+  <script>
+    DataLessonMock.renderNav("admin", "admin-course-config.html");
+    let db = null;
 
-  <script src="admin.js"></script>
+    function renderAll() {
+      const chapters = db.chapters || [];
+      document.getElementById("chapList").innerHTML = chapters.length
+        ? chapters.map((c) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--dl-border);">
+            <div>
+              <strong>${DataLessonMock.esc(c.title)}</strong>
+              <div style="font-size:0.8rem;color:var(--dl-brown-muted);">${c.lessonCount || 2} bài giảng</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="dl-badge ${c.status === "published" ? "ok" : "muted"}">${c.status === "published" ? "Đang mở" : "Lưu trữ"}</span>
+              <button class="dl-btn outline sm" data-ctoggle="${c.id}">${c.status === "published" ? "Lưu trữ" : "Mở lại"}</button>
+            </div>
+          </div>`).join("")
+        : '<div class="dl-state">Chưa có chương nào.</div>';
+
+      document.querySelectorAll("[data-ctoggle]").forEach((b) => b.addEventListener("click", () => {
+        const ch = db.chapters.find((x) => x.id === b.dataset.ctoggle);
+        if (ch) {
+          ch.status = ch.status === "published" ? "archived" : "published";
+          DataLessonMock.save(db);
+          renderAll();
+        }
+      }));
+
+      const schemas = db.schemaBlueprints || [];
+      document.getElementById("datasetList").innerHTML = schemas.length
+        ? schemas.map((s) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--dl-border);">
+            <div>
+              <strong>${DataLessonMock.esc(s.name)}</strong> <span class="dl-badge warn">${DataLessonMock.esc(s.normalForm || "3NF")}</span>
+              <div style="font-size:0.8rem;color:var(--dl-brown-muted);">${DataLessonMock.esc(s.description || "")}</div>
+            </div>
+            <button class="dl-btn outline sm" data-stoggle="${s.id}">${s.status === "archived" ? "Bật dùng" : "Tạm ẩn"}</button>
+          </div>`).join("")
+        : '<div class="dl-state">Chưa có dataset mẫu nào.</div>';
+
+      document.querySelectorAll("[data-stoggle]").forEach((b) => b.addEventListener("click", () => {
+        const sc = db.schemaBlueprints.find((x) => x.id === b.dataset.stoggle);
+        if (sc) {
+          sc.status = sc.status === "archived" ? "published" : "archived";
+          DataLessonMock.save(db);
+          renderAll();
+        }
+      }));
+
+      db.systemConfig = db.systemConfig || { guestPreview: true, selfRegister: true, aiTutor: true };
+      document.getElementById("cfgGuestPreview").checked = !!db.systemConfig.guestPreview;
+      document.getElementById("cfgSelfRegister").checked = !!db.systemConfig.selfRegister;
+      document.getElementById("cfgAiTutor").checked = !!db.systemConfig.aiTutor;
+    }
+
+    document.getElementById("chapForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("chTitle").value.trim();
+      const lessonCount = Number(document.getElementById("chCount").value) || 3;
+      if (title.length < 4) {
+        document.getElementById("chMsg").innerHTML = '<div class="dl-alert err">Tên chương phải có ít nhất 4 ký tự.</div>';
+        return;
+      }
+      db.chapters.push({ id: "ch" + (db.chapters.length + 1), order: db.chapters.length + 1, title, lessonCount, status: "published" });
+      DataLessonMock.save(db);
+      e.target.reset();
+      document.getElementById("chMsg").innerHTML = '<div class="dl-alert ok">✅ Đã thêm chương mới vào khóa học!</div>';
+      renderAll();
+    });
+
+    document.getElementById("accessConfigForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      db.systemConfig = {
+        guestPreview: document.getElementById("cfgGuestPreview").checked,
+        selfRegister: document.getElementById("cfgSelfRegister").checked,
+        aiTutor: document.getElementById("cfgAiTutor").checked
+      };
+      DataLessonMock.save(db);
+      document.getElementById("cfgMsg").innerHTML = '<div class="dl-alert ok">✅ Đã lưu cấu hình quyền truy cập hệ thống!</div>';
+    });
+
+    (async () => { db = await DataLessonMock.load(); renderAll(); })();
+  </script>
 </body>
 </html>
