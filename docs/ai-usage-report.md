@@ -11,7 +11,7 @@
 
 | Công cụ | Phạm vi hỗ trợ | Vai trò trong quy trình |
 |---|---|---|
-| **Antigravity / Gemini** | Rà soát cấu trúc BTL-22, chuẩn hóa `db.json`, gợi ý khung HTML/CSS/JS cho 16 màn hình, thiết kế tầng `MockAPI` và quy trình AI Tutor 7 bước | Trợ lý kỹ thuật, sinh khung ban đầu & gợi ý kiểm thử |
+| **Antigravity / Gemini** | Rà soát cấu trúc BTL-22, chuẩn hóa `db.json`, gợi ý khung HTML/CSS/JS cho 16 màn hình và thiết kế tầng `MockAPI` | Trợ lý kỹ thuật, sinh khung ban đầu & gợi ý kiểm thử |
 | **Canva AI / Design Tools** | Phác thảo layout, hệ màu **Nâu – Đỏ – Vàng – Trắng** và wireframe tổng thể | Hỗ trợ thiết kế UI/UX |
 
 ---
@@ -26,10 +26,10 @@
 3. *"Tạo stylesheet dùng chung `css/pages-shared.css` và bộ khung semantic HTML cho 16 màn hình đúng tên tệp theo quy định đề tài."*
 4. *"Đổi bảng màu khu vực DataLesson Arcade (`css/games/arcade.css`) sang chủ đạo Nâu – Đỏ – Vàng – Trắng và kiểm tra tương phản chữ trên desktop & mobile."*
 
-### Mốc 3 — JavaScript tương tác, Mock API & AI mở rộng
-5. *"Tạo bộ dữ liệu mẫu `db.json` đầy đủ các entity (`users`, `courses`, `chapters`, `lessons`, `schemaBlueprints`, `sqlQueries`, `exercises`, `submissions`, `aiTutorLogs`, `topicFeedbacks`) cùng 4 bảng SQL mẫu (`students`, `courses`, `enrollments`, `grades`)."*
+### Mốc 3 — JavaScript tương tác & Mock API
+5. *"Tạo bộ dữ liệu mẫu `db.json` đầy đủ các entity (`users`, `courses`, `chapters`, `lessons`, `schemaBlueprints`, `sqlQueries`, `exercises`, `submissions`, `topicFeedbacks`) cùng 4 bảng SQL mẫu (`students`, `courses`, `enrollments`, `grades`)."*
 6. *"Xây dựng tầng xử lý `js/api.js`, `js/main.js`, `js/pages-shared.js` hỗ trợ CRUD đầy đủ với JSON Server và LocalStorage fallback."*
-7. *"Xây dựng module `js/modules/ai-tutor.js` tuân thủ đúng quy trình 7 bước: Input → Validation → Processing → Result → Explanation → Accept/Edit/Reject → Save."*
+*(Lưu ý: Nhóm tập trung làm chắc phần CRUD, trực quan hóa ER/SQL/Chuẩn hóa và Arcade; không triển khai phần AI nâng cao trong ứng dụng.)*
 
 ### Mốc 4 — Kiểm thử, báo cáo & triển khai Demo
 8. *"Lập quy trình kiểm thử đầu-cuối cho 4 vai trò, hoàn thiện `README.md`, hướng dẫn quay video OBS giảng giải và workflow triển khai GitHub Pages."*
@@ -44,7 +44,7 @@
 | **Giao diện 16 màn hình (`pages/*`)** | Khung bố cục HTML/CSS cơ bản | Từng thành viên (SV1, SV2, SV3) tự chỉnh sửa đường dẫn CSS/JS, căn chỉnh responsive, kiểm tra toàn bộ trạng thái (`Loading`, `Empty`, `Success`, `Error`, `Disabled`, `Pending`, `Rejected`, `Passed/Failed`) |
 | **ER Diagram Editor & SQL Playground** | Khung SVG kéo-thả & parser SQL mẫu | Nhóm tự kiểm thử trực tiếp các câu lệnh `SELECT`, `JOIN`, `WHERE`, `GROUP BY`, `ORDER BY`, kiểm tra lưu lịch sử vào `localStorage` |
 | **Mô phỏng Chuẩn hóa 1NF → BCNF** | Cấu trúc dữ liệu từng bước | Nhóm tự kiểm tra đúng lý thuyết phụ thuộc hàm, khóa ghép, phụ thuộc bộ phận & bắc cầu, thêm chức năng nộp bài lưu vào `submissions` |
-| **Tầng `js/api.js`, `js/main.js`, `ai-tutor.js`** | Khung hàm CRUD & stepper 7 bước | Nhóm kiểm chứng tất cả 7 bước AI Tutor (nhập ngắn bị báo lỗi Validation, chặn `DROP TABLE`, chọn Chấp nhận/Sửa/Từ chối và kiểm tra lưu `aiTutorLogs`) |
+| **Tầng `js/api.js`, `js/main.js`, `js/pages-shared.js`** | Khung hàm CRUD & định tuyến vai trò | Nhóm tự kiểm chứng toàn bộ luồng đọc/thêm/sửa/xóa, lọc, tìm kiếm và lưu bền vững trên `localStorage` |
 | **Quản trị viên (`pages/admin/*`)** | Khung bảng KPI & quản lý tài khoản | SV3 tự chỉnh luồng duyệt/từ chối góp ý, đổi vai trò, vô hiệu hóa tài khoản, cấu hình chương & tách gọn sang `css/pages-shared.css` |
 
 ---
@@ -55,8 +55,7 @@ Nhóm đã tự kiểm chứng thủ công trên trình duyệt (Chrome/Edge) �
 - [x] **Khách (`visitor`)**: Xem thử bài giảng chuẩn hóa, gửi góp ý chủ đề mới (validation tối thiểu ký tự) → lưu trạng thái `pending` và hiển thị ngay trong danh sách.
 - [x] **Sinh viên (`student`)**:
   - Kéo-thả thực thể trong `student-er-diagram-editor.html` và lưu nháp/lưu chính thức.
-  - Chạy đủ 3 truy vấn mẫu và truy vấn tự viết trong `student-sql-playground.html`, xem giải thích từng mệnh đề.
-  - Chạy trọn vẹn **7 bước AI Tutor** (`Input → Validation → Processing → Result → Explanation → Accept/Edit/Reject → Save`), xác nhận dữ liệu lưu vào `aiTutorLogs`.
+  - Chạy đủ 3 truy vấn mẫu và truy vấn tự viết trong `student-sql-playground.html`, xem giải thích từng mệnh đề và kiểm tra lưu lịch sử truy vấn.
   - Tiến/lùi 4 bước chuẩn hóa `1NF → 2NF → 3NF → BCNF` và nộp bài tập trong `student-normalization-exercise.html`.
   - Lật Flashcard và làm Đố nhanh trong `student-lesson-library.html`.
 - [x] **Giảng viên (`teacher`)**: Tạo/cập nhật Schema mẫu, thêm/sửa/vô hiệu hóa bài tập, chấm bài `pending → passed/failed` kèm điểm & nhận xét, xem biểu đồ phân tích lớp.

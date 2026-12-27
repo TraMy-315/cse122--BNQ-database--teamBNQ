@@ -28,7 +28,7 @@ Format chuẩn: `SV<số>-<STT>-<ten-man-hinh>.mp4`
 | `SV3-01-admin-dashboard.mp4` | Bảng điều khiển Admin | `pages/admin/admin-dashboard.html`, `css/pages-shared.css`, `js/pages-shared.js` |
 | `SV3-02-admin-user-management.mp4` | Quản lý người dùng & phân quyền | `pages/admin/admin-user-management.html`, `js/api.js` |
 | `SV3-03-admin-course-config.mp4` | Cấu hình khóa học, chương & dataset | `pages/admin/admin-course-config.html`, `db.json` |
-| `SV3-04-arcade-and-ai-tutor.mp4` | *(Tùy chọn cộng điểm)* DataLesson Arcade & AI Tutor 7 bước | `css/games/arcade.css`, `js/modules/ai-tutor.js` |
+| `SV3-04-datalesson-arcade.mp4` | *(Tùy chọn cộng điểm)* DataLesson Arcade (Nâu–Đỏ–Vàng–Trắng) | `css/games/arcade.css`, `js/games/arcade.js` |
 
 ### Danh sách tham khảo cho SV1 & SV2
 - **SV1 (Nguyễn Thị Trà My):** `SV1-01-home.mp4`, `SV1-02-visitor-lesson-preview.mp4`, `SV1-03-visitor-topic-feedback.mp4`, `SV1-04-student-dashboard.mp4`, `SV1-05-student-er-diagram-editor.mp4`, `SV1-06-student-sql-playground.mp4`, `SV1-07-student-normalization-exercise.mp4`, `SV1-08-student-lesson-library.mp4`

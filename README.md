@@ -12,7 +12,7 @@ Nền tảng Web Frontend đa vai trò (**Khách · Sinh viên · Giảng viên 
 ## 1. Tính năng nổi bật (Mốc 1 – Mốc 4)
 - **Đủ 16 màn hình theo 4 vai trò** (Khách, Sinh viên, Giảng viên, Quản trị viên) có điều hướng nhất quán & bao phủ đầy đủ trạng thái (`Loading`, `Empty`, `Success`, `Error`, `Disabled`, `Pending`, `Rejected`, `Passed/Failed`, `Draft/Archived`).
 - **ER Diagram Editor** kéo–thả trực tiếp bằng SVG (`pages/student/student-er-diagram-editor.html`).
-- **SQL Playground + Trợ lý AI Tutor 7 bước** (`pages/student/student-sql-playground.html`, `js/modules/ai-tutor.js`): chạy truy vấn `SELECT/JOIN/GROUP BY`, giải thích mệnh đề và quy trình AI Human-in-the-loop (`Input → Validation → Processing → Result → Explanation → Accept/Edit/Reject → Save`).
+- **SQL Playground** (`pages/student/student-sql-playground.html`): chạy truy vấn `SELECT/JOIN/GROUP BY`, giải thích từng mệnh đề và lưu lịch sử truy vấn.
 - **Mô phỏng Chuẩn hóa từng bước 1NF → 2NF → 3NF → BCNF** có tiến/lùi, tô màu thuộc tính phụ thuộc và nộp bài (`pages/student/student-normalization-exercise.html`).
 - **Thư viện Bài giảng + Flashcard thuật ngữ + Đố nhanh** (`pages/student/student-lesson-library.html`).
 - **DataLesson Arcade – Đấu trường tri thức** bảng màu **Nâu – Đỏ – Vàng – Trắng** (`index.html#arcade`, `css/games/arcade.css`).
@@ -66,8 +66,7 @@ BNQ/
 │   ├── games/arcade.js                           # 4 trò chơi DataLesson Arcade
 │   └── modules/
 │       ├── er-editor.js                          # Sơ đồ trực quan & mô phỏng ER / Đại số quan hệ
-│       ├── sql-playground.js                     # SQL Engine thuần JS trên trình duyệt
-│       └── ai-tutor.js                           # Quy trình AI Tutor 7 bước (Human-in-the-loop)
+│       └── sql-playground.js                     # SQL Engine thuần JS trên trình duyệt
 └── backend/                                      # (Mở rộng) Backend C++20 + SQLite3
 ```
 
@@ -81,7 +80,7 @@ BNQ/
    ```bash
    npx json-server --watch db.json --port 3000
    ```
-   Toàn bộ dữ liệu mẫu (`users`, `courses`, `chapters`, `lessons`, `schemaBlueprints`, `sqlQueries`, `exercises`, `submissions`, `aiTutorLogs`, `topicFeedbacks`) được phục vụ tại `http://localhost:3000`. Khi mở trực tiếp trên trình duyệt hoặc GitHub Pages, hệ thống tự động fallback sang `db.json` + `localStorage`.
+   Toàn bộ dữ liệu mẫu (`users`, `courses`, `chapters`, `lessons`, `schemaBlueprints`, `sqlQueries`, `exercises`, `submissions`, `topicFeedbacks`) được phục vụ tại `http://localhost:3000`. Khi mở trực tiếp trên trình duyệt hoặc GitHub Pages, hệ thống tự động fallback sang `db.json` + `localStorage`.
 
 ### Cách 2: Chạy Fullstack (BNQ LMS + SQLite)
 - Chạy `run_bnq.bat` và truy cập `http://127.0.0.1:8080`.
