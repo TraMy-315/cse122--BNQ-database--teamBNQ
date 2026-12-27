@@ -1,0 +1,421 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "admin_bnq",
+      "fullName": "Quản trị viên DataLesson",
+      "email": "admin@bnq.edu.vn",
+      "role": "admin",
+      "status": "active",
+      "xp": 1200,
+      "createdAt": "2026-09-01T08:00:00Z"
+    },
+    {
+      "id": 2,
+      "username": "gialinh",
+      "fullName": "TS. Đinh Gia Linh",
+      "email": "linh.dg@bnq.edu.vn",
+      "role": "lecturer",
+      "status": "active",
+      "xp": 890,
+      "createdAt": "2026-09-01T08:15:00Z"
+    },
+    {
+      "id": 3,
+      "username": "bichngoc",
+      "fullName": "Phạm Bích Ngọc",
+      "email": "ngoc.pb@bnq.edu.vn",
+      "role": "student",
+      "status": "active",
+      "xp": 640,
+      "createdAt": "2026-09-02T09:00:00Z"
+    },
+    {
+      "id": 4,
+      "username": "vananh",
+      "fullName": "Nguyễn Văn Anh",
+      "email": "anh.nv@bnq.edu.vn",
+      "role": "student",
+      "status": "active",
+      "xp": 540,
+      "createdAt": "2026-09-02T09:10:00Z"
+    },
+    {
+      "id": 5,
+      "username": "hoacuc",
+      "fullName": "Nguyễn Hoa Cúc",
+      "email": "cuc.nh@bnq.edu.vn",
+      "role": "student",
+      "status": "active",
+      "xp": 470,
+      "createdAt": "2026-09-02T09:20:00Z"
+    },
+    {
+      "id": 6,
+      "username": "ngocbinh",
+      "fullName": "Phạm Ngọc Bình",
+      "email": "binh.pn@bnq.edu.vn",
+      "role": "student",
+      "status": "disabled",
+      "xp": 390,
+      "createdAt": "2026-09-03T10:00:00Z"
+    }
+  ],
+  "courses": [
+    {
+      "id": 101,
+      "code": "CSE201",
+      "title": "Cơ sở dữ liệu",
+      "credits": 3,
+      "instructorId": 2,
+      "status": "active",
+      "description": "Tổng quan CSDL, Mô hình ER, Mô hình quan hệ, SQL, Phụ thuộc hàm và Chuẩn hóa 1NF–BCNF.",
+      "updatedAt": "2026-10-01T08:00:00Z"
+    },
+    {
+      "id": 102,
+      "code": "CSE205",
+      "title": "Hệ quản trị CSDL",
+      "credits": 3,
+      "instructorId": 2,
+      "status": "active",
+      "description": "Tối ưu truy vấn, Giao tác (Transaction), Chỉ mục (Index), Trigger và Phân quyền.",
+      "updatedAt": "2026-10-01T08:30:00Z"
+    },
+    {
+      "id": 103,
+      "code": "CSE122",
+      "title": "Phát triển Ứng dụng Web Cơ bản",
+      "credits": 3,
+      "instructorId": 2,
+      "status": "active",
+      "description": "Thiết kế Frontend đa vai trò kết hợp Mock API cho hệ thống giáo dục DataLesson.",
+      "updatedAt": "2026-10-02T09:00:00Z"
+    }
+  ],
+  "chapters": [
+    { "id": "ch1", "courseId": 101, "order": 1, "title": "Chương 1: Tổng quan về Cơ sở dữ liệu", "status": "published", "lessonCount": 3 },
+    { "id": "ch2", "courseId": 101, "order": 2, "title": "Chương 2: Mô hình Thực thể – Liên kết (ER)", "status": "published", "lessonCount": 4 },
+    { "id": "ch3", "courseId": 101, "order": 3, "title": "Chương 3: Mô hình Quan hệ & Đại số Quan hệ", "status": "published", "lessonCount": 4 },
+    { "id": "ch4", "courseId": 101, "order": 4, "title": "Chương 4: Ngôn ngữ Truy vấn SQL", "status": "published", "lessonCount": 5 },
+    { "id": "ch5", "courseId": 101, "order": 5, "title": "Chương 5: Phụ thuộc hàm & Chuẩn hóa (1NF–BCNF)", "status": "published", "lessonCount": 4 },
+    { "id": "ch6", "courseId": 101, "order": 6, "title": "Chương 6: Ràng buộc toàn vẹn & Bảo mật CSDL", "status": "archived", "lessonCount": 2 }
+  ],
+  "lessons": [
+    {
+      "id": "les-1",
+      "chapterId": "ch1",
+      "title": "Hệ thống tập tin cổ điển vs Hệ quản trị CSDL (DBMS)",
+      "durationMin": 25,
+      "isPreview": true,
+      "status": "published",
+      "summary": "So sánh nhược điểm trùng lặp dữ liệu của hệ file rời rạc với kiến trúc DBMS tập trung.",
+      "updatedAt": "2026-10-03T10:00:00Z"
+    },
+    {
+      "id": "les-2",
+      "chapterId": "ch2",
+      "title": "Thực thể, Thuộc tính, Liên kết & Tỉ số bản số (1:1, 1:N, N:M)",
+      "durationMin": 35,
+      "isPreview": true,
+      "status": "published",
+      "summary": "Phân tích phát biểu nghiệp vụ thành thực thể mạnh/yếu, thuộc tính khóa và lực lượng tham gia.",
+      "updatedAt": "2026-10-04T10:00:00Z"
+    },
+    {
+      "id": "les-3",
+      "chapterId": "ch3",
+      "title": "8 Quy tắc chuyển đổi sơ đồ ER sang Lược đồ quan hệ",
+      "durationMin": 30,
+      "isPreview": false,
+      "status": "published",
+      "summary": "Quy tắc ánh xạ khóa ngoại cho 1:N và tạo bảng trung gian cho liên kết N:M, thuộc tính đa trị.",
+      "updatedAt": "2026-10-05T10:00:00Z"
+    },
+    {
+      "id": "les-4",
+      "chapterId": "ch4",
+      "title": "Truy vấn SELECT, JOIN, GROUP BY và HAVING trong SQL",
+      "durationMin": 40,
+      "isPreview": true,
+      "status": "published",
+      "summary": "Thứ tự thực thi câu lệnh SELECT và cách kết nối nhiều bảng không gây tích Đề-các.",
+      "updatedAt": "2026-10-06T10:00:00Z"
+    },
+    {
+      "id": "les-5",
+      "chapterId": "ch5",
+      "title": "Phụ thuộc hàm, Bao đóng X+ và Chuẩn hóa 1NF → 2NF → 3NF → BCNF",
+      "durationMin": 45,
+      "isPreview": true,
+      "status": "published",
+      "summary": "Loại bỏ dị thường thêm/sửa/xóa bằng thuật toán tách quan hệ bảo toàn thông tin.",
+      "updatedAt": "2026-10-07T10:00:00Z"
+    }
+  ],
+  "schemaBlueprints": [
+    {
+      "id": "sch-1",
+      "name": "QLSV_Playground",
+      "description": "Lược đồ Quản lý Sinh viên chuẩn cho SQL Playground (students, courses, enrollments, grades).",
+      "tables": [
+        { "name": "students", "pk": ["id"], "columns": ["id", "name", "class", "gpa"] },
+        { "name": "courses", "pk": ["id"], "columns": ["id", "title", "credits"] },
+        { "name": "enrollments", "pk": ["id"], "fk": ["studentId -> students.id", "courseId -> courses.id"], "columns": ["id", "studentId", "courseId"] },
+        { "name": "grades", "pk": ["id"], "fk": ["enrollmentId -> enrollments.id"], "columns": ["id", "enrollmentId", "score"] }
+      ],
+      "normalForm": "3NF",
+      "status": "published",
+      "createdBy": "gialinh",
+      "updatedAt": "2026-10-05T14:00:00Z"
+    },
+    {
+      "id": "sch-2",
+      "name": "QLHangHoa",
+      "description": "Lược đồ Quản lý Bán hàng: KHACH, HANG, HOADON, CHITIETHD.",
+      "tables": [
+        { "name": "KHACH", "pk": ["makh"], "columns": ["makh", "tenkh", "diachi", "sdt"] },
+        { "name": "HANG", "pk": ["mah"], "columns": ["mah", "tenh", "dongia", "slton"] },
+        { "name": "HOADON", "pk": ["sohd"], "fk": ["makh -> KHACH.makh"], "columns": ["sohd", "ngayhd", "makh"] },
+        { "name": "CHITIETHD", "pk": ["sohd", "mah"], "fk": ["sohd -> HOADON.sohd", "mah -> HANG.mah"], "columns": ["sohd", "mah", "slban"] }
+      ],
+      "normalForm": "3NF",
+      "status": "published",
+      "createdBy": "gialinh",
+      "updatedAt": "2026-10-06T14:00:00Z"
+    },
+    {
+      "id": "sch-3",
+      "name": "ThuVien_ER",
+      "description": "Lược đồ Quản lý Mượn trả sách thư viện cho bài tập vẽ ER.",
+      "tables": [
+        { "name": "DOCGIA", "pk": ["MaDG"], "columns": ["MaDG", "HoTen", "Lop"] },
+        { "name": "SACH", "pk": ["MaSach"], "columns": ["MaSach", "TuaSach", "TacGia"] },
+        { "name": "PHIEUMUON", "pk": ["MaPM"], "fk": ["MaDG -> DOCGIA.MaDG", "MaSach -> SACH.MaSach"], "columns": ["MaPM", "MaDG", "MaSach", "NgayMuon", "HanTra"] }
+      ],
+      "normalForm": "BCNF",
+      "status": "published",
+      "createdBy": "gialinh",
+      "updatedAt": "2026-10-07T14:00:00Z"
+    }
+  ],
+  "sqlQueries": [
+    {
+      "id": "q-1",
+      "userId": 3,
+      "dataset": "QLSV_Playground",
+      "sql": "SELECT s.name, c.title, g.score FROM students s JOIN enrollments e ON s.id = e.studentId JOIN courses c ON e.courseId = c.id JOIN grades g ON e.id = g.enrollmentId WHERE g.score >= 8.0;",
+      "status": "success",
+      "rowCount": 1,
+      "executedAt": "2026-10-10T09:15:00Z"
+    },
+    {
+      "id": "q-2",
+      "userId": 4,
+      "dataset": "QLSV_Playground",
+      "sql": "SELECT class, AVG(gpa) AS avg_gpa FROM students GROUP BY class;",
+      "status": "success",
+      "rowCount": 2,
+      "executedAt": "2026-10-10T10:05:00Z"
+    },
+    {
+      "id": "q-3",
+      "userId": 5,
+      "dataset": "QLHangHoa",
+      "sql": "SELECT mah, tenh FROM HANG WHERE mah NOT IN (SELECT mah FROM CHITIETHD);",
+      "status": "success",
+      "rowCount": 2,
+      "executedAt": "2026-10-11T11:20:00Z"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ex-1",
+      "chapterId": "ch2",
+      "type": "er",
+      "title": "Thiết kế ER Quản lý Mượn trả Sách Thư viện",
+      "difficulty": "Trung bình",
+      "normalForm": "ER",
+      "maxScore": 10,
+      "status": "active",
+      "prompt": "Xây dựng sơ đồ ER gồm DOCGIA, SACH, PHIEUMUON, xác định khóa chính và tỉ số bản số 1:N / N:M.",
+      "answerGuide": "DOCGIA(1) - lập - (N)PHIEUMUON; PHIEUMUON(N) - gồm - (M)SACH tách thành CHITIETMUON(MaPM, MaSach, SoLuong).",
+      "createdAt": "2026-10-05T08:00:00Z"
+    },
+    {
+      "id": "ex-2",
+      "chapterId": "ch4",
+      "type": "sql",
+      "title": "Thống kê điểm sinh viên đạt >= 8.0 theo từng môn học",
+      "difficulty": "Cơ bản",
+      "normalForm": "SQL",
+      "maxScore": 10,
+      "status": "active",
+      "prompt": "Viết truy vấn JOIN 4 bảng students, enrollments, courses, grades lấy tên sinh viên, tên môn và điểm >= 8.0.",
+      "answerGuide": "SELECT s.name, c.title, g.score FROM students s JOIN enrollments e ON s.id=e.studentId JOIN courses c ON e.courseId=c.id JOIN grades g ON e.id=g.enrollmentId WHERE g.score >= 8.0;",
+      "createdAt": "2026-10-06T08:00:00Z"
+    },
+    {
+      "id": "ex-3",
+      "chapterId": "ch5",
+      "type": "normalization",
+      "title": "Chuẩn hóa lược đồ Hóa đơn Bán hàng từ 1NF lên 3NF",
+      "difficulty": "Trung bình",
+      "normalForm": "3NF",
+      "maxScore": 10,
+      "status": "active",
+      "prompt": "Cho R(SoHD, NgayHD, MaKH, TenKH, MaHang, TenHang, DonGia, SoLuong). Hãy tách từng bước 1NF → 2NF → 3NF.",
+      "answerGuide": "HOADON(SoHD, NgayHD, MaKH); KHACHHANG(MaKH, TenKH); HANGHOA(MaHang, TenHang, DonGia); CHITIETHD(SoHD, MaHang, SoLuong).",
+      "createdAt": "2026-10-07T08:00:00Z"
+    },
+    {
+      "id": "ex-4",
+      "chapterId": "ch5",
+      "type": "normalization",
+      "title": "Phân rã lược đồ Giảng dạy về dạng chuẩn BCNF",
+      "difficulty": "Nâng cao",
+      "normalForm": "BCNF",
+      "maxScore": 10,
+      "status": "active",
+      "prompt": "Cho R(MaSV, MonHoc, GiangVien) với F = { {MaSV, MonHoc} -> GiangVien; GiangVien -> MonHoc }. Kiểm tra 3NF và tách về BCNF.",
+      "answerGuide": "Vi phạm BCNF ở GiangVien -> MonHoc (vế trái không phải siêu khóa). Tách thành R1(GiangVien, MonHoc) và R2(MaSV, GiangVien).",
+      "createdAt": "2026-10-08T08:00:00Z"
+    },
+    {
+      "id": "ex-5",
+      "chapterId": "ch4",
+      "type": "sql",
+      "title": "Tìm lớp có điểm GPA trung bình cao nhất",
+      "difficulty": "Nâng cao",
+      "normalForm": "SQL",
+      "maxScore": 10,
+      "status": "disabled",
+      "prompt": "Dùng GROUP BY và ORDER BY trên bảng students để tìm lớp có GPA trung bình lớn nhất.",
+      "answerGuide": "SELECT class, AVG(gpa) AS avg_gpa FROM students GROUP BY class ORDER BY avg_gpa DESC LIMIT 1;",
+      "createdAt": "2026-10-09T08:00:00Z"
+    }
+  ],
+  "submissions": [
+    {
+      "id": "sub-1",
+      "exerciseId": "ex-1",
+      "studentId": 3,
+      "studentName": "Phạm Bích Ngọc",
+      "exerciseTitle": "Thiết kế ER Quản lý Mượn trả Sách Thư viện",
+      "content": "Entities: DOCGIA(MaDG*), SACH(MaSach*), PHIEUMUON(MaPM*). Relations: DOCGIA 1:N PHIEUMUON, PHIEUMUON N:M SACH.",
+      "status": "passed",
+      "score": 9.5,
+      "feedback": "Xác định đúng khóa chính và tỉ số bản số. Gợi ý bổ sung thuộc tính NgayTra trên liên kết.",
+      "submittedAt": "2026-10-10T14:20:00Z"
+    },
+    {
+      "id": "sub-2",
+      "exerciseId": "ex-3",
+      "studentId": 4,
+      "studentName": "Nguyễn Văn Anh",
+      "exerciseTitle": "Chuẩn hóa lược đồ Hóa đơn Bán hàng từ 1NF lên 3NF",
+      "content": "Tách thành 3 bảng HOADON(SoHD, NgayHD, MaKH, TenKH), HANG(MaHang, TenHang, DonGia), CTHD(SoHD, MaHang, SoLuong).",
+      "status": "pending",
+      "score": null,
+      "feedback": "",
+      "submittedAt": "2026-10-11T09:10:00Z"
+    },
+    {
+      "id": "sub-3",
+      "exerciseId": "ex-2",
+      "studentId": 5,
+      "studentName": "Nguyễn Hoa Cúc",
+      "exerciseTitle": "Thống kê điểm sinh viên đạt >= 8.0 theo từng môn học",
+      "content": "SELECT name, score FROM students, grades WHERE score >= 8;",
+      "status": "failed",
+      "score": 4.5,
+      "feedback": "Thiếu điều kiện JOIN qua bảng enrollments nên gây tích Đề-các.",
+      "submittedAt": "2026-10-11T15:40:00Z"
+    },
+    {
+      "id": "sub-4",
+      "exerciseId": "ex-4",
+      "studentId": 3,
+      "studentName": "Phạm Bích Ngọc",
+      "exerciseTitle": "Phân rã lược đồ Giảng dạy về dạng chuẩn BCNF",
+      "content": "Tách R1(GiangVien, MonHoc) với khóa GiangVien và R2(MaSV, GiangVien).",
+      "status": "pending",
+      "score": null,
+      "feedback": "",
+      "submittedAt": "2026-10-12T08:30:00Z"
+    }
+  ],
+  "topicFeedbacks": [
+    {
+      "id": "fb-1",
+      "author": "Trần Minh Khôi",
+      "email": "khoi.tm@student.edu.vn",
+      "category": "Chuẩn hóa BCNF",
+      "topic": "Thêm ví dụ bài tập phân rã bảo toàn phụ thuộc hàm",
+      "status": "approved",
+      "createdAt": "2026-10-08T16:00:00Z"
+    },
+    {
+      "id": "fb-2",
+      "author": "Lê Thu Hà",
+      "email": "ha.lt@student.edu.vn",
+      "category": "SQL Playground",
+      "topic": "Bổ sung bài tập Window Function (ROW_NUMBER, RANK)",
+      "status": "pending",
+      "createdAt": "2026-10-09T11:30:00Z"
+    }
+  ],
+  "aiTutorLogs": [
+    {
+      "id": "ai-1",
+      "userId": 3,
+      "feature": "AI SQL Generator",
+      "prompt": "Lấy tên và điểm sinh viên trên 8 điểm theo môn",
+      "response": "SELECT s.name, c.title, g.score FROM students s JOIN enrollments e ON s.id = e.studentId JOIN courses c ON e.courseId = c.id JOIN grades g ON e.id = g.enrollmentId WHERE g.score > 8;",
+      "action": "accepted",
+      "createdAt": "2026-10-10T09:14:00Z"
+    },
+    {
+      "id": "ai-2",
+      "userId": 4,
+      "feature": "AI Schema Normalizer",
+      "prompt": "R(SoHD, MaKH, TenKH, MaHang, TenHang, SL) -> 3NF",
+      "response": "Tách phụ thuộc bộ phận MaHang -> TenHang (2NF) và phụ thuộc bắc cầu MaKH -> TenKH (3NF).",
+      "action": "edited",
+      "createdAt": "2026-10-11T09:05:00Z"
+    }
+  ],
+  "students": [
+    { "id": 1, "name": "Nguyễn Văn A", "class": "CNTT1", "gpa": 3.4 },
+    { "id": 2, "name": "Trần Thị B", "class": "CNTT1", "gpa": 3.7 },
+    { "id": 3, "name": "Lê Văn C", "class": "CNTT2", "gpa": 2.9 },
+    { "id": 4, "name": "Phạm Bích Ngọc", "class": "CNTT1", "gpa": 3.85 },
+    { "id": 5, "name": "Hoàng Minh Đức", "class": "CNTT2", "gpa": 3.2 }
+  ],
+  "enrollments": [
+    { "id": 1, "studentId": 1, "courseId": 101 },
+    { "id": 2, "studentId": 2, "courseId": 101 },
+    { "id": 3, "studentId": 3, "courseId": 102 },
+    { "id": 4, "studentId": 4, "courseId": 101 },
+    { "id": 5, "studentId": 5, "courseId": 102 }
+  ],
+  "grades": [
+    { "id": 1, "enrollmentId": 1, "score": 8.5 },
+    { "id": 2, "enrollmentId": 2, "score": 7.2 },
+    { "id": 3, "enrollmentId": 3, "score": 6.8 },
+    { "id": 4, "enrollmentId": 4, "score": 9.2 },
+    { "id": 5, "enrollmentId": 5, "score": 8.1 }
+  ],
+  "classes": [],
+  "joinRequests": [],
+  "adminAccessRequests": [],
+  "arcadeGames": [
+    { "id": "sql-master", "title": "SQL Master – Đấu trường truy vấn", "difficulty": "Beginner → Advanced" },
+    { "id": "database-puzzle", "title": "Database Puzzle – Giải đố dữ liệu", "difficulty": "Kéo thả tương tác" },
+    { "id": "sql-detective", "title": "SQL Detective – Thám tử SQL", "difficulty": "Phân tích & Sửa lỗi" },
+    { "id": "escape-room", "title": "Database Escape Room – Căn phòng dữ liệu", "difficulty": "5 Phòng · Phiêu lưu" }
+  ],
+  "design": {
+    "canva": "https://canva.link/23esnnrvhrn9egr"
+  }
+}
