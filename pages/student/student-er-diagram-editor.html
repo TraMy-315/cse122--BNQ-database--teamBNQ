@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ER Diagram Editor — DataLesson BNQ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/pages-shared.css" />
+  <style>
+    .er-wrap { display: grid; grid-template-columns: 310px 1fr; gap: 16px; }
+    .er-svg { width: 100%; height: 480px; background: #FFFBF5; border: 1.5px solid var(--dl-border); border-radius: 14px; cursor: grab; }
+    @media (max-width: 900px) { .er-wrap { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header id="dlTopbar" class="dl-topbar"></header>
+  <main class="dl-main">
+    <div class="dl-page-head">
+      <div>
+        <h1>🧩 ER Diagram Editor (Kéo–thả SVG)</h1>
+        <p>Kéo trực tiếp các thực thể trên canvas, kẻ liên kết 1:1 / 1:N / N:M và lưu hoặc lưu nháp bản vẽ.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="dl-btn outline" id="erDraftBtn">💾 Lưu nháp</button>
+        <button class="dl-btn red" id="erSaveBtn">✅ Lưu bản vẽ</button>
+      </div>
+    </div>
+
+    <div class="er-wrap">
+      <aside class="dl-card">
+        <h3>1. Thêm Thực thể</h3>
+        <form id="erEntityForm">
+          <label class="dl-label" for="entName">Tên thực thể</label>
+          <input id="entName" class="dl-input" placeholder="VD: DOCGIA" required />
+          <label class="dl-label" for="entAttrs">Thuộc tính (dấu * = khóa chính)</label>
+          <input id="entAttrs" class="dl-input" placeholder="MaDG*, HoTen, Lop" required />
+          <button class="dl-btn primary sm" style="margin-top:10px;" type="submit">+ Thêm thực thể</button>
+        </form>
+        <hr style="border:none;border-top:1px solid var(--dl-border);margin:16px 0;" />
+        <h3>2. Kẻ Quan hệ</h3>
+        <form id="erRelForm">
+          <label class="dl-label" for="relName">Tên liên kết</label>
+          <input id="relName" class="dl-input" placeholder="VD: mượn" required />
+          <label class="dl-label">Thực thể A → B</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <select id="relA" class="dl-select"></select>
+            <select id="relB" class="dl-select"></select>
+          </div>
+          <label class="dl-label" for="relCard">Tỉ số bản số</label>
+          <select id="relCard" class="dl-select">
+            <option value="1:1">1 : 1</option>
+            <option value="1:N" selected>1 : N</option>
+            <option value="N:M">N : M</option>
+          </select>
+          <button class="dl-btn gold sm" style="margin-top:10px;" type="submit">+ Thêm liên kết</button>
+        </form>
+        <div id="erStatus" class="dl-alert info">Trạng thái: Bản nháp (kéo thả ô thực thể trên hình để di chuyển).</div>
+      </aside>
+
+      <section class="dl-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3 style="margin:0;">Canvas Bản vẽ ER</h3>
+          <button class="dl-btn outline sm" id="erResetBtn">🔄 Đặt lại mẫu Thư viện</button>
+        </div>
+        <svg id="erSvg" class="er-svg" viewBox="0 0 760 480"></svg>
+      </section>
+    </div>
+  </main>
+  <footer class="dl-footer">DataLesson · BNQ (BTL-22 CSE122) — Giao diện Sinh viên: student-er-diagram-editor.html</footer>
+  <script src="../../js/pages-shared.js"></script>
+  <script>
+    DataLessonMock.renderNav("student", "student-er-diagram-editor.html");
+    const KEY = "datalesson_er_editor_v1";
+    const DEFAULT_MODEL = {
+      status: "draft",
+      entities: [
+        { id: "e1", name: "DOCGIA", attrs: ["MaDG*", "HoTen", "Lop"], x: 70, y: 180 },
+        { id: "e2", name: "PHIEUMUON", attrs: ["MaPM*", "NgayMuon", "HanTra"], x: 310, y: 180 },
+        { id: "e3", name: "SACH", attrs: ["MaSach*", "TuaSach", "TacGia"], x: 550, y: 180 }
+      ],
+      relations: [
+        { from: "e1", to: "e2", label: "lập", card: "1:N" },
+        { from: "e2", to: "e3", label: "gồm", card: "N:M" }
+      ]
+    };
+    let model = JSON.parse(localStorage.getItem(KEY) || "null") || JSON.parse(JSON.stringify(DEFAULT_MODEL));
+    let dragging = null;
+
+    function syncSelects() {
+      const opts = model.entities.map((e) => `<option value="${e.id}">${DataLessonMock.esc(e.name)}</option>`).join("");
+      document.getElementById("relA").innerHTML = opts;
+      document.getElementById("relB").innerHTML = opts;
+      if (model.entities.length > 1) document.getElementById("relB").selectedIndex = 1;
+    }
+
+    function draw() {
+      syncSelects();
+      const svg = document.getElementById("erSvg");
+      let html = "";
+      for (const r of model.relations) {
+        const a = model.entities.find((e) => e.id === r.from);
+        const b = model.entities.find((e) => e.id === r.to);
+        if (!a || !b) continue;
+        const ax = a.x + 75, ay = a.y + 42, bx = b.x + 75, by = b.y + 42;
+        const mx = (ax + bx) / 2, my = (ay + by) / 2;
+        html += `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#6B3A1E" stroke-width="2.5"/>`;
+        html += `<polygon points="${mx},${my - 24} ${mx + 42},${my} ${mx},${my + 24} ${mx - 42},${my}" fill="#FEF3C7" stroke="#B91C1C" stroke-width="2"/>`;
+        html += `<text x="${mx}" y="${my + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#4A2511">${DataLessonMock.esc(r.label)}</text>`;
+        html += `<text x="${mx}" y="${my - 30}" text-anchor="middle" font-size="11" font-weight="800" fill="#B91C1C">${DataLessonMock.esc(r.card)}</text>`;
+      }
+      for (const e of model.entities) {
+        const h = 36 + e.attrs.length * 18;
+        html += `<g data-eid="${e.id}" style="cursor:move">
+          <rect x="${e.x}" y="${e.y}" width="150" height="${h}" rx="10" fill="#FFFFFF" stroke="#4A2511" stroke-width="2.2"/>
+          <rect x="${e.x}" y="${e.y}" width="150" height="28" rx="8" fill="#4A2511"/>
+          <text x="${e.x + 75}" y="${e.y + 19}" text-anchor="middle" fill="#FFE074" font-size="12" font-weight="800">${DataLessonMock.esc(e.name)}</text>
+          ${e.attrs.map((at, idx) => {
+            const pk = at.includes("*");
+            return `<text x="${e.x + 12}" y="${e.y + 46 + idx * 18}" font-size="11.5" font-weight="${pk ? "800" : "500"}" fill="${pk ? "#B91C1C" : "#3B1E0D"}" ${pk ? 'text-decoration="underline"' : ""}>${pk ? "🔑 " : "• "}${DataLessonMock.esc(at.replace("*", ""))}</text>`;
+          }).join("")}
+        </g>`;
+      }
+      svg.innerHTML = html;
+      svg.querySelectorAll("[data-eid]").forEach((g) => {
+        g.addEventListener("pointerdown", (ev) => {
+          const ent = model.entities.find((x) => x.id === g.dataset.eid);
+          if (!ent) return;
+          const pt = svg.getBoundingClientRect();
+          const sx = (ev.clientX - pt.left) * (760 / pt.width);
+          const sy = (ev.clientY - pt.top) * (480 / pt.height);
+          dragging = { ent, dx: sx - ent.x, dy: sy - ent.y };
+        });
+      });
+    }
+
+    const svgEl = document.getElementById("erSvg");
+    svgEl.addEventListener("pointermove", (ev) => {
+      if (!dragging) return;
+      const pt = svgEl.getBoundingClientRect();
+      dragging.ent.x = Math.max(10, Math.min(600, (ev.clientX - pt.left) * (760 / pt.width) - dragging.dx));
+      dragging.ent.y = Math.max(10, Math.min(370, (ev.clientY - pt.top) * (480 / pt.height) - dragging.dy));
+      draw();
+    });
+    window.addEventListener("pointerup", () => { dragging = null; });
+
+    document.getElementById("erEntityForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("entName").value.trim().toUpperCase();
+      const attrs = document.getElementById("entAttrs").value.split(",").map((s) => s.trim()).filter(Boolean);
+      if (!name || !attrs.length) return;
+      model.entities.push({ id: "e" + Date.now(), name, attrs, x: 40 + (model.entities.length * 60) % 500, y: 40 + (model.entities.length * 40) % 240 });
+      e.target.reset();
+      draw();
+    });
+
+    document.getElementById("erRelForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const from = document.getElementById("relA").value;
+      const to = document.getElementById("relB").value;
+      const label = document.getElementById("relName").value.trim();
+      const card = document.getElementById("relCard").value;
+      if (!from || !to || from === to || !label) return;
+      model.relations.push({ from, to, label, card });
+      e.target.reset();
+      draw();
+    });
+
+    function saveModel(st) {
+      model.status = st;
+      localStorage.setItem(KEY, JSON.stringify(model));
+      document.getElementById("erStatus").className = "dl-alert ok";
+      document.getElementById("erStatus").textContent = st === "saved" ? "✅ Đã lưu bản vẽ ER thành công!" : "💾 Đã lưu nháp bản vẽ ER.";
+    }
+    document.getElementById("erDraftBtn").addEventListener("click", () => saveModel("draft"));
+    document.getElementById("erSaveBtn").addEventListener("click", () => saveModel("saved"));
+    document.getElementById("erResetBtn").addEventListener("click", () => {
+      model = JSON.parse(JSON.stringify(DEFAULT_MODEL));
+      draw();
+    });
+    draw();
+  </script>
+</body>
+</html>

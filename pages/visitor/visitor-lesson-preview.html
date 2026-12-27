@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xem thử bài giảng chuẩn hóa — DataLesson BNQ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/pages-shared.css" />
+</head>
+<body>
+  <header id="dlTopbar" class="dl-topbar"></header>
+  <main class="dl-main">
+    <div class="dl-page-head">
+      <div>
+        <h1>📖 Xem thử Bài giảng Mẫu: Chuẩn hóa 1NF → 3NF</h1>
+        <p>Trải nghiệm cách truyền đạt trực quan của DataLesson trước khi đăng ký tài khoản Sinh viên.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="dl-btn outline" href="visitor-topic-feedback.html">💬 Góp ý chủ đề</a>
+        <a class="dl-btn red" href="../../index.html">🚀 Đăng ký học miễn phí</a>
+      </div>
+    </div>
+
+    <div class="dl-grid-2">
+      <section class="dl-card">
+        <h2>1. Vấn đề của bảng chưa chuẩn hóa</h2>
+        <p>Xét bảng <strong>HOADON_THO(SoHD, MaKH, TenKH, MaHang, TenHang, SL)</strong>. Khi gộp chung mọi cột, bảng bị lặp lại <em>TenKH</em> và <em>TenHang</em> gây dị thường thêm, sửa, xóa.</p>
+        <div class="dl-table-wrap">
+          <table class="dl-table">
+            <thead><tr><th>SoHD</th><th>MaKH</th><th>TenKH</th><th>MaHang</th><th>TenHang</th><th>SL</th></tr></thead>
+            <tbody>
+              <tr><td>HD01</td><td>KH01</td><td style="background:#FEE2E2;">Nguyễn An</td><td>H01</td><td>Bàn phím</td><td>2</td></tr>
+              <tr><td>HD01</td><td>KH01</td><td style="background:#FEE2E2;">Nguyễn An</td><td>H02</td><td>Chuột</td><td>1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="dl-alert info">💡 <strong>Nhận xét:</strong> Nếu khách <code>KH01</code> đổi tên, ta phải sửa nhiều dòng — đây là <em>dị thường cập nhật</em>.</div>
+      </section>
+
+      <section class="dl-card">
+        <h2>2. Xem nhanh từng bước chuẩn hóa</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <button class="dl-btn outline sm" data-step="1">1NF</button>
+          <button class="dl-btn outline sm" data-step="2">2NF</button>
+          <button class="dl-btn gold sm" data-step="3">3NF (Chuẩn đích)</button>
+        </div>
+        <div id="previewBox" class="dl-code"></div>
+        <p id="previewExplain" style="margin-top:10px;font-size:0.9rem;color:#7C5842;"></p>
+        <div style="margin-top:14px;">
+          <a class="dl-btn primary" href="../student/student-normalization-exercise.html">🧪 Thử mô phỏng chuẩn hóa đầy đủ →</a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="dl-footer">DataLesson · BNQ (BTL-22 CSE122) — Giao diện Khách: visitor-lesson-preview.html</footer>
+  <script src="../../js/pages-shared.js"></script>
+  <script>
+    DataLessonMock.renderNav("visitor", "visitor-lesson-preview.html");
+    const STEPS = {
+      1: {
+        code: "1NF: HOADON_1NF(SoHD*, MaHang*, MaKH, TenKH, TenHang, SL)",
+        explain: "Mỗi ô chỉ chứa 1 giá trị đơn (nguyên tử), không còn nhóm lặp."
+      },
+      2: {
+        code: "2NF:\n- HOADON(SoHD*, MaKH, TenKH)\n- HANG(MaHang*, TenHang)\n- CHITIETHD(SoHD*, MaHang*, SL)",
+        explain: "Loại bỏ phụ thuộc bộ phận: TenHang chỉ phụ thuộc MaHang, không phụ thuộc cả khóa ghép (SoHD, MaHang)."
+      },
+      3: {
+        code: "3NF:\n- HOADON(SoHD*, MaKH)\n- KHACHHANG(MaKH*, TenKH)\n- HANG(MaHang*, TenHang)\n- CHITIETHD(SoHD*, MaHang*, SL)",
+        explain: "Loại bỏ phụ thuộc bắc cầu SoHD → MaKH → TenKH bằng cách tách riêng bảng KHACHHANG."
+      }
+    };
+    function showStep(n) {
+      document.getElementById("previewBox").textContent = STEPS[n].code;
+      document.getElementById("previewExplain").textContent = STEPS[n].explain;
+    }
+    document.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => showStep(Number(b.dataset.step))));
+    showStep(3);
+  </script>
+</body>
+</html>

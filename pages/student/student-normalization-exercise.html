@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài tập &amp; Mô phỏng Chuẩn hóa — DataLesson BNQ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/pages-shared.css" />
+  <style>
+    .nf-attr { display:inline-block; padding:4px 9px; border-radius:8px; margin:3px; font-weight:700; font-size:0.84rem; border:1px solid var(--dl-border); }
+    .nf-pk { background:#FEF3C7; border-color:#F5B800; color:#4A2511; text-decoration:underline; }
+    .nf-part { background:#FEE2E2; border-color:#B91C1C; color:#991B1B; }
+    .nf-trans { background:#F3E6D8; border-color:#8C4F2B; color:#4A2511; }
+    .nf-ok { background:#DCFCE7; border-color:#15803D; color:#14532D; }
+  </style>
+</head>
+<body>
+  <header id="dlTopbar" class="dl-topbar"></header>
+  <main class="dl-main">
+    <div class="dl-page-head">
+      <div>
+        <h1>🔬 Mô phỏng Chuẩn hóa Từng bước (1NF → 2NF → 3NF → BCNF)</h1>
+        <p>Tiến/lùi từng bước tách quan hệ, tô màu thuộc tính phụ thuộc và nộp bài tập chuẩn hóa có giải thích chi tiết.</p>
+      </div>
+    </div>
+
+    <section class="dl-card" style="margin-bottom:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <h2 style="margin:0;">1. Mô phỏng trực quan từng bước</h2>
+        <div style="display:flex;gap:8px;">
+          <button class="dl-btn outline sm" id="nfPrevBtn">← Bước trước</button>
+          <span class="dl-badge warn" id="nfStepBadge">Bước 1 / 4</span>
+          <button class="dl-btn red sm" id="nfNextBtn">Bước tiếp →</button>
+        </div>
+      </div>
+      <div id="nfSimStage"></div>
+    </section>
+
+    <section class="dl-card">
+      <h2>2. Nộp bài tập chuẩn hóa (Create / Update)</h2>
+      <form id="nfSubmitForm">
+        <label class="dl-label" for="nfExerciseSel">Chọn đề bài chuẩn hóa</label>
+        <select id="nfExerciseSel" class="dl-select"></select>
+        <label class="dl-label" for="nfAnswer">Lời giải tách quan hệ của bạn *</label>
+        <textarea id="nfAnswer" class="dl-textarea" rows="4" required placeholder="VD: HOADON(SoHD*, NgayHD, MaKH); KHACHHANG(MaKH*, TenKH)..."></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button type="submit" class="dl-btn red">📤 Nộp bài chuẩn hóa</button>
+          <button type="button" class="dl-btn gold" id="nfShowAnswerBtn">💡 Xem đáp án giải thích</button>
+        </div>
+        <div id="nfFormMsg"></div>
+      </form>
+    </section>
+  </main>
+  <footer class="dl-footer">DataLesson · BNQ (BTL-22 CSE122) — Giao diện Sinh viên: student-normalization-exercise.html</footer>
+  <script src="../../js/pages-shared.js"></script>
+  <script>
+    DataLessonMock.renderNav("student", "student-normalization-exercise.html");
+    const STEPS = [
+      {
+        title: "Bước 1 — Dạng chuẩn 1NF (Loại nhóm lặp, giá trị đơn)",
+        legend: "Khóa ghép: (SoHD, MaHang). Màu đỏ là phụ thuộc bộ phận; màu nâu là phụ thuộc bắc cầu.",
+        tables: [
+          { name: "HOADON_1NF", attrs: [
+            { t: "SoHD", c: "nf-pk" }, { t: "MaHang", c: "nf-pk" },
+            { t: "NgayHD", c: "nf-part" }, { t: "MaKH", c: "nf-part" },
+            { t: "TenKH", c: "nf-trans" }, { t: "TenHang", c: "nf-part" },
+            { t: "DonGia", c: "nf-part" }, { t: "SoLuong", c: "nf-ok" }
+          ]}
+        ],
+        explain: "Tại 1NF, mọi ô đã nguyên tử nhưng TenHang, DonGia chỉ phụ thuộc MaHang; NgayHD, MaKH chỉ phụ thuộc SoHD (vi phạm 2NF)."
+      },
+      {
+        title: "Bước 2 — Tách lên 2NF (Loại phụ thuộc bộ phận vào 1 phần khóa ghép)",
+        legend: "Tách riêng các thuộc tính chỉ phụ thuộc SoHD và chỉ phụ thuộc MaHang.",
+        tables: [
+          { name: "HOADON", attrs: [{ t: "SoHD", c: "nf-pk" }, { t: "NgayHD", c: "nf-ok" }, { t: "MaKH", c: "nf-ok" }, { t: "TenKH", c: "nf-trans" }] },
+          { name: "HANGHOA", attrs: [{ t: "MaHang", c: "nf-pk" }, { t: "TenHang", c: "nf-ok" }, { t: "DonGia", c: "nf-ok" }] },
+          { name: "CHITIETHD", attrs: [{ t: "SoHD", c: "nf-pk" }, { t: "MaHang", c: "nf-pk" }, { t: "SoLuong", c: "nf-ok" }] }
+        ],
+        explain: "Đã đạt 2NF! Tuy nhiên trong HOADON vẫn còn phụ thuộc bắc cầu: SoHD → MaKH → TenKH (TenKH phụ thuộc thuộc tính không khóa MaKH)."
+      },
+      {
+        title: "Bước 3 — Tách lên 3NF (Loại phụ thuộc bắc cầu)",
+        legend: "Tách KHACHHANG(MaKH*, TenKH) khỏi HOADON.",
+        tables: [
+          { name: "HOADON", attrs: [{ t: "SoHD", c: "nf-pk" }, { t: "NgayHD", c: "nf-ok" }, { t: "MaKH (FK)", c: "nf-ok" }] },
+          { name: "KHACHHANG", attrs: [{ t: "MaKH", c: "nf-pk" }, { t: "TenKH", c: "nf-ok" }] },
+          { name: "HANGHOA", attrs: [{ t: "MaHang", c: "nf-pk" }, { t: "TenHang", c: "nf-ok" }, { t: "DonGia", c: "nf-ok" }] },
+          { name: "CHITIETHD", attrs: [{ t: "SoHD", c: "nf-pk" }, { t: "MaHang", c: "nf-pk" }, { t: "SoLuong", c: "nf-ok" }] }
+        ],
+        explain: "Tất cả thuộc tính không khóa chỉ phụ thuộc trực tiếp vào khóa chính. Đạt chuẩn 3NF, không còn dị thường thêm/sửa/xóa!"
+      },
+      {
+        title: "Bước 4 — Kiểm tra BCNF (Mọi vế trái phụ thuộc hàm đều là Siêu khóa)",
+        legend: "Tất cả 4 bảng đã thỏa mãn điều kiện BCNF: mọi X → Y không hiển nhiên đều có X là siêu khóa.",
+        tables: [
+          { name: "HOADON (BCNF ✓)", attrs: [{ t: "SoHD", c: "nf-pk" }, { t: "NgayHD", c: "nf-ok" }, { t: "MaKH", c: "nf-ok" }] },
+          { name: "KHACHHANG (BCNF ✓)", attrs: [{ t: "MaKH", c: "nf-pk" }, { t: "TenKH", c: "nf-ok" }] },
+          { name: "HANGHOA (BCNF ✓)", attrs: [{ t: "MaHang", c: "nf-pk" }, { t: "TenHang", c: "nf-ok" }, { t: "DonGia", c: "nf-ok" }] },
+          { name: "CHITIETHD (BCNF ✓)", attrs: [{ t: "SoHD", c: "nf-pk" }, { t: "MaHang", c: "nf-pk" }, { t: "SoLuong", c: "nf-ok" }] }
+        ],
+        explain: "Hoàn tất chuẩn hóa! Lược đồ bảo toàn thông tin và bảo toàn phụ thuộc hàm."
+      }
+    ];
+
+    let stepIdx = 0;
+    let db = null;
+
+    function renderSim() {
+      const s = STEPS[stepIdx];
+      document.getElementById("nfStepBadge").textContent = `Bước ${stepIdx + 1} / ${STEPS.length}`;
+      document.getElementById("nfPrevBtn").disabled = stepIdx === 0;
+      document.getElementById("nfNextBtn").disabled = stepIdx === STEPS.length - 1;
+      document.getElementById("nfSimStage").innerHTML = `
+        <h3 style="color:var(--dl-red);margin-bottom:6px;">${s.title}</h3>
+        <p style="font-size:0.86rem;color:var(--dl-brown-muted);margin-top:0;">${s.legend}</p>
+        <div class="dl-grid-2" style="margin:12px 0;">
+          ${s.tables.map((t) => `
+            <div style="border:1.5px solid var(--dl-border);border-radius:12px;padding:12px;background:#FFFBF5;">
+              <strong style="display:block;margin-bottom:6px;">${t.name}</strong>
+              <div>${t.attrs.map((a) => `<span class="nf-attr ${a.c}">${a.t}</span>`).join("")}</div>
+            </div>`).join("")}
+        </div>
+        <div class="dl-alert info">💡 <strong>Giải thích:</strong> ${s.explain}</div>`;
+    }
+
+    document.getElementById("nfPrevBtn").addEventListener("click", () => { if (stepIdx > 0) { stepIdx--; renderSim(); } });
+    document.getElementById("nfNextBtn").addEventListener("click", () => { if (stepIdx < STEPS.length - 1) { stepIdx++; renderSim(); } });
+
+    (async () => {
+      db = await DataLessonMock.load();
+      const exs = (db.exercises || []).filter((e) => e.type === "normalization");
+      const sel = document.getElementById("nfExerciseSel");
+      sel.innerHTML = exs.map((e) => `<option value="${e.id}">${DataLessonMock.esc(e.title)} (${e.normalForm})</option>`).join("");
+      document.getElementById("nfShowAnswerBtn").addEventListener("click", () => {
+        const ex = exs.find((x) => x.id === sel.value);
+        if (ex) document.getElementById("nfFormMsg").innerHTML = `<div class="dl-alert info"><strong>Đáp án gợi ý:</strong> ${DataLessonMock.esc(ex.answerGuide)}</div>`;
+      });
+      document.getElementById("nfSubmitForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const ans = document.getElementById("nfAnswer").value.trim();
+        const ex = exs.find((x) => x.id === sel.value);
+        if (ans.length < 10) {
+          document.getElementById("nfFormMsg").innerHTML = '<div class="dl-alert err">Vui lòng nhập lời giải tối thiểu 10 ký tự.</div>';
+          return;
+        }
+        db.submissions = db.submissions || [];
+        db.submissions.unshift({
+          id: "sub-" + Date.now(),
+          exerciseId: ex ? ex.id : "ex-3",
+          studentName: "Phạm Bích Ngọc",
+          exerciseTitle: ex ? ex.title : "Bài tập chuẩn hóa",
+          content: ans,
+          status: "pending",
+          score: null,
+          feedback: "",
+          submittedAt: new Date().toISOString()
+        });
+        DataLessonMock.save(db);
+        document.getElementById("nfFormMsg").innerHTML = '<div class="dl-alert ok">✅ Đã nộp bài chuẩn hóa! Trạng thái: Đang chờ giảng viên chấm.</div>';
+        document.getElementById("nfAnswer").value = "";
+      });
+    })();
+    renderSim();
+  </script>
+</body>
+</html>
