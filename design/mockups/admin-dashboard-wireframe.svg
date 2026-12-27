@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#FBF5EA"/>
+  <rect x="0" y="0" width="960" height="62" fill="#4A2511"/>
+  <text x="28" y="38" fill="#FFE074" font-family="Segoe UI, sans-serif" font-size="18" font-weight="800">DataLesson · BNQ — Admin UI Wireframe (SV3: Phạm Bích Ngọc)</text>
+  <rect x="740" y="16" width="190" height="30" rx="15" fill="#B91C1C"/>
+  <text x="835" y="36" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700">Vai trò: Quản trị viên</text>
+
+  <!-- 4 KPI Cards -->
+  <rect x="28" y="84" width="214" height="86" rx="12" fill="#FFFFFF" stroke="#DECBB6" stroke-width="2"/>
+  <rect x="28" y="84" width="214" height="6" rx="3" fill="#4A2511"/>
+  <text x="44" y="116" fill="#7C5842" font-family="Segoe UI, sans-serif" font-size="12">Tổng tài khoản</text>
+  <text x="44" y="148" fill="#4A2511" font-family="Segoe UI, sans-serif" font-size="24" font-weight="800">6</text>
+
+  <rect x="258" y="84" width="214" height="86" rx="12" fill="#FFFFFF" stroke="#DECBB6" stroke-width="2"/>
+  <rect x="258" y="84" width="214" height="6" rx="3" fill="#F5B800"/>
+  <text x="274" y="116" fill="#7C5842" font-family="Segoe UI, sans-serif" font-size="12">Hoạt động / Vô hiệu hóa</text>
+  <text x="274" y="148" fill="#4A2511" font-family="Segoe UI, sans-serif" font-size="24" font-weight="800">5 / 1</text>
+
+  <rect x="488" y="84" width="214" height="86" rx="12" fill="#FFFFFF" stroke="#DECBB6" stroke-width="2"/>
+  <rect x="488" y="84" width="214" height="6" rx="3" fill="#B91C1C"/>
+  <text x="504" y="116" fill="#7C5842" font-family="Segoe UI, sans-serif" font-size="12">Bài tập hệ thống</text>
+  <text x="504" y="148" fill="#B91C1C" font-family="Segoe UI, sans-serif" font-size="24" font-weight="800">5</text>
+
+  <rect x="718" y="84" width="214" height="86" rx="12" fill="#FFFFFF" stroke="#DECBB6" stroke-width="2"/>
+  <rect x="718" y="84" width="214" height="6" rx="3" fill="#6B3A1E"/>
+  <text x="734" y="116" fill="#7C5842" font-family="Segoe UI, sans-serif" font-size="12">Dataset mẫu SQL</text>
+  <text x="734" y="148" fill="#4A2511" font-family="Segoe UI, sans-serif" font-size="24" font-weight="800">3 bộ</text>
+
+  <!-- Main Content Panels -->
+  <rect x="28" y="190" width="444" height="320" rx="14" fill="#FFFFFF" stroke="#DECBB6" stroke-width="2"/>
+  <text x="48" y="222" fill="#4A2511" font-family="Segoe UI, sans-serif" font-size="15" font-weight="800">Quản lý Người dùng &amp; Phân quyền (C/R/U/Vô hiệu hóa)</text>
+  <rect x="48" y="240" width="404" height="34" rx="8" fill="#F3E9D8"/>
+  <text x="62" y="262" fill="#4A2511" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700">Tài khoản · Vai trò (Dropdown Update) · Trạng thái · Khóa/Mở</text>
+  <rect x="48" y="286" width="404" height="44" rx="8" fill="#FFFBF5" stroke="#DECBB6"/>
+  <text x="62" y="313" fill="#4A2511" font-family="Segoe UI, sans-serif" font-size="12">bichngoc — Phạm Bích Ngọc · [Admin] · [Hoạt động]</text>
+  <rect x="48" y="340" width="404" height="44" rx="8" fill="#FFFBF5" stroke="#DECBB6"/>
+  <text x="62" y="367" fill="#4A2511" font-family="Segoe UI, sans-serif" font-size="12">gialinh — TS. Đinh Gia Linh · [Lecturer] · [Hoạt động]</text>
+  <rect x="48" y="394" width="404" height="44" rx="8" fill="#FEE2E2" stroke="#B91C1C"/>
+  <text x="62" y="421" fill="#991B1B" font-family="Segoe UI, sans-serif" font-size="12">ngocbinh — Phạm Ngọc Bình · [Student] · [Vô hiệu hóa]</text>
+
+  <rect x="488" y="190" width="444" height="320" rx="14" fill="#FFFFFF" stroke="#DECBB6" stroke-width="2"/>
+  <text x="508" y="222" fill="#4A2511" font-family="Segoe UI, sans-serif" font-size="15" font-weight="800">Cấu hình Khóa học, Dataset SQL &amp; Duyệt Góp ý</text>
+  <rect x="508" y="242" width="404" height="72" rx="10" fill="#FEF3C7" stroke="#F5B800"/>
+  <text x="524" y="270" fill="#4A2511" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700">Chương trình CSDL (Ch.1 → Ch.6) · Đang mở / Lưu trữ</text>
+  <text x="524" y="294" fill="#7C5842" font-family="Segoe UI, sans-serif" font-size="12">Dataset mẫu: QLSV_Playground · QLHangHoa · ThuVien_ER</text>
+  <rect x="508" y="330" width="404" height="74" rx="10" fill="#FFFBF5" stroke="#DECBB6"/>
+  <text x="524" y="358" fill="#4A2511" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700">Quyền truy cập: Khách xem thử · Tự đăng ký · AI Tutor</text>
+  <text x="524" y="382" fill="#7C5842" font-family="Segoe UI, sans-serif" font-size="12">Trạng thái bao phủ: Loading · Empty · Success · Error · Disabled</text>
+  <rect x="508" y="420" width="190" height="36" rx="10" fill="#B91C1C"/>
+  <text x="603" y="443" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700">Duyệt góp ý / Lưu cấu hình</text>
+</svg>
