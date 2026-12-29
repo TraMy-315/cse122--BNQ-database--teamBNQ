@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="css/games/arcade.css" />
 </head>
 <body>
+  <div id="bootstrapStatus" role="status" hidden></div>
   <!-- Lớp hiệu ứng lấp lánh theo bản phác thảo web CSDL.pdf -->
   <div class="sparkle-bg" aria-hidden="true"></div>
 
@@ -259,6 +260,12 @@
         </div>
         <button class="btn-solid-brown hidden lecture-manager-only" data-auth-required id="openPushAssignmentFromLabBtn" type="button">📤 Đẩy bài tập vào nhóm</button>
       </div>
+      <details id="walkthrough">
+        <summary>Mô phỏng từng bước</summary>
+        <div class="study-controls"><select class="cream-input" aria-label="Chủ đề mô phỏng"></select></div>
+        <div aria-live="polite"><strong></strong><pre></pre><p></p></div>
+        <div class="study-controls"><button>Quay lại</button><button>Tiếp tục</button></div>
+      </details>
       <div id="groupAssignmentsSection" class="group-assignments-section hidden"></div>
       <div id="labExercisesContainer" class="lab-grid"></div>
     </section>
@@ -312,6 +319,7 @@
             <div class="sql-secondary-actions">
               <button class="btn-outline-brown btn-sm" id="sqlShareToChatBtn">💬 Gửi câu lệnh vào trò chuyện nhóm</button>
             </div>
+            <small id="sqlMode"></small>
             <div id="sqlResultBox" class="sql-result-box">
               <div class="result-placeholder">Bấm <strong>Chạy</strong> để xem kết quả và kiểm tra đáp án.</div>
             </div>
@@ -772,6 +780,8 @@
   <script src="js/data.js"></script>
   <script src="js/sql-engine.js"></script>
   <script src="diagrams.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/modules/study.js"></script>
   <script src="app.js"></script>
   <script src="js/lms-core.js"></script>
   <script src="js/lms-admin.js"></script>
@@ -779,5 +789,7 @@
   <script src="js/lms-student.js"></script>
   <script src="js/games/game-data.js"></script>
   <script src="js/games/arcade.js"></script>
+  <script src="js/modules/walkthrough.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>

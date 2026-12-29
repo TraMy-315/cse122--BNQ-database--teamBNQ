@@ -542,6 +542,10 @@ inline bool handle_lms_post_part2(const HttpRequest& req, const std::string& pat
             st.bind_text(7, late_policy); sqlite3_bind_double(st.raw(), 8, late_penalty);
             st.bind_int64(9, is_pub ? 1 : 0); st.bind_int64(10, now); st.bind_text(11, id); st.bind_text(12, class_id);
             st.step_done();
+            if (!sqlite3_changes(db.raw())) {
+                out_res = make_json_response(JsonValue::object({{"ok", false}, {"error", "Không tìm thấy bài tập."}}), 404);
+                return true;
+            }
         }
         out_res = make_json_response(JsonValue::object({{"ok", true}, {"id", id}}));
         return true;
@@ -1170,7 +1174,7 @@ inline bool handle_lms_post_part2(const HttpRequest& req, const std::string& pat
         return true;
     }
 
-    if (path == "/api/chatbot/ask") {
+    if (path == "/api/chatbot/ask" || path == "/api/chatbot/save") {
         JsonValue user;
         if (!require_roles(req, {"student", "lecturer"}, user, out_res)) return true;
         std::string uname = user.get_string("username");
@@ -1186,6 +1190,46 @@ inline bool handle_lms_post_part2(const HttpRequest& req, const std::string& pat
         SqliteDb db = get_db();
         if (!class_id.empty() && !is_class_member(db, class_id, uname, role)) {
             out_res = make_json_response(JsonValue::object({{"ok", false}, {"error", "Bạn không có quyền truy vấn học liệu của lớp này."}}), 403);
+            return true;
+        }
+
+        auto persist = [&](const std::string& question, const std::string& reply, const JsonValue& cited_sources) {
+            db.exec("BEGIN IMMEDIATE");
+            try {
+                {
+                    SqliteStmt st(db.raw(),
+                        "INSERT INTO lms_chatbot_messages (username, class_id, role, content, sources_json, created_at) VALUES (?, ?, 'user', ?, '[]', ?)");
+                    st.bind_text(1, uname); st.bind_text(2, class_id); st.bind_text(3, question); st.bind_int64(4, now);
+                    st.step_done();
+                }
+                {
+                    SqliteStmt st(db.raw(),
+                        "INSERT INTO lms_chatbot_messages (username, class_id, role, content, sources_json, created_at) VALUES (?, ?, 'assistant', ?, ?, ?)");
+                    st.bind_text(1, uname); st.bind_text(2, class_id); st.bind_text(3, reply);
+                    st.bind_text(4, cited_sources.dump(false)); st.bind_int64(5, now + 1);
+                    st.step_done();
+                }
+                db.exec("COMMIT");
+            } catch (...) {
+                db.exec("ROLLBACK");
+                throw;
+            }
+        };
+        if (path == "/api/chatbot/save") {
+            const std::string reply = trim(body.get_string("reply"));
+            if (reply.empty() || reply.size() > 100000 || question.size() > 16000) {
+                out_res = make_json_response(JsonValue::object({{"ok", false}, {"error", "Nội dung trống hoặc quá dài."}}), 400);
+                return true;
+            }
+            JsonValue sources = JsonValue::array();
+            const auto& refs = body.get("sources");
+            if (refs.is_array()) {
+                for (const auto& ref : refs.as_array()) {
+                    if (ref.is_object()) sources.push_back(JsonValue::object({{"label", ref.get_string("label")}}));
+                }
+            }
+            persist(question, reply, sources);
+            out_res = make_json_response(JsonValue::object({{"ok", true}}));
             return true;
         }
 
@@ -1317,28 +1361,21 @@ inline bool handle_lms_post_part2(const HttpRequest& req, const std::string& pat
             if (gemini_ans.has_value()) {
                 reply += *gemini_ans;
             } else {
-                reply += "📚 **Tổng hợp từ nguồn học liệu được cấp phép:**\n\n";
+                reply += "AI chưa khả dụng. Dưới đây là trích đoạn học liệu liên quan.\n\n";
                 for (size_t i = 0; i < take; ++i) {
                     reply += "• **" + docs[i].label + "**:\n" + extract_best_snippet(q_tokens, docs[i].text, 420) + "\n\n";
                 }
             }
         }
 
-        // Persist private conversation for this user ONLY
-        {
-            SqliteStmt st(db.raw(),
-                "INSERT INTO lms_chatbot_messages (username, class_id, role, content, sources_json, created_at) VALUES (?, ?, 'user', ?, '[]', ?)");
-            st.bind_text(1, uname); st.bind_text(2, class_id); st.bind_text(3, question); st.bind_int64(4, now);
-            st.step_done();
-        }
-        {
-            SqliteStmt st(db.raw(),
-                "INSERT INTO lms_chatbot_messages (username, class_id, role, content, sources_json, created_at) VALUES (?, ?, 'assistant', ?, ?, ?)");
-            st.bind_text(1, uname); st.bind_text(2, class_id); st.bind_text(3, reply);
-            st.bind_text(4, cited_sources.dump(false)); st.bind_int64(5, now + 1);
-            st.step_done();
+        if (body.get_bool("preview", false)) {
+            out_res = make_json_response(JsonValue::object({
+                {"ok", true}, {"reply", reply}, {"sources", cited_sources}, {"urlError", url_fetch_error}
+            }));
+            return true;
         }
 
+        persist(question, reply, cited_sources);
         out_res = make_json_response(JsonValue::object({
             {"ok", true}, {"reply", reply}, {"sources", cited_sources},
             {"urlError", url_fetch_error},

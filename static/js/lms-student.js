@@ -227,6 +227,7 @@
                   ${(m.sources || []).length ? `<div class="lms-chat-sources"><strong>Nguồn trích dẫn:</strong> ${m.sources.map((s) => escHtml(s.label)).join(" · ")}</div>` : ""}
                 </div>`).join("") || '<div class="lms-empty">Hãy đặt câu hỏi về bài giảng, đề cương, SQL, mô hình ER, hoặc dán kèm 1 URL tài liệu để Chatbot tra cứu!</div>'}
             </div>
+            <div id="chatReview"></div>
             <form id="stuChatAskForm" style="display:flex;flex-direction:column;gap:8px;">
               <input name="sourceUrl" type="url" class="cream-input" placeholder="(Tùy chọn) Dán trực tiếp 1 URL bài viết/tài liệu để hỏi ngay..." />
               <div style="display:flex;gap:8px;">
@@ -601,28 +602,64 @@
       await loadActiveTab(); renderStudentUI();
     });
     root.querySelectorAll(".stu-del-src").forEach((b) => b.addEventListener("click", async () => {
+      if (!confirm("Xóa nguồn học liệu này?")) return;
       await LMS.api("/api/chatbot/sources/delete", "POST", { id: b.dataset.id });
       await loadActiveTab(); renderStudentUI();
     }));
 
-    $("#stuChatAskForm", root)?.addEventListener("submit", async (e) => {
-      e.preventDefault();
+    const form = $("#stuChatAskForm", root);
+    if (!form) return;
+    const review = $("#chatReview", root);
+    const classId = st.activeClassId || "";
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const question = form.elements.question.value.trim();
+      const sourceUrl = form.elements.sourceUrl.value.trim();
+      if (!question || question.length > 4000) return showToast("Nhập câu hỏi từ 1 đến 4.000 ký tự.");
       if (st.chatSending) return;
-      const fd = new FormData(e.target);
-      const question = String(fd.get("question") || "").trim();
-      const sourceUrl = String(fd.get("sourceUrl") || "").trim();
-      if (!question) return;
       st.chatSending = true;
-      renderStudentUI();
+      const submit = form.querySelector("button");
+      submit.disabled = true;
+      review.textContent = "Đang tra cứu học liệu…";
       const res = await LMS.api("/api/chatbot/ask", "POST", {
-        classId: st.activeClassId || "", question, sourceUrl,
+        classId: st.activeClassId || "", question, sourceUrl, preview: true,
       });
       st.chatSending = false;
-      if (!res.ok) showToast(res.error || "Lỗi truy vấn Chatbot.");
-      await loadActiveTab();
-      renderStudentUI();
-      const feed = $("#stuChatFeed");
-      if (feed) feed.scrollTop = feed.scrollHeight;
+      submit.disabled = false;
+      if (!res.ok || !res.reply?.trim()) {
+        review.textContent = res.error || "Trợ giảng chưa có phản hồi. Hãy thử lại.";
+        return;
+      }
+      review.innerHTML = `<strong></strong><p></p>
+        <textarea class="cream-input" rows="9" aria-label="Đề xuất và giải thích" readonly></textarea>
+        <div class="study-controls"><button>Chấp nhận và lưu</button><button>Chỉnh sửa</button><button>Từ chối</button></div>`;
+      review.querySelector("strong").textContent = question;
+      review.querySelector("p").textContent = [res.urlError, ...(res.sources || []).map(source => source.label)].filter(Boolean).join(" · ");
+      const answer = review.querySelector("textarea");
+      answer.value = res.reply;
+      const [accept, edit, reject] = review.querySelectorAll("button");
+      edit.onclick = () => {
+        answer.readOnly = false;
+        answer.focus();
+        accept.textContent = "Lưu bản sửa";
+      };
+      reject.onclick = () => review.replaceChildren();
+      accept.onclick = async () => {
+        const reply = answer.value.trim();
+        if (!reply) return showToast("Nội dung đang trống.");
+        accept.disabled = edit.disabled = reject.disabled = submit.disabled = true;
+        answer.readOnly = true;
+        const saved = await LMS.api("/api/chatbot/save", "POST", { classId, question, reply, sources: res.sources });
+        accept.disabled = edit.disabled = reject.disabled = submit.disabled = false;
+        if (!saved.ok) return showToast(saved.error || "Không thể lưu hội thoại.");
+        review.replaceChildren();
+        showToast("Đã lưu vào hội thoại riêng tư.");
+        if (!form.isConnected) return;
+        await loadActiveTab();
+        renderStudentUI();
+        const feed = $("#stuChatFeed");
+        if (feed) feed.scrollTop = feed.scrollHeight;
+      };
     });
   }
 

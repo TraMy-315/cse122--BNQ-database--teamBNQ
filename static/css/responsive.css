@@ -1,0 +1,55 @@
+#bootstrapStatus {
+  position: fixed;
+  inset: 1rem auto auto 50%;
+  transform: translateX(-50%);
+  z-index: 3000;
+  padding: 12px 20px;
+  border-radius: 16px;
+  background: #fff5dd;
+  color: #502c19;
+}
+.study-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-block: 8px;
+}
+.study-controls button, #bootstrapStatus button {
+  background: #fffaf0;
+  color: var(--brown);
+  border: 1px solid var(--border-warm);
+  border-radius: 10px;
+  padding: 7px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+.study-controls button:disabled { opacity: .5; cursor: default; }
+.chapter-nav-item[hidden], .flashcard[hidden], .er-form [hidden] { display: none; }
+.study-editor, #walkthrough {
+  border: 1px solid var(--border-warm);
+  border-radius: 18px;
+  padding: 18px;
+  color: var(--brown);
+  background: #fffaf1;
+}
+.study-editor { width: min(92vw, 630px); }
+.study-editor::backdrop { background: #32170470; }
+.study-editor form { display: grid; gap: 12px; }
+.study-editor .cream-input, .study-controls .cream-input, #chatReview textarea { width: 100%; min-width: 0; }
+.lms-chat-msg { white-space: pre-wrap; overflow-wrap: anywhere; }
+#walkthrough { margin-bottom: 20px; }
+#walkthrough summary { cursor: pointer; font-weight: 700; }
+#walkthrough pre { padding: 14px; border-radius: 12px; background: white; white-space: pre-wrap; overflow-wrap: anywhere; }
+.er-entity-card header, .er-relation-item { flex-wrap: wrap; overflow-wrap: anywhere; }
+.flashcards-grid:has(.flashcard[hidden]) { grid-template-columns: 1fr; }
+@media (max-width: 800px) {
+  .lecture-content, .chapter-sidebar, .my-lectures-layout > *, .sql-workbench > *, .er-workspace > * {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .lecture-content pre, .sql-result-box, .lecture-content table { overflow-x: auto; max-width: 100%; }
+  .lecture-hero-bar, .view-header, .segmented-tabs { flex-wrap: wrap; }
+  .flashcards-grid { grid-template-columns: minmax(0, 1fr); }
+}

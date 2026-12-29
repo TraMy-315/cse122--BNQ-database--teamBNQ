@@ -1538,23 +1538,6 @@ static HttpResponse make_file_response(const fs::path& fpath, const std::string&
 // ---------------------------------------------------------------------------
 // Auth & OAuth Helpers
 // ---------------------------------------------------------------------------
-static std::string get_username_from_req(const HttpRequest& req, const JsonValue* body = nullptr) {
-    if (body && body->is_object()) {
-        const auto& u = body->get("username");
-        if (!u.is_null()) {
-            std::string s = trim(u.to_plain_string());
-            if (!s.empty()) return s;
-        }
-    }
-    auto qs = parse_query_string(req.query);
-    auto it = qs.find("username");
-    if (it != qs.end() && !trim(it->second).empty()) {
-        return trim(it->second);
-    }
-    std::string hdr = trim(req.header("X-BNQ-User", "guest"));
-    return hdr.empty() ? "guest" : hdr;
-}
-
 static std::optional<JsonValue> get_session_user(const HttpRequest& req) {
     std::string token = trim(req.header("X-BNQ-Session"));
     if (token.empty()) return std::nullopt;
@@ -1574,6 +1557,11 @@ static std::optional<JsonValue> get_session_user(const HttpRequest& req) {
         return u;
     }
     return std::nullopt;
+}
+
+static std::string get_username_from_req(const HttpRequest& req) {
+    const auto user = get_session_user(req);
+    return user ? user->get_string("username") : "guest";
 }
 
 static bool require_roles(const HttpRequest& req, const std::unordered_set<std::string>& roles,
@@ -2025,7 +2013,7 @@ static HttpResponse handle_get(const HttpRequest& req) {
 
     if (path == "/api/assignments/list") {
         auto session_user = get_session_user(req);
-        std::string username = session_user.has_value() ? session_user->get_string("username") : get_username_from_req(req);
+        std::string username = session_user.has_value() ? session_user->get_string("username") : "guest";
         std::string role = session_user.has_value() ? session_user->get_string("role") : "guest";
         std::string group_id = qs.count("groupId") ? trim(qs.at("groupId")) : "";
 
@@ -2604,12 +2592,16 @@ static HttpResponse handle_post(const HttpRequest& req) {
     }
 
     if (path == "/api/progress/toggle") {
-        std::string username = get_username_from_req(req, &body);
+        std::string username = get_username_from_req(req);
         std::string itype = body.get_string("itemType", "chapter");
         std::string iid = body.get_string("itemId", "");
         int64_t score = body.get_int("score", 100);
         bool completed = body.has("completed") ? body.get_bool("completed", true) : true;
-        int64_t xp_gain = body.get_int("xp", 25);
+        if (iid.empty() || (itype != "chapter" && itype != "custom_lecture" && itype != "quiz" && itype != "arcade")
+            || score < 0 || score > 100) {
+            return make_json_response(JsonValue::object({{"ok", false}, {"error", "Thông tin tiến độ không hợp lệ."}}), 400);
+        }
+        const int64_t xp_gain = itype == "arcade" ? body.get_int("xp", 0) : (itype == "quiz" ? 30 : 25);
 
         if (completed && (itype == "chapter" || itype == "custom_lecture" || itype == "quiz")) {
             const auto& rte = body.get("readToEnd");
@@ -2623,43 +2615,50 @@ static HttpResponse handle_post(const HttpRequest& req) {
         }
 
         SqliteDb db = get_db();
-        if (completed) {
-            bool exists = false;
-            {
-                SqliteStmt st(db.raw(), "SELECT id FROM user_progress WHERE username=? AND item_type=? AND item_id=?");
+        db.exec("BEGIN IMMEDIATE");
+        try {
+            if (completed) {
+                bool exists = false;
+                {
+                    SqliteStmt st(db.raw(), "SELECT id FROM user_progress WHERE username=? AND item_type=? AND item_id=?");
+                    st.bind_text(1, username);
+                    st.bind_text(2, itype);
+                    st.bind_text(3, iid);
+                    exists = st.step_row();
+                }
+                {
+                    SqliteStmt st(db.raw(),
+                        "INSERT OR REPLACE INTO user_progress (username, item_type, item_id, score, updated_at) "
+                        "VALUES (?, ?, ?, ?, ?)");
+                    st.bind_text(1, username);
+                    st.bind_text(2, itype);
+                    st.bind_text(3, iid);
+                    st.bind_int64(4, score);
+                    st.bind_int64(5, now);
+                    st.step_done();
+                }
+                if (!exists) {
+                    SqliteStmt st(db.raw(), "UPDATE users SET xp = xp + ? WHERE username=?");
+                    st.bind_int64(1, xp_gain);
+                    st.bind_text(2, username);
+                    st.step_done();
+                }
+            } else {
+                SqliteStmt st(db.raw(), "DELETE FROM user_progress WHERE username=? AND item_type=? AND item_id=?");
                 st.bind_text(1, username);
                 st.bind_text(2, itype);
                 st.bind_text(3, iid);
-                exists = st.step_row();
-            }
-            {
-                SqliteStmt st(db.raw(),
-                    "INSERT OR REPLACE INTO user_progress (username, item_type, item_id, score, updated_at) "
-                    "VALUES (?, ?, ?, ?, ?)");
-                st.bind_text(1, username);
-                st.bind_text(2, itype);
-                st.bind_text(3, iid);
-                st.bind_int64(4, score);
-                st.bind_int64(5, now);
                 st.step_done();
             }
-            if (!exists) {
-                SqliteStmt st(db.raw(), "UPDATE users SET xp = xp + ? WHERE username=?");
-                st.bind_int64(1, xp_gain);
-                st.bind_text(2, username);
-                st.step_done();
-            }
-        } else {
-            SqliteStmt st(db.raw(), "DELETE FROM user_progress WHERE username=? AND item_type=? AND item_id=?");
-            st.bind_text(1, username);
-            st.bind_text(2, itype);
-            st.bind_text(3, iid);
-            st.step_done();
+            db.exec("COMMIT");
+        } catch (...) {
+            db.exec("ROLLBACK");
+            throw;
         }
 
         JsonValue user_obj(nullptr);
         {
-            SqliteStmt st(db.raw(), "SELECT username, email, full_name, xp, streak FROM users WHERE username=?");
+            SqliteStmt st(db.raw(), "SELECT username, email, full_name, xp, streak, role FROM users WHERE username=?");
             st.bind_text(1, username);
             if (st.step_row()) user_obj = st.row_to_object();
         }
@@ -2818,7 +2817,7 @@ static HttpResponse handle_post(const HttpRequest& req) {
     }
 
     if (path == "/api/roadmaps/custom") {
-        std::string username = get_username_from_req(req, &body);
+        std::string username = get_username_from_req(req);
         std::string rm_id = body.get_string("id");
         if (rm_id.empty()) rm_id = "custom-" + std::to_string(now_epoch_ms());
         std::string name = trim(body.get_string("name"));
@@ -3021,7 +3020,7 @@ static HttpResponse handle_post(const HttpRequest& req) {
     }
 
     if (path == "/api/roadmaps/toggle-step") {
-        std::string username = get_username_from_req(req, &body);
+        std::string username = get_username_from_req(req);
         std::string rm_id = body.get_string("roadmapId");
         std::string step_id = body.get_string("stepId");
         bool is_preset = body.get_bool("isPreset", false);
@@ -3070,7 +3069,7 @@ static HttpResponse handle_post(const HttpRequest& req) {
     }
 
     if (path == "/api/roadmaps/activate") {
-        std::string username = get_username_from_req(req, &body);
+        std::string username = get_username_from_req(req);
         std::string rm_id = body.get_string("roadmapId");
         bool is_preset = body.get_bool("isPreset", false);
         SqliteDb db = get_db();
@@ -3109,7 +3108,7 @@ static HttpResponse handle_post(const HttpRequest& req) {
     }
 
     if (path == "/api/roadmaps/delete") {
-        std::string username = get_username_from_req(req, &body);
+        std::string username = get_username_from_req(req);
         std::string rm_id = body.get_string("roadmapId");
         SqliteDb db = get_db();
         SqliteStmt st(db.raw(), "DELETE FROM custom_roadmaps WHERE id=? AND username=?");
@@ -3238,6 +3237,32 @@ static HttpResponse handle_post(const HttpRequest& req) {
         }));
     }
 
+    if (path == "/api/lectures/update") {
+        JsonValue user;
+        HttpResponse err_res;
+        if (!require_roles(req, {"lecturer"}, user, err_res)) return err_res;
+        const auto title = trim(body.get_string("title"));
+        const auto content = trim(body.get_string("rawText"));
+        if (title.empty() || content.empty() || utf8_prefix_chars(content, 30000) != content) {
+            return make_json_response(JsonValue::object({{"ok", false}, {"error", "Cần tiêu đề và nội dung tối đa 30.000 ký tự."}}), 400);
+        }
+        auto [sections, cards] = parse_lecture_to_study_kit(title, content);
+        SqliteDb db = get_db();
+        SqliteStmt edit(db.raw(),
+            "UPDATE custom_lectures SET title=?, raw_text=?, sections_json=?, flashcards_json=? WHERE id=? AND username=?");
+        edit.bind_text(1, title);
+        edit.bind_text(2, content);
+        edit.bind_text(3, sections.dump(false));
+        edit.bind_text(4, cards.dump(false));
+        edit.bind_text(5, body.get_string("id"));
+        edit.bind_text(6, user.get_string("username"));
+        edit.step_done();
+        if (!sqlite3_changes(db.raw())) {
+            return make_json_response(JsonValue::object({{"ok", false}, {"error", "Không tìm thấy bài giảng của bạn."}}), 404);
+        }
+        return make_json_response(JsonValue::object({{"ok", true}}));
+    }
+
     if (path == "/api/lectures/delete") {
         JsonValue user;
         HttpResponse err_res;
@@ -3287,7 +3312,7 @@ static HttpResponse handle_post(const HttpRequest& req) {
         std::string challenge_id = body.get_string("challengeId");
         JsonValue res = run_sql_sandbox(db_name, sql_text, challenge_id);
         if (res.get_bool("ok") && res.get("passed").is_bool() && res.get("passed").as_bool() && !challenge_id.empty()) {
-            std::string username = get_username_from_req(req, &body);
+            std::string username = get_username_from_req(req);
             const JsonValue* ch = find_sql_challenge(challenge_id);
             SqliteDb db = get_db();
             bool exists = false;
@@ -3317,7 +3342,7 @@ static HttpResponse handle_post(const HttpRequest& req) {
     }
 
     if (path == "/api/chat/create") {
-        std::string username = get_username_from_req(req, &body);
+        std::string username = get_username_from_req(req);
         std::string name = trim(body.get_string("name"));
         std::string topic = trim(body.get_string("topic"));
         if (topic.empty()) topic = "Học nhóm CSDL";
@@ -3364,7 +3389,7 @@ static HttpResponse handle_post(const HttpRequest& req) {
     }
 
     if (path == "/api/chat/join") {
-        std::string username = get_username_from_req(req, &body);
+        std::string username = get_username_from_req(req);
         std::string code = ascii_upper(trim(body.get_string("inviteCode")));
         std::string group_id = trim(body.get_string("groupId"));
 
@@ -3413,7 +3438,7 @@ static HttpResponse handle_post(const HttpRequest& req) {
     }
 
     if (path == "/api/chat/send") {
-        std::string username = get_username_from_req(req, &body);
+        std::string username = get_username_from_req(req);
         std::string group_id = body.get_string("groupId", "grp-onthi");
         std::string content = trim(body.get_string("content"));
         std::string msg_type = body.get_string("msgType", "text");

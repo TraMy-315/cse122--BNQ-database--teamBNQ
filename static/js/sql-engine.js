@@ -896,6 +896,19 @@
       saveStore(st);
       return { ok: true, lecture: lec };
     },
+    updateLecture({ username, id, title, rawText }) {
+      const st = loadStore();
+      const lecture = st.customLectures.find(item => item.id === id && item.username === username);
+      if (!lecture || st.users[username]?.role !== "lecturer") {
+        return { ok: false, error: "Không tìm thấy bài giảng của bạn." };
+      }
+      if (!title?.trim() || !rawText?.trim() || rawText.length > 30000) {
+        return { ok: false, error: "Kiểm tra tiêu đề và nội dung bài giảng." };
+      }
+      Object.assign(lecture, { title, rawText }, parseLectureLocally(title, rawText));
+      saveStore(st);
+      return { ok: true };
+    },
     deleteLecture({ username, id }) {
       const st = loadStore();
       const uname = st.users[username] ? username : "guest";

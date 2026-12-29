@@ -96,89 +96,6 @@ function activateStandaloneMode() {
   }
 }
 
-function localApi(url, method, body) {
-  const backend = window.BNQLocalBackend;
-  if (!backend) {
-    throw new Error("Không tải được dữ liệu ngoại tuyến. Hãy kiểm tra các tệp JavaScript trong thư mục BNQ-Database-Web.");
-  }
-
-  const payload = { ...(body || {}), username: body?.username || STATE.username };
-  const [path, query = ""] = url.split("?", 2);
-
-  if (method === "GET") {
-    if (path === "/api/bootstrap") return backend.bootstrap(STATE.username);
-    if (path === "/api/leaderboard") return backend.getLeaderboard();
-    if (path === "/api/chat/groups") return backend.getChatGroups();
-    if (path === "/api/chat/messages") {
-      const groupId = new URLSearchParams(query).get("groupId") || "grp-onthi";
-      return backend.getChatMessages(groupId);
-    }
-    if (path === "/api/lecturer/overview") return backend.getLecturerOverview();
-  }
-
-  if (method === "POST") {
-    if (path === "/api/auth/login") return backend.login(payload);
-    if (path === "/api/auth/register") return backend.register(payload);
-    if (path === "/api/auth/logout") return { ok: true };
-    if (path === "/api/profile/update") return backend.updateProfile(payload);
-    if (path === "/api/admin/users") return backend.getAdminUsers();
-    if (path === "/api/admin/users/role") return backend.updateUserRole(payload);
-    if (path === "/api/progress/toggle") return backend.toggleProgress(payload);
-    if (path === "/api/roadmaps/custom") return backend.saveCustomRoadmap(payload);
-    if (path === "/api/roadmaps/toggle-step") return backend.toggleRoadmapStep(payload);
-    if (path === "/api/roadmaps/activate") return backend.activateRoadmap(payload);
-    if (path === "/api/roadmaps/delete") return backend.deleteRoadmap(payload);
-    if (path === "/api/lectures/upload") return backend.uploadLecture(payload);
-    if (path === "/api/lectures/delete") return backend.deleteLecture(payload);
-    if (path === "/api/sql/run") return backend.runSql(payload);
-    if (path === "/api/labs/submit") return backend.submitLab(payload);
-    if (path === "/api/chat/create") return backend.createGroup(payload);
-    if (path === "/api/chat/join") return backend.joinGroup(payload);
-    if (path === "/api/chat/send") return backend.sendChat(payload);
-  }
-
-  return { ok: false, error: "Chức năng này chưa được hỗ trợ ở chế độ ngoại tuyến." };
-}
-
-async function api(url, method = "GET", body = null) {
-  if (standaloneMode) {
-    activateStandaloneMode();
-    return localApi(url, method, body);
-  }
-
-  const opts = {
-    method,
-    headers: {
-      "Content-Type": "application/json",
-      "X-BNQ-User": STATE.username,
-      ...(STATE.sessionToken ? { "X-BNQ-Session": STATE.sessionToken } : {}),
-    },
-  };
-  if (body) {
-    opts.body = JSON.stringify({ ...body, username: body.username || STATE.username });
-  }
-  const sep = url.includes("?") ? "&" : "?";
-  const finalUrl = method === "GET" ? `${url}${sep}username=${encodeURIComponent(STATE.username)}` : url;
-  try {
-    const res = await fetch(finalUrl, opts);
-    const text = await res.text();
-    let data;
-    try {
-      data = JSON.parse(text);
-    } catch {
-      data = null;
-    }
-    if (data === null || res.status === 404) {
-      activateStandaloneMode();
-      return localApi(url, method, body);
-    }
-    return data;
-  } catch {
-    activateStandaloneMode();
-    return localApi(url, method, body);
-  }
-}
-
 function chapterPdfUrl(fileName) {
   return standaloneMode
     ? `CSDL/${encodeURIComponent(fileName)}`
@@ -458,11 +375,26 @@ function watchLessonReadEnd(reader, button, type, id, availableText, completed) 
 }
 
 /* ==================== BOOTSTRAP & NAVIGATION ==================== */
-async function loadBootstrap() {
+async function loadBootstrap({ initial = false } = {}) {
   const wasAuthenticated = isAuthenticated() && STATE.user?.username === STATE.username;
+  const status = $("#bootstrapStatus");
+  status.hidden = false;
+  status.textContent = "Đang tải học liệu…";
   const data = await api("/api/bootstrap");
+  if (!validBootstrap(data)) {
+    status.textContent = data.error || "Dữ liệu học liệu không hợp lệ.";
+    const retry = document.createElement("button");
+    retry.textContent = "Thử lại";
+    retry.onclick = () => location.reload();
+    status.append(" ", retry);
+    return false;
+  }
+  status.hidden = true;
+  $("#sqlMode").textContent = standaloneMode
+    ? "Mô phỏng SELECT trên dữ liệu mẫu. Chỉ hỗ trợ một phần cú pháp SQL."
+    : "Truy vấn trên dữ liệu mẫu của máy chủ.";
   if (activeLessonStudy && data.user?.username !== STATE.username) pauseActiveLessonStudyTimer();
-  if (STATE.sessionToken && data.user?.username !== STATE.username) {
+  if (STATE.sessionToken && data.user.username === "guest") {
     STATE.sessionToken = "";
     localStorage.removeItem("bnq_session");
   }
@@ -484,7 +416,8 @@ async function loadBootstrap() {
     STATE.activeCustomLectureId = STATE.customLectures[0].id;
   }
   renderAll();
-  if (!wasAuthenticated && isAuthenticated()) switchView("dashboard");
+  if (!initial && !wasAuthenticated && isAuthenticated()) switchView("dashboard");
+  return true;
 }
 
 function switchView(viewName) {
@@ -573,7 +506,9 @@ function loadErModel() {
   if (saved) {
     try {
       const model = JSON.parse(saved);
-      if (Array.isArray(model.entities) && Array.isArray(model.relations)) return model;
+      if (Array.isArray(model.entities) && Array.isArray(model.relations)
+          && model.entities.every(item => item?.name && Array.isArray(item.attributes) && item.attributes.every(attr => attr?.name))
+          && model.relations.every(item => item?.entityA && item.entityB)) return model;
     } catch (error) {
       localStorage.removeItem("bnq_er_model");
     }
@@ -587,7 +522,17 @@ function loadErModel() {
   };
 }
 
+function startErEdit(form, id) {
+  form.dataset.editId = id;
+  const submit = form.querySelector("[type=submit]");
+  submit.textContent = "Lưu thay đổi";
+  form.querySelector("[type=reset]").hidden = false;
+  form.querySelector("input").focus();
+}
+
 function saveErModel() {
+  $("#erSqlExport").classList.add("hidden");
+  $$(".er-form[data-edit-id]").forEach(form => form.reset());
   localStorage.setItem("bnq_er_model", JSON.stringify(STATE.erModel));
   $("#erModelStatus").textContent = "Đã lưu tự động trên trình duyệt này.";
 }
@@ -602,7 +547,7 @@ function renderErModel() {
     : '<span class="er-project-empty">Chưa có thực thể</span>';
   const entityCards = entities.map((entity) => `
     <article class="er-entity-card" data-er-node="${escHtml(entity.id)}">
-      <header><strong>${escHtml(entity.name)}</strong><button class="er-delete-btn" data-remove-entity="${escHtml(entity.id)}" aria-label="Xóa ${escHtml(entity.name)}">×</button></header>
+      <header><strong>${escHtml(entity.name)}</strong><button class="btn-outline-brown btn-sm" data-edit-entity="${escHtml(entity.id)}">Sửa</button><button class="er-delete-btn" data-remove-entity="${escHtml(entity.id)}" aria-label="Xóa ${escHtml(entity.name)}">×</button></header>
       <ul>${entity.attributes.map((attr) => `<li class="${attr.isKey ? "er-primary-key" : ""}">${attr.isKey ? "🔑 " : ""}${escHtml(attr.name)}${attr.isKey ? " (PK)" : ""}</li>`).join("")}</ul>
     </article>`).join("");
   const relationList = relations.length
@@ -610,7 +555,7 @@ function renderErModel() {
       const entityA = entities.find((entity) => entity.id === relation.entityA);
       const entityB = entities.find((entity) => entity.id === relation.entityB);
       if (!entityA || !entityB) return "";
-      return `<div class="er-relation-item"><span>${escHtml(entityA.name)} <b>${escHtml(relation.name)} · ${escHtml(relation.cardinality)}</b> ${escHtml(entityB.name)}</span><button class="er-delete-btn" data-remove-relation="${escHtml(relation.id)}" aria-label="Xóa liên kết">×</button></div>`;
+      return `<div class="er-relation-item"><span>${escHtml(entityA.name)} <b>${escHtml(relation.name)} · ${escHtml(relation.cardinality)}</b> ${escHtml(entityB.name)}</span><button class="btn-outline-brown btn-sm" data-edit-relation="${escHtml(relation.id)}">Sửa</button><button class="er-delete-btn" data-remove-relation="${escHtml(relation.id)}" aria-label="Xóa liên kết">×</button></div>`;
     }).join("")}</div>`
     : "";
   canvas.innerHTML = entities.length
@@ -632,8 +577,27 @@ function renderErModel() {
       node?.scrollIntoView({ behavior: "smooth", block: "center" });
     };
   });
+  $$("[data-edit-entity]", canvas).forEach(button => {
+    button.onclick = () => {
+      const entity = entities.find(item => item.id === button.dataset.editEntity);
+      $("#erEntityName").value = entity.name;
+      $("#erEntityAttributes").value = entity.attributes.map(attr => attr.name + (attr.isKey ? "*" : "")).join(", ");
+      startErEdit($("#erEntityForm"), entity.id);
+    };
+  });
+  $$("[data-edit-relation]", canvas).forEach(button => {
+    button.onclick = () => {
+      const relation = relations.find(item => item.id === button.dataset.editRelation);
+      $("#erRelationName").value = relation.name;
+      $("#erEntityA").value = relation.entityA;
+      $("#erEntityB").value = relation.entityB;
+      $("#erCardinality").value = relation.cardinality;
+      startErEdit($("#erRelationForm"), relation.id);
+    };
+  });
   $$("[data-remove-entity]", canvas).forEach((button) => {
     button.onclick = () => {
+      if (!confirm("Xóa thực thể và các liên kết của nó?")) return;
       const id = button.dataset.removeEntity;
       STATE.erModel.entities = entities.filter((entity) => entity.id !== id);
       STATE.erModel.relations = relations.filter((relation) => relation.entityA !== id && relation.entityB !== id);
@@ -643,6 +607,7 @@ function renderErModel() {
   });
   $$("[data-remove-relation]", canvas).forEach((button) => {
     button.onclick = () => {
+      if (!confirm("Xóa liên kết này?")) return;
       STATE.erModel.relations = relations.filter((relation) => relation.id !== button.dataset.removeRelation);
       saveErModel();
       renderErModel();
@@ -1310,7 +1275,11 @@ function loginOAuth(provider, rememberAccount = true) {
 function renderLectures() {
   const sidebar = $("#chapterSidebar");
   const reader = $("#lectureContent");
-  if (!STATE.chapters.length) return;
+  if (!STATE.chapters.length) {
+    sidebar.textContent = "Chưa có chương.";
+    reader.textContent = "Chưa có bài giảng BNQ.";
+    return;
+  }
 
   sidebar.innerHTML = STATE.chapters
     .map((ch) => {
@@ -1333,6 +1302,7 @@ function renderLectures() {
     })
   );
 
+  Study.filter(sidebar);
   const ch = STATE.chapters.find((c) => c.id === STATE.activeChapterId) || STATE.chapters[0];
   const chDone = isDone("chapter", ch.id);
   const chapterReadKey = lessonReadKey("chapter", ch.id);
@@ -1476,9 +1446,13 @@ function renderLectures() {
     }
   };
 
+  const history = Study.quizHistory(ch);
   $("#submitChapterQuizBtn").onclick = async () => {
     let correct = 0;
     const qs = $$(".quiz-q", reader);
+    if (!qs.length || qs.some(q => !q.querySelector("input:checked"))) {
+      return showToast("Hãy trả lời đầy đủ các câu hỏi.");
+    }
     qs.forEach((qEl) => {
       const ans = Number(qEl.dataset.ans);
       const checked = qEl.querySelector("input:checked");
@@ -1494,6 +1468,7 @@ function renderLectures() {
     });
     const scorePct = Math.round((correct / qs.length) * 100);
     $("#quizScoreFeedback").textContent = `Kết quả: ${correct}/${qs.length} câu đúng (${scorePct}%)`;
+    history(scorePct);
     if (correct >= Math.ceil(qs.length / 2)) {
       const readToEnd = hasReadLesson("chapter", ch.id);
       const studySeconds = Math.floor(getLessonStudyElapsedMs("chapter", ch.id) / 1000);
@@ -1516,6 +1491,8 @@ function renderLectures() {
         renderNavAuth();
         renderHeroStats();
         showToast(`Đã lưu điểm Quiz Chương ${ch.number}: ${scorePct}%`);
+      } else {
+        showToast(res.error || "Không lưu được tiến độ.");
       }
     }
   };
@@ -1558,6 +1535,7 @@ function renderMyLectures() {
     })
   );
 
+  Study.filter(sidebar);
   const lec = STATE.customLectures.find((l) => l.id === STATE.activeCustomLectureId) || STATE.customLectures[0];
   STATE.activeCustomLectureId = lec.id;
   const done = isDone("custom_lecture", lec.id);
@@ -1627,6 +1605,7 @@ function renderMyLectures() {
     })
   );
 
+  Study.cards(reader, lec);
   const pdfBtn = $("#openCustomPdfBtn");
   if (pdfBtn) {
     pdfBtn.onclick = () => openLectureSourceFile(lec.fileUrl, lec.fileName, `📄 ${lec.fileName}`);
@@ -1663,8 +1642,11 @@ function renderMyLectures() {
 
   const delBtn = $("#deleteCustomLecBtn");
   if (delBtn) {
+    Study.editor(delBtn, lec);
     delBtn.onclick = async () => {
-      await api("/api/lectures/delete", "POST", { id: lec.id });
+      if (!confirm("Xóa bài giảng “" + lec.title + "” và tệp gốc?")) return;
+      const result = await api("/api/lectures/delete", "POST", { id: lec.id });
+      if (!result.ok) return showToast(result.error || "Không xóa được bài giảng.");
       STATE.activeCustomLectureId = null;
       showToast("Đã xóa bài giảng cá nhân.");
       loadBootstrap();
@@ -1676,6 +1658,10 @@ async function handleLectureUpload(fileName, fileDataBase64, plainText = "", tit
   if (!canManageLectures()) {
     showToast("Chỉ giảng viên và quản trị viên được tải bài giảng lên.");
     return;
+  }
+  if (!fileDataBase64 && (!plainText.trim() || !title.trim())) {
+    showToast("Hãy nhập tiêu đề và nội dung bài giảng.");
+    return false;
   }
   $("#uploadStatusMsg").textContent = "⏳ Đang phân tích & chuyển thành bài học trực quan...";
   const res = await api("/api/lectures/upload", "POST", {
@@ -1689,6 +1675,7 @@ async function handleLectureUpload(fileName, fileDataBase64, plainText = "", tit
     STATE.activeCustomLectureId = res.lecture.id;
     await loadBootstrap();
     $("#tabMyLectures").click();
+    return true;
   } else {
     $("#uploadStatusMsg").textContent = `❌ ${res.error || "Có lỗi khi tải file lên."}`;
   }
@@ -1836,7 +1823,9 @@ function renderRoadmaps() {
 
   $$(".del-rm-btn", grid).forEach((b) =>
     b.addEventListener("click", async () => {
-      await api("/api/roadmaps/delete", "POST", { roadmapId: b.dataset.rmid });
+      if (!confirm("Xóa lộ trình này?")) return;
+      const result = await api("/api/roadmaps/delete", "POST", { roadmapId: b.dataset.rmid });
+      if (!result.ok) return showToast(result.error);
       showToast("Đã xóa lộ trình cá nhân.");
       loadBootstrap();
     })
@@ -2051,6 +2040,7 @@ async function openPushAssignmentModal(preselectGroupId = "") {
 }
 
 async function deleteGroupAssignment(asgId) {
+  if (!confirm("Xóa bài tập này?")) return;
   const res = await api("/api/assignments/delete", "POST", { id: asgId });
   if (res.ok) {
     showToast("Đã xóa bài tập nhóm.");
@@ -2335,10 +2325,17 @@ async function runSqlQuery() {
   const ch = STATE.sqlChallenges.find((c) => c.id === STATE.activeSqlChallengeId);
   const challengeId = ch && ch.db === db ? ch.id : "";
 
-  const res = await api("/api/sql/run", "POST", { db, sql, challengeId });
   const box = $("#sqlResultBox");
+  if (!sql.trim()) {
+    box.textContent = "Hãy nhập truy vấn SQL.";
+    return;
+  }
+  box.textContent = "Đang chạy truy vấn…";
+  const res = await api("/api/sql/run", "POST", { db, sql, challengeId });
   if (!res.ok) {
-    box.innerHTML = `<div style="background:#FEE2E2;color:#991B1B;padding:12px;border-radius:10px;font-weight:600;">❌ Lỗi SQL: ${escHtml(res.error)}</div>`;
+    const error = res.error || "Không nhận được kết quả.";
+    const hint = /syntax error/i.test(error) ? "Kiểm tra từ khóa và dấu câu gần vị trí báo lỗi. " : "";
+    box.textContent = "❌ Lỗi SQL: " + hint + error;
     return;
   }
 
@@ -2367,7 +2364,11 @@ async function runSqlQuery() {
 /* ==================== PROGRESS SUMMARY ("Tổng kết") ==================== */
 function renderSummary() {
   const root = $("#summaryDashboard");
-  if (!root || !STATE.chapters.length) return;
+  if (!root) return;
+  if (!STATE.chapters.length) {
+    root.textContent = "Chưa có học liệu để tổng kết.";
+    return;
+  }
 
   const chDone = STATE.progress.filter((p) => p.item_type === "chapter").length;
   const quizDone = STATE.progress.filter((p) => p.item_type === "quiz");
@@ -2828,7 +2829,8 @@ function bindGlobalEvents() {
   $("#closePasteModal").onclick = $("#cancelPasteModal").onclick = () => $("#pasteLectureModal").classList.add("hidden");
   $("#pasteLectureForm").onsubmit = async (e) => {
     e.preventDefault();
-    await handleLectureUpload("ghi_chu_ca_nhan.md", "", $("#pasteLecBody").value, $("#pasteLecTitle").value);
+    const saved = await handleLectureUpload("ghi_chu_ca_nhan.md", "", $("#pasteLecBody").value, $("#pasteLecTitle").value);
+    if (!saved) return;
     $("#pasteLectureModal").classList.add("hidden");
     $("#pasteLectureForm").reset();
   };
@@ -3018,6 +3020,16 @@ function bindGlobalEvents() {
     }
   };
 
+  $$(".er-form").forEach(form => {
+    const submit = form.querySelector("[type=submit]");
+    const label = submit.textContent;
+    submit.insertAdjacentHTML("afterend", '<button type="reset" hidden class="btn-outline-brown">Hủy sửa</button>');
+    form.onreset = () => {
+      delete form.dataset.editId;
+      submit.textContent = label;
+      form.querySelector("[type=reset]").hidden = true;
+    };
+  });
   $("#erEntityForm").onsubmit = (e) => {
     e.preventDefault();
     const name = $("#erEntityName").value.trim().toUpperCase();
@@ -3029,7 +3041,8 @@ function bindGlobalEvents() {
       showToast("Chỉ dùng tên thực thể/thuộc tính bắt đầu bằng chữ và gồm chữ, số hoặc dấu gạch dưới.");
       return;
     }
-    if (STATE.erModel.entities.some((entity) => entity.name.toLowerCase() === name.toLowerCase())) {
+    const current = STATE.erModel.entities.find(item => item.id === e.target.dataset.editId);
+    if (STATE.erModel.entities.some((entity) => entity !== current && entity.name.toLowerCase() === name.toLowerCase())) {
       showToast("Tên thực thể này đã tồn tại.");
       return;
     }
@@ -3042,7 +3055,8 @@ function bindGlobalEvents() {
       showToast("Tên thuộc tính không được trùng nhau.");
       return;
     }
-    STATE.erModel.entities.push({ id: `entity-${Date.now()}`, name, attributes });
+    if (current) Object.assign(current, { name, attributes });
+    else STATE.erModel.entities.push({ id: `entity-${Date.now()}`, name, attributes });
     saveErModel();
     renderErModel();
     $("#erEntityForm").reset();
@@ -3055,18 +3069,22 @@ function bindGlobalEvents() {
       showToast("Chọn hai thực thể khác nhau để tạo liên kết.");
       return;
     }
-    STATE.erModel.relations.push({
-      id: `relation-${Date.now()}`,
+    if (!$("#erRelationName").value.trim()) return showToast("Hãy nhập tên liên kết.");
+    const current = STATE.erModel.relations.find(item => item.id === e.target.dataset.editId);
+    const relation = current || { id: `relation-${Date.now()}` };
+    Object.assign(relation, {
       name: $("#erRelationName").value.trim(),
       entityA,
       entityB,
       cardinality: $("#erCardinality").value,
     });
+    if (!current) STATE.erModel.relations.push(relation);
     saveErModel();
     renderErModel();
     $("#erRelationName").value = "";
   };
   $("#clearErModelBtn").onclick = () => {
+    if (!confirm("Xóa sơ đồ hiện tại để tạo mô hình mới?")) return;
     STATE.erModel = { entities: [], relations: [] };
     saveErModel();
     $("#erSqlExport").classList.add("hidden");
@@ -3244,6 +3262,7 @@ function bindGlobalEvents() {
   };
   $("#attachLectureChatBtn").onclick = async () => {
     const ch = STATE.chapters.find((c) => c.id === STATE.activeChapterId) || STATE.chapters[0];
+    if (!ch) return showToast("Chưa có bài giảng để chia sẻ.");
     await api("/api/chat/send", "POST", {
       groupId: STATE.activeChatGroupId,
       msgType: "lecture",
@@ -3263,9 +3282,3 @@ function bindGlobalEvents() {
     }
   };
 }
-
-document.addEventListener("DOMContentLoaded", () => {
-  bindGlobalEvents();
-  if (standaloneMode) activateStandaloneMode();
-  loadBootstrap();
-});

@@ -236,6 +236,7 @@
                   <div><strong>${escHtml(l.title)}</strong> <span class="lms-badge ${l.isPublished ? "green" : "gray"}">${l.isPublished ? "Công khai" : "Đang ẩn"}</span></div>
                   <div class="lms-actions">
                     ${l.hasFile ? `<button class="btn-outline-brown btn-sm lec-dl-lec" data-id="${escHtml(l.id)}" data-fn="${escHtml(l.fileName)}">⬇️ ${escHtml(l.fileName)}</button>` : ""}
+                    <button class="btn-outline-brown btn-sm lec-edit-lec" data-id="${escHtml(l.id)}">Sửa</button>
                     <button class="btn-outline-brown btn-sm lec-del-lec" data-id="${escHtml(l.id)}">🗑️ Xóa</button>
                   </div>
                 </div>
@@ -339,6 +340,7 @@
                   </div>
                   <div class="lms-actions">
                     <button class="btn-solid-brown btn-sm lec-open-grade" data-id="${escHtml(a.id)}">✍️ Chấm bài (${a.gradedCount}/${a.submissionCount})</button>
+                    <button class="btn-outline-brown btn-sm lec-edit-asg" data-id="${escHtml(a.id)}">Sửa</button>
                     <button class="btn-outline-brown btn-sm lec-del-asg" data-id="${escHtml(a.id)}">🗑️ Xóa</button>
                   </div>
                 </div>
@@ -638,12 +640,37 @@
       await loadActiveTab(); renderLecturerUI();
     }));
 
-    $("#lecLectureForm", root)?.addEventListener("submit", async (e) => {
+    const lectureForm = $("#lecLectureForm", root);
+    root.querySelectorAll(".lec-edit-lec").forEach(button => {
+      button.onclick = () => {
+        const lecture = st.lectures.find(item => item.id === button.dataset.id);
+        lectureForm.reset();
+        lectureForm.dataset.id = lecture.id;
+        for (const name of ["title", "subject", "description", "contentMd"]) {
+          lectureForm.elements[name].value = lecture[name] || "";
+        }
+        lectureForm.elements.isPublished.value = lecture.isPublished ? "1" : "0";
+        lectureForm.querySelector("[type=submit]").textContent = "Lưu thay đổi";
+        if (!lectureForm.querySelector(".cancel-edit")) {
+          const cancel = document.createElement("button");
+          cancel.type = "button";
+          cancel.className = "btn-outline-brown cancel-edit";
+          cancel.textContent = "Hủy sửa";
+          cancel.onclick = () => renderLecturerUI();
+          lectureForm.querySelector("[type=submit]").after(cancel);
+        }
+        lectureForm.elements.title.focus();
+      };
+    });
+    lectureForm?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
+      if (!fd.get("title").trim()) return showToast("Hãy nhập tiêu đề bài giảng.");
       const f = $("#lecLectureFile", root)?.files?.[0];
-      const fobj = await LMS.readFileBase64(f);
+      const fobj = await LMS.readFileBase64(f).catch(error => showToast(error.message));
+      if (!fobj) return;
       const res = await LMS.api("/api/lms/lectures/save", "POST", {
+        id: lectureForm.dataset.id || "",
         classId: st.activeClassId, title: fd.get("title"), subject: fd.get("subject"),
         description: fd.get("description"), contentMd: fd.get("contentMd"),
         isPublished: fd.get("isPublished") === "1", ...fobj,
@@ -702,20 +729,49 @@
       await loadActiveTab(); renderLecturerUI();
     }));
 
-    $("#lecAsgForm", root)?.addEventListener("submit", async (e) => {
+    const assignmentForm = $("#lecAsgForm", root);
+    root.querySelectorAll(".lec-edit-asg").forEach(button => {
+      button.onclick = () => {
+        const assignment = st.assignments.find(item => item.id === button.dataset.id);
+        assignmentForm.dataset.id = assignment.id;
+        for (const name of ["title", "description", "maxScore", "latePolicy", "latePenaltyPercent"]) {
+          assignmentForm.elements[name].value = assignment[name];
+        }
+        for (const name of ["startAt", "dueAt"]) {
+          assignmentForm.elements[name].value = LMS.toLocalInput(assignment[name]);
+        }
+        $("#lecAsgFile", root).disabled = true;
+        assignmentForm.previousElementSibling.querySelector("h3").textContent = "Sửa bài tập · Giữ tệp đã đính kèm";
+        const submit = assignmentForm.querySelector("button[type=submit]");
+        submit.textContent = "Lưu thay đổi";
+        if (!assignmentForm.querySelector("[type=reset]")) {
+          submit.insertAdjacentHTML("afterend", '<button type="reset" class="btn-outline-brown">Hủy sửa</button>');
+          assignmentForm.onreset = () => renderLecturerUI();
+        }
+        assignmentForm.elements.title.focus();
+      };
+    });
+    assignmentForm?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const f = $("#lecAsgFile", root)?.files?.[0];
-      const fobj = await LMS.readFileBase64(f);
+      const current = st.assignments.find(item => item.id === assignmentForm.dataset.id);
+      if (!fd.get("title").trim() || !fd.get("description").trim()) return showToast("Hãy nhập tên và mô tả bài tập.");
+      if (LMS.fromLocalInput(fd.get("dueAt")) <= LMS.fromLocalInput(fd.get("startAt"))) {
+        return showToast("Hạn nộp phải sau thời gian mở.");
+      }
+      const f = current ? null : $("#lecAsgFile", root)?.files?.[0];
+      const fobj = await LMS.readFileBase64(f).catch(error => showToast(error.message));
+      if (!fobj) return;
       const res = await LMS.api("/api/lms/assignments/save", "POST", {
+        id: current?.id || "", rubric: current?.rubric || [],
         classId: st.activeClassId, title: fd.get("title"), description: fd.get("description"),
         startAt: LMS.fromLocalInput(fd.get("startAt")), dueAt: LMS.fromLocalInput(fd.get("dueAt")),
         maxScore: Number(fd.get("maxScore") || 10), latePolicy: fd.get("latePolicy"),
         latePenaltyPercent: Number(fd.get("latePenaltyPercent") || 20),
-        attachmentName: fobj.fileName, attachmentBase64: fobj.fileBase64, isPublished: true,
+        attachmentName: fobj.fileName, attachmentBase64: fobj.fileBase64, isPublished: current?.isPublished ?? true,
       });
       if (!res.ok) return showToast(res.error || "Lỗi giao bài tập.");
-      showToast("Đã giao bài tập cho lớp!"); await loadActiveTab(); renderLecturerUI();
+      showToast(current ? "Đã cập nhật bài tập." : "Đã giao bài tập cho lớp!"); await loadActiveTab(); renderLecturerUI();
     });
     root.querySelectorAll(".lec-del-asg").forEach((b) => b.addEventListener("click", async () => {
       if (!confirm("Xóa bài tập này?")) return;
