@@ -12,9 +12,24 @@
       const raw = localStorage.getItem(LS_KEY);
       if (raw) {
         const stored = JSON.parse(raw);
+        stored.users = stored.users || {};
         stored.labSubmissions = stored.labSubmissions || {};
         let changed = false;
-        Object.values(stored.users || {}).forEach((user) => {
+        const requiredAccounts = {
+          giaminh: { username: "giaminh", email: "giaminh@bnq.edu.vn", password: "123456", full_name: "Gia Minh", xp: 420, streak: 6, role: "student" },
+          gialinh: { username: "gialinh", email: "linh.dg@bnq.edu.vn", password: "123456", full_name: "TS. Đinh Gia Linh", xp: 620, streak: 12, role: "lecturer" },
+          nhienngoc: { username: "nhienngoc", email: "nhienngoc@bnq.edu.vn", password: "123456", full_name: "Nhiên Ngọc", xp: 980, streak: 15, role: "admin" },
+        };
+        Object.entries(requiredAccounts).forEach(([uname, acc]) => {
+          if (!stored.users[uname]) {
+            stored.users[uname] = acc;
+            changed = true;
+          } else if (stored.users[uname].role !== acc.role) {
+            stored.users[uname].role = acc.role;
+            changed = true;
+          }
+        });
+        Object.values(stored.users).forEach((user) => {
           if (!user.role) {
             user.role = user.username === "guest" ? "guest" : "student";
             changed = true;
@@ -32,7 +47,9 @@
     const initial = {
       users: {
         guest: { username: "guest", email: "guest@bnq.edu.vn", password: "", full_name: "Bạn (Khách học thử)", xp: 180, streak: 4, role: "guest" },
-        gialinh: { username: "gialinh", email: "linh.dg@bnq.edu.vn", password: "123456", full_name: "Đinh Gia Linh", xp: 620, streak: 12, role: "student" },
+        giaminh: { username: "giaminh", email: "giaminh@bnq.edu.vn", password: "123456", full_name: "Gia Minh", xp: 420, streak: 6, role: "student" },
+        gialinh: { username: "gialinh", email: "linh.dg@bnq.edu.vn", password: "123456", full_name: "TS. Đinh Gia Linh", xp: 620, streak: 12, role: "lecturer" },
+        nhienngoc: { username: "nhienngoc", email: "nhienngoc@bnq.edu.vn", password: "123456", full_name: "Nhiên Ngọc", xp: 980, streak: 15, role: "admin" },
         vananh: { username: "vananh", email: "anh.nv@bnq.edu.vn", password: "123456", full_name: "Nguyễn Văn Anh", xp: 540, streak: 9, role: "student" },
         hoacuc: { username: "hoacuc", email: "cuc.nh@bnq.edu.vn", password: "123456", full_name: "Nguyễn Hoa Cúc", xp: 470, streak: 7, role: "student" },
         ngocbinh: { username: "ngocbinh", email: "binh.pn@bnq.edu.vn", password: "123456", full_name: "Phạm Ngọc Bình", xp: 390, streak: 5, role: "student" },
@@ -950,10 +967,27 @@
       };
     },
     getAdminUsers() {
-      return { ok: false, error: "Quản trị tài khoản chỉ khả dụng khi máy chủ đã xác thực." };
+      const st = loadStore();
+      const users = Object.values(st.users || {}).map((u) => ({
+        username: u.username,
+        email: u.email,
+        full_name: u.full_name,
+        role: u.role,
+        xp: u.xp || 0,
+        streak: u.streak || 0,
+      }));
+      return { ok: true, users };
     },
-    updateUserRole() {
-      return { ok: false, error: "Quản trị tài khoản chỉ khả dụng khi máy chủ đã xác thực." };
+    updateUserRole({ targetUsername, role }) {
+      const st = loadStore();
+      const target = st.users[(targetUsername || "").trim().toLowerCase()];
+      if (!target) return { ok: false, error: "Không tìm thấy tài khoản cần cập nhật." };
+      if (!["guest", "student", "lecturer", "admin"].includes(role)) {
+        return { ok: false, error: "Vai trò không hợp lệ." };
+      }
+      target.role = role;
+      saveStore(st);
+      return { ok: true, user: target };
     },
     createGroup({ username, name, topic, description }) {
       const st = loadStore();
