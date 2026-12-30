@@ -4,16 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BNQ — Học Cơ sở dữ liệu &amp; SQL trực quan</title>
+  <script>
+    if (/^\/(student|admin|lecturer|register|arcade)\//.test(location.pathname)) {
+      document.write('<base href="/">');
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
   <link rel="stylesheet" href="css/lms.css" />
   <link rel="stylesheet" href="css/games/arcade.css?v=20261225" />
 </head>
 <body>
+  <div id="bootstrapStatus" role="status" hidden></div>
   <!-- Lớp hiệu ứng lấp lánh theo bản phác thảo web CSDL.pdf -->
   <div class="sparkle-bg" aria-hidden="true"></div>
 
@@ -179,6 +186,13 @@
           </nav>
         </aside>
         <div class="student-dashboard-main">
+          <div class="lms-actions" style="margin-bottom:14px;display:flex;flex-wrap:wrap;gap:8px;">
+            <a class="btn-outline-brown btn-sm" href="pages/student/student-dashboard.html" style="text-decoration:none;"><i class="bi bi-speedometer2 me-1"></i> Bảng điều khiển SV</a>
+            <a class="btn-outline-brown btn-sm" href="pages/student/student-er-diagram-editor.html" style="text-decoration:none;"><i class="bi bi-diagram-3-fill me-1"></i> ER Diagram Editor</a>
+            <a class="btn-outline-brown btn-sm" href="pages/student/student-sql-playground.html" style="text-decoration:none;"><i class="bi bi-terminal-fill me-1"></i> SQL Playground</a>
+            <a class="btn-outline-brown btn-sm" href="pages/student/student-normalization-exercise.html" style="text-decoration:none;"><i class="bi bi-layers-half me-1"></i> Bài tập chuẩn hóa</a>
+            <a class="btn-outline-brown btn-sm" href="pages/student/student-lesson-library.html" style="text-decoration:none;"><i class="bi bi-journal-bookmark-fill me-1"></i> Thư viện bài giảng</a>
+          </div>
           <div id="studentDashboard"></div>
         </div>
       </div>
@@ -250,6 +264,12 @@
         </div>
         <button class="btn-solid-brown hidden lecture-manager-only" data-auth-required id="openPushAssignmentFromLabBtn" type="button">📤 Đẩy bài tập vào nhóm</button>
       </div>
+      <details id="walkthrough">
+        <summary>Mô phỏng từng bước</summary>
+        <div class="study-controls"><select class="cream-input" aria-label="Chủ đề mô phỏng"></select></div>
+        <div aria-live="polite"><strong></strong><pre></pre><p></p></div>
+        <div class="study-controls"><button>Quay lại</button><button>Tiếp tục</button></div>
+      </details>
       <div id="groupAssignmentsSection" class="group-assignments-section hidden"></div>
       <div id="labExercisesContainer" class="lab-grid"></div>
     </section>
@@ -303,6 +323,7 @@
             <div class="sql-secondary-actions">
               <button class="btn-outline-brown btn-sm" id="sqlShareToChatBtn">💬 Gửi câu lệnh vào trò chuyện nhóm</button>
             </div>
+            <small id="sqlMode"></small>
             <div id="sqlResultBox" class="sql-result-box">
               <div class="result-placeholder">Bấm <strong>Chạy</strong> để xem kết quả và kiểm tra đáp án.</div>
             </div>
@@ -763,6 +784,8 @@
   <script src="js/data.js"></script>
   <script src="js/sql-engine.js"></script>
   <script src="js/diagrams.js"></script>
+  <script src="js/lms-api.js"></script>
+  <script src="js/modules/study.js"></script>
   <script src="js/app.js"></script>
   <script src="js/lms-core.js"></script>
   <script src="js/lms-admin.js"></script>
@@ -770,5 +793,7 @@
   <script src="js/lms-student.js"></script>
   <script src="js/games/game-data.js"></script>
   <script src="js/games/arcade.js?v=20261225"></script>
+  <script src="js/modules/walkthrough.js"></script>
+  <script src="js/lms-init.js"></script>
 </body>
 </html>

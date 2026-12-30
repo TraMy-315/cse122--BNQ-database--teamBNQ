@@ -13,3 +13,5 @@ scripts/push-schedule.log
 chay_commit_tu_dong.bat
 .DS_Store
 Thumbs.db
+backend/static/
+backend/uploads/

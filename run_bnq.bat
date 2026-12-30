@@ -1,10 +1,19 @@
 @echo off
-chcp 65001 >nul
-cd /d "%~dp0static"
-taskkill /F /IM server.exe >nul 2>&1
-echo Dang khoi dong BNQ LMS Server tai http://127.0.0.1:8080 ...
-start "" /B server.exe
+setlocal
+cd /d "%~dp0"
+if not exist backend\server.exe (
+    call backend\build.bat
+    if errorlevel 1 exit /b 1
+    cd /d "%~dp0"
+)
+if not exist backend\static mkdir backend\static
+copy /Y index.html backend\static\ >nul || exit /b 1
+copy /Y db.json backend\static\ >nul || exit /b 1
+for %%D in (assets css js pages) do (
+    xcopy "%%D" "backend\static\%%D" /E /I /Y /Q >nul || exit /b 1
+)
+set "BNQ_HOST=127.0.0.1"
+start "" /B backend\server.exe
 timeout /t 1 /nobreak >nul
 start "" "http://127.0.0.1:8080"
-echo BNQ LMS dang chay! Khong dong cua so nay neu muon giu server hoat dong.
 pause >nul

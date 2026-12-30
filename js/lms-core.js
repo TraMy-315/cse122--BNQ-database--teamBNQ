@@ -84,11 +84,9 @@ window.BNQLms = window.BNQLms || {};
     if (body && method !== "GET") {
       opts.body = JSON.stringify(body);
     }
-    const resp = await fetch(url, opts);
-    const data = await resp.json().catch(() => ({ ok: false, error: `Lỗi máy chủ (HTTP ${resp.status})` }));
-    if (resp.status === 401 && data.error) {
-      showToast(data.error);
-    }
+    if (standaloneMode) return { ok: false, error: "Chức năng lớp học cần máy chủ BNQ." };
+    const data = await requestJson(url, opts);
+    if (data.error) showToast(data.error);
     return data;
   };
 
@@ -174,10 +172,17 @@ window.BNQLms = window.BNQLms || {};
     return null;
   }
 
+  const studentPages = {
+    "dashboard": "dashboard", "lesson-library": "lectures", "er-diagram-editor": "er",
+    "normalization-exercise": "lab", "sql-playground": "sql"
+  };
+
   function viewForPathname(pathname) {
-    const p = (pathname || "/").replace(/\/+$/, "") || "/";
+    const p = (pathname || "/").replace(/ỉ|%E1%BB%89/gi, "i").replace(/\/+$/, "") || "/";
     if (p === "/admin" || p.startsWith("/admin/")) return "admin";
     if (p === "/lecturer" || p.startsWith("/lecturer/")) return "lecturer";
+    const page = p.match(/student-([a-z-]+)\.html$/);
+    if (page && Object.hasOwn(studentPages, page[1])) return studentPages[page[1]];
     if (p === "/student" || p.startsWith("/student/")) return "lms-student";
     if (p === "/arcade" || p.startsWith("/arcade/")) return "arcade";
     return null;
@@ -394,11 +399,15 @@ window.BNQLms = window.BNQLms || {};
   };
 
   // Route initial URL after app.js bootstrap completes
-  function applyInitialRoute() {
+  function applyInitialRoute(route) {
     const authRt = authRouteFromPath(window.location.pathname, window.location.search);
-    const desired = viewForPathname(window.location.pathname);
+    const slug = location.hash.slice(1);
+    const desired = viewForPathname(route) || (Object.hasOwn(studentPages, slug) ? studentPages[slug] : null);
+    if (Object.values(studentPages).includes(desired)) {
+      window.switchView(desired, { skipPush: true });
+      return;
+    }
     const role = STATE.user?.role || "guest";
-    LMS.refreshNotifications();
     if (authRt) {
       if (isAuthenticated()) {
         if (role === "admin") window.switchView("admin", { skipPush: false });
@@ -436,10 +445,7 @@ window.BNQLms = window.BNQLms || {};
       } else if (!isAuthenticated()) {
         showToast("Vui lòng đăng nhập để truy cập khu vực Sinh viên (/student).");
         openAuthModal("login");
-      } else if (desired === "arcade") {
-      if (role === "admin") window.switchView("admin", { skipPush: false });
-      else window.switchView("arcade", { skipPush: true });
-    } else if (role === "admin") {
+      } else if (role === "admin") {
         window.switchView("admin", { skipPush: false });
       } else if (role === "lecturer") {
         window.switchView("lecturer", { skipPush: false });
@@ -451,6 +457,8 @@ window.BNQLms = window.BNQLms || {};
       window.switchView("admin", { skipPush: false });
     } else if (role === "lecturer") {
       window.switchView("lecturer", { skipPush: false });
+    } else if (role === "student") {
+      window.switchView("dashboard", { skipPush: true });
     }
   }
 
@@ -458,6 +466,7 @@ window.BNQLms = window.BNQLms || {};
   if (typeof origLoadBootstrap === "function") {
     window.loadBootstrap = async function (...args) {
       const res = await origLoadBootstrap.apply(this, args);
+      if (!res) return false;
       LMS.refreshNotifications();
       const role = STATE.user?.role || "guest";
       if (sessionStorage.getItem("bnq_pending_admin_route") === "1" && isAuthenticated()) {
@@ -473,6 +482,7 @@ window.BNQLms = window.BNQLms || {};
         }
         return res;
       }
+      if (args[0]?.initial) return res;
       if (role === "admin" && !["admin", "profile"].includes(STATE.currentView)) {
         window.switchView("admin");
       } else if (role === "lecturer" && STATE.currentView === "home") {
@@ -484,8 +494,5 @@ window.BNQLms = window.BNQLms || {};
     };
   }
 
-  // Wait briefly for app.js initial bootstrap
-  window.addEventListener("load", () => {
-    setTimeout(applyInitialRoute, 450);
-  });
+  LMS.applyInitialRoute = applyInitialRoute;
 })(window.BNQLms);
