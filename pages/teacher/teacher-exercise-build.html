@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xây dựng Bài tập — DataLesson BNQ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/pages-shared.css" />
+</head>
+<body>
+  <header id="dlTopbar" class="dl-topbar"></header>
+  <main class="dl-main">
+    <div class="dl-page-head">
+      <div>
+        <h1>📋 Xây dựng &amp; Quản lý Bài tập (C/R/U/D — Vô hiệu hóa)</h1>
+        <p>Tạo bài tập SQL ngắn, bài tập ER hoặc bài tập chuẩn hóa 1NF–BCNF kèm đáp án chuẩn.</p>
+      </div>
+      <select id="exFilterNF" class="dl-select" style="width:auto;">
+        <option value="all">Lọc theo dạng chuẩn: Tất cả</option>
+        <option value="ER">ER</option>
+        <option value="SQL">SQL</option>
+        <option value="3NF">3NF</option>
+        <option value="BCNF">BCNF</option>
+      </select>
+    </div>
+
+    <div class="dl-grid-2">
+      <section class="dl-card">
+        <h2>Tạo bài tập mới</h2>
+        <form id="exForm">
+          <label class="dl-label" for="exTitle">Tiêu đề bài tập *</label>
+          <input id="exTitle" class="dl-input" required placeholder="VD: Chuẩn hóa lược đồ Đặt phòng khách sạn về 3NF" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div>
+              <label class="dl-label" for="exType">Loại bài tập</label>
+              <select id="exType" class="dl-select">
+                <option value="sql">SQL</option>
+                <option value="er">ER Diagram</option>
+                <option value="normalization">Chuẩn hóa</option>
+              </select>
+            </div>
+            <div>
+              <label class="dl-label" for="exNF">Dạng chuẩn / Nhãn</label>
+              <select id="exNF" class="dl-select">
+                <option value="SQL">SQL</option>
+                <option value="ER">ER</option>
+                <option value="3NF">3NF</option>
+                <option value="BCNF">BCNF</option>
+              </select>
+            </div>
+          </div>
+          <label class="dl-label" for="exPrompt">Đề bài chi tiết *</label>
+          <textarea id="exPrompt" class="dl-textarea" rows="3" required></textarea>
+          <label class="dl-label" for="exGuide">Đáp án / Hướng dẫn chấm *</label>
+          <textarea id="exGuide" class="dl-textarea" rows="2" required></textarea>
+          <div id="exMsg"></div>
+          <button type="submit" class="dl-btn red" style="margin-top:12px;">+ Thêm bài tập</button>
+        </form>
+      </section>
+
+      <section class="dl-card">
+        <h2>Ngân hàng bài tập</h2>
+        <div id="exList"></div>
+      </section>
+    </div>
+  </main>
+  <footer class="dl-footer">DataLesson · BNQ (BTL-22 CSE122) — Giao diện Giảng viên: teacher-exercise-build.html</footer>
+  <script src="../../js/pages-shared.js"></script>
+  <script>
+    DataLessonMock.renderNav("teacher", "teacher-exercise-build.html");
+    let db = null;
+
+    function renderExercises() {
+      const f = document.getElementById("exFilterNF").value;
+      const list = (db.exercises || []).filter((e) => f === "all" || e.normalForm === f);
+      const wrap = document.getElementById("exList");
+      if (!list.length) {
+        wrap.innerHTML = '<div class="dl-state">Không có bài tập nào khớp bộ lọc.</div>';
+        return;
+      }
+      wrap.innerHTML = list.map((e) => `
+        <article style="border:1px solid var(--dl-border);border-radius:12px;padding:12px;margin-bottom:10px;background:#FFFBF5;">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+            <strong>${DataLessonMock.esc(e.title)}</strong>
+            <div>
+              <span class="dl-badge warn">${DataLessonMock.esc(e.normalForm)}</span>
+              <span class="dl-badge ${e.status === "disabled" ? "err" : "ok"}">${e.status === "disabled" ? "Vô hiệu hóa" : "Đang mở"}</span>
+            </div>
+          </div>
+          <p style="margin:6px 0;font-size:0.86rem;">${DataLessonMock.esc(e.prompt)}</p>
+          <small style="display:block;color:var(--dl-brown-muted);margin-bottom:8px;">Đáp án: ${DataLessonMock.esc(e.answerGuide)}</small>
+          <button class="dl-btn outline sm" data-toggle="${e.id}">${e.status === "disabled" ? "Mở lại bài tập" : "Vô hiệu hóa"}</button>
+        </article>`).join("");
+      wrap.querySelectorAll("[data-toggle]").forEach((b) => b.addEventListener("click", () => {
+        const it = db.exercises.find((x) => x.id === b.dataset.toggle);
+        if (it) {
+          it.status = it.status === "disabled" ? "active" : "disabled";
+          DataLessonMock.save(db);
+          renderExercises();
+        }
+      }));
+    }
+
+    document.getElementById("exFilterNF").addEventListener("change", renderExercises);
+    document.getElementById("exForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("exTitle").value.trim();
+      const type = document.getElementById("exType").value;
+      const normalForm = document.getElementById("exNF").value;
+      const prompt = document.getElementById("exPrompt").value.trim();
+      const answerGuide = document.getElementById("exGuide").value.trim();
+      if (!title || !prompt || !answerGuide) return;
+      db.exercises.unshift({ id: "ex-" + Date.now(), chapterId: "ch5", type, normalForm, title, prompt, answerGuide, status: "active" });
+      DataLessonMock.save(db);
+      e.target.reset();
+      document.getElementById("exMsg").innerHTML = '<div class="dl-alert ok">✅ Đã tạo bài tập mới thành công!</div>';
+      renderExercises();
+    });
+
+    (async () => { db = await DataLessonMock.load(); renderExercises(); })();
+  </script>
+</body>
+</html>

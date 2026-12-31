@@ -1,0 +1,17 @@
+﻿backups/
+*.db
+*.db-journal
+*.db-wal
+.env
+server.exe
+backend/*.exe
+uploads/*
+!uploads/.gitkeep
+scripts/auto-push-git.ps1
+scripts/push-schedule.json
+scripts/push-schedule.log
+chay_commit_tu_dong.bat
+.DS_Store
+Thumbs.db
+backend/static/
+backend/uploads/

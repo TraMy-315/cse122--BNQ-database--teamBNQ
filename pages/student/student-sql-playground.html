@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQL Playground — DataLesson BNQ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/pages-shared.css" />
+</head>
+<body>
+  <header id="dlTopbar" class="dl-topbar"></header>
+  <main class="dl-main">
+    <div class="dl-page-head">
+      <div>
+        <h1>⚡ SQL Playground (Dataset mẫu: students · courses · enrollments · grades)</h1>
+        <p>Viết truy vấn SELECT/JOIN/GROUP BY, xem ngay bảng kết quả, đọc giải thích từng mệnh đề và lưu lịch sử truy vấn.</p>
+      </div>
+      <a class="dl-btn outline" href="../../index.html">Mở SQL Sandbox đầy đủ (QLHangHoa / COMPANY)</a>
+    </div>
+
+    <div class="dl-grid-2">
+      <section class="dl-card">
+        <h3>📝 Trình soạn thảo SQL</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          <button class="dl-btn outline sm" data-preset="1">Mẫu 1: Tất cả sinh viên</button>
+          <button class="dl-btn outline sm" data-preset="2">Mẫu 2: JOIN lấy điểm >= 8.0</button>
+          <button class="dl-btn outline sm" data-preset="3">Mẫu 3: GROUP BY GPA theo lớp</button>
+        </div>
+        <textarea id="sqlInput" class="dl-textarea" rows="6" style="font-family:'JetBrains Mono',monospace;">SELECT s.name, c.title, g.score
+FROM students s
+JOIN enrollments e ON s.id = e.studentId
+JOIN courses c ON e.courseId = c.id
+JOIN grades g ON e.id = g.enrollmentId
+WHERE g.score >= 8.0;</textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button class="dl-btn red" id="runSqlBtn">▶ Chạy truy vấn</button>
+          <button class="dl-btn gold" id="explainSqlBtn">💡 Xem giải thích từng mệnh đề</button>
+        </div>
+        <div id="sqlExplainBox"></div>
+      </section>
+
+      <section class="dl-card">
+        <h3>📊 Kết quả truy vấn</h3>
+        <div id="sqlResultWrap" class="dl-table-wrap"><div class="dl-state">Nhấn <strong>Chạy truy vấn</strong> để xem bảng kết quả.</div></div>
+        <h3 style="margin-top:18px;">🕒 Lịch sử truy vấn gần đây</h3>
+        <div id="sqlHistory"></div>
+      </section>
+    </div>
+  </main>
+  <footer class="dl-footer">DataLesson · BNQ (BTL-22 CSE122) — Giao diện Sinh viên: student-sql-playground.html</footer>
+  <script src="../../js/pages-shared.js"></script>
+  <script>
+    DataLessonMock.renderNav("student", "student-sql-playground.html");
+    let db = null;
+    const PRESETS = {
+      1: "SELECT id, name, class, gpa FROM students ORDER BY gpa DESC;",
+      2: "SELECT s.name, c.title, g.score\nFROM students s\nJOIN enrollments e ON s.id = e.studentId\nJOIN courses c ON e.courseId = c.id\nJOIN grades g ON e.id = g.enrollmentId\nWHERE g.score >= 8.0;",
+      3: "SELECT class, AVG(gpa) AS avg_gpa, COUNT(*) AS total FROM students GROUP BY class;"
+    };
+
+    function runPlaygroundQuery(sql) {
+      const q = sql.trim();
+      const low = q.toLowerCase();
+      if (!low.startsWith("select")) return { ok: false, error: "Chỉ hỗ trợ câu lệnh SELECT trong Playground an toàn." };
+
+      // 1) GROUP BY class
+      if (low.includes("group by") && low.includes("class")) {
+        const groups = {};
+        (db.students || []).forEach((s) => {
+          groups[s.class] = groups[s.class] || [];
+          groups[s.class].push(s.gpa);
+        });
+        const rows = Object.entries(groups).map(([cls, arr]) => ({
+          class: cls,
+          avg_gpa: Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2)),
+          total: arr.length
+        }));
+        return { ok: true, cols: ["class", "avg_gpa", "total"], rows };
+      }
+
+      // 2) JOIN students + enrollments + courses + grades
+      if (low.includes("join") && low.includes("grades")) {
+        let rows = (db.grades || []).map((g) => {
+          const en = (db.enrollments || []).find((e) => e.id === g.enrollmentId) || {};
+          const st = (db.students || []).find((s) => s.id === en.studentId) || {};
+          const co = (db.courses || []).find((c) => c.id === en.courseId) || {};
+          return { name: st.name || "—", title: co.title || "—", score: g.score };
+        });
+        const m = low.match(/score\s*(>=|>)\s*(\d+(\.\d+)?)/);
+        if (m) {
+          const thr = Number(m[2]);
+          rows = rows.filter((r) => m[1] === ">" ? r.score > thr : r.score >= thr);
+        }
+        return { ok: true, cols: ["name", "title", "score"], rows };
+      }
+
+      // 3) Simple SELECT from courses / students / grades
+      if (low.includes("from courses")) {
+        return { ok: true, cols: ["id", "title", "credits"], rows: db.courses || [] };
+      }
+      if (low.includes("from grades")) {
+        return { ok: true, cols: ["id", "enrollmentId", "score"], rows: db.grades || [] };
+      }
+      let rows = [...(db.students || [])];
+      if (low.includes("order by gpa desc")) rows.sort((a, b) => b.gpa - a.gpa);
+      return { ok: true, cols: ["id", "name", "class", "gpa"], rows };
+    }
+
+    function explainSql(sql) {
+      const low = sql.toLowerCase();
+      const parts = [];
+      if (low.includes("from")) parts.push("• <strong>FROM</strong>: Xác định bảng dữ liệu nguồn được đọc đầu tiên.");
+      if (low.includes("join")) parts.push("• <strong>JOIN ... ON</strong>: Ghép các bảng liên quan thông qua cặp khóa chính – khóa ngoại.");
+      if (low.includes("where")) parts.push("• <strong>WHERE</strong>: Lọc các dòng thỏa điều kiện trước khi gom nhóm.");
+      if (low.includes("group by")) parts.push("• <strong>GROUP BY</strong>: Gom các bản ghi cùng giá trị vào từng nhóm để tính AVG/COUNT.");
+      if (low.includes("select")) parts.push("• <strong>SELECT</strong>: Chọn các cột hiển thị cuối cùng trong bảng kết quả.");
+      if (low.includes("order by")) parts.push("• <strong>ORDER BY</strong>: Sắp xếp thứ tự hiển thị tăng/giảm dần.");
+      return parts.join("<br/>") || "Hãy nhập câu lệnh SELECT để xem giải thích.";
+    }
+
+    function renderHistory() {
+      const list = (db.sqlQueries || []).slice(0, 5);
+      document.getElementById("sqlHistory").innerHTML = list.length
+        ? list.map((h) => `<div style="padding:8px 10px;border:1px solid var(--dl-border);border-radius:10px;margin-bottom:6px;font-size:0.82rem;background:#FFFBF5;"><code>${DataLessonMock.esc(h.sql)}</code></div>`).join("")
+        : '<div class="dl-state">Chưa có lịch sử truy vấn.</div>';
+    }
+
+    document.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => {
+      document.getElementById("sqlInput").value = PRESETS[b.dataset.preset];
+    }));
+
+    document.getElementById("runSqlBtn").addEventListener("click", () => {
+      const sql = document.getElementById("sqlInput").value.trim();
+      const res = runPlaygroundQuery(sql);
+      const wrap = document.getElementById("sqlResultWrap");
+      if (!res.ok) {
+        wrap.innerHTML = `<div class="dl-alert err">❌ ${DataLessonMock.esc(res.error)}</div>`;
+        return;
+      }
+      wrap.innerHTML = res.rows.length
+        ? `<table class="dl-table"><thead><tr>${res.cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${res.rows.map((r) => `<tr>${res.cols.map((c) => `<td>${DataLessonMock.esc(r[c])}</td>`).join("")}</tr>`).join("")}</tbody></table>`
+        : '<div class="dl-state">Truy vấn hợp lệ nhưng không có dòng dữ liệu nào khớp.</div>';
+      db.sqlQueries = db.sqlQueries || [];
+      db.sqlQueries.unshift({ id: "q-" + Date.now(), sql, rowCount: res.rows.length, executedAt: new Date().toISOString() });
+      DataLessonMock.save(db);
+      renderHistory();
+    });
+
+    document.getElementById("explainSqlBtn").addEventListener("click", () => {
+      const sql = document.getElementById("sqlInput").value;
+      document.getElementById("sqlExplainBox").innerHTML = `<div class="dl-alert info">${explainSql(sql)}</div>`;
+    });
+
+    (async () => { db = await DataLessonMock.load(); renderHistory(); })();
+  </script>
+</body>
+</html>

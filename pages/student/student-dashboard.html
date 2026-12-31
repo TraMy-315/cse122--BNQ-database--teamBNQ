@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng điều khiển Sinh viên — DataLesson BNQ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/pages-shared.css" />
+</head>
+<body>
+  <header id="dlTopbar" class="dl-topbar"></header>
+  <main class="dl-main">
+    <div class="dl-page-head">
+      <div>
+        <h1>🎓 Bảng điều khiển Sinh viên</h1>
+        <p>Theo dõi tiến độ học tập, điểm các module ER · SQL · Chuẩn hóa và truy cập nhanh khu thực hành.</p>
+      </div>
+      <a class="dl-btn red" href="../../index.html#arcade">🎮 Vào DataLesson Arcade</a>
+    </div>
+
+    <div class="dl-grid-4" id="svKpis" style="margin-bottom:18px;"></div>
+
+    <div class="dl-grid-3" style="margin-bottom:18px;">
+      <article class="dl-card">
+        <h3>🧩 ER Diagram Editor</h3>
+        <p style="font-size:0.88rem;color:var(--dl-brown-muted);">Kéo-thả thực thể trên canvas SVG, nối liên kết 1:1, 1:N, N:M và lưu bản nháp.</p>
+        <a class="dl-btn primary sm" href="student-er-diagram-editor.html">Mở ER Editor →</a>
+      </article>
+      <article class="dl-card">
+        <h3>⚡ SQL Playground</h3>
+        <p style="font-size:0.88rem;color:var(--dl-brown-muted);">Chạy SELECT/JOIN/GROUP BY trên dataset students, courses, enrollments, grades.</p>
+        <a class="dl-btn red sm" href="student-sql-playground.html">Mở SQL Playground →</a>
+      </article>
+      <article class="dl-card">
+        <h3>🔬 Chuẩn hóa 1NF–BCNF</h3>
+        <p style="font-size:0.88rem;color:var(--dl-brown-muted);">Mô phỏng tách quan hệ từng bước tiến/lùi, tô màu thuộc tính phụ thuộc và nộp bài.</p>
+        <a class="dl-btn gold sm" href="student-normalization-exercise.html">Làm bài chuẩn hóa →</a>
+      </article>
+    </div>
+
+    <section class="dl-card">
+      <h2>📋 Bài nộp &amp; Kết quả gần đây</h2>
+      <div id="svSubs" class="dl-table-wrap"></div>
+    </section>
+  </main>
+  <footer class="dl-footer">DataLesson · BNQ (BTL-22 CSE122) — Giao diện Sinh viên: student-dashboard.html</footer>
+  <script src="../../js/pages-shared.js"></script>
+  <script>
+    DataLessonMock.renderNav("student", "student-dashboard.html");
+    (async function () {
+      const db = await DataLessonMock.load();
+      const subs = db.submissions || [];
+      const passed = subs.filter((s) => s.status === "passed").length;
+      document.getElementById("svKpis").innerHTML = `
+        <div class="dl-kpi"><span>Bài giảng hoàn thành</span><strong>${(db.lessons || []).length}/5</strong></div>
+        <div class="dl-kpi gold"><span>Lịch sử truy vấn SQL</span><strong>${(db.sqlQueries || []).length} lệnh</strong></div>
+        <div class="dl-kpi red"><span>Bài tập đạt chuẩn</span><strong>${passed}/${subs.length}</strong></div>
+        <div class="dl-kpi"><span>Điểm trung bình module</span><strong>8.6 / 10</strong></div>`;
+      if (!subs.length) {
+        document.getElementById("svSubs").innerHTML = '<div class="dl-state">Chưa có bài nộp nào.</div>';
+        return;
+      }
+      document.getElementById("svSubs").innerHTML = `
+        <table class="dl-table">
+          <thead><tr><th>Bài tập</th><th>Trạng thái</th><th>Điểm</th><th>Nhận xét giảng viên</th></tr></thead>
+          <tbody>${subs.map((s) => `
+            <tr>
+              <td><strong>${DataLessonMock.esc(s.exerciseTitle)}</strong></td>
+              <td><span class="dl-badge ${s.status === "passed" ? "ok" : s.status === "failed" ? "err" : "warn"}">${s.status === "passed" ? "Đạt" : s.status === "failed" ? "Chưa đạt" : "Đang chờ"}</span></td>
+              <td>${s.score ?? "—"}</td>
+              <td>${DataLessonMock.esc(s.feedback || "Chờ giảng viên nhận xét")}</td>
+            </tr>`).join("")}</tbody>
+        </table>`;
+    })();
+  </script>
+</body>
+</html>

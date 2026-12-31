@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng điều khiển Giảng viên — DataLesson BNQ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/pages-shared.css" />
+</head>
+<body>
+  <header id="dlTopbar" class="dl-topbar"></header>
+  <main class="dl-main">
+    <div class="dl-page-head">
+      <div>
+        <h1>👩‍🏫 Bảng điều khiển Giảng viên</h1>
+        <p>Tổng quan lớp Cơ sở dữ liệu, tiến độ các chương, mức độ thực hành ER/SQL và bài nộp chờ chấm.</p>
+      </div>
+      <a class="dl-btn red" href="teacher-grading.html">📝 Vào bàn chấm bài</a>
+    </div>
+
+    <div class="dl-grid-4" id="gvKpis" style="margin-bottom:18px;"></div>
+
+    <div class="dl-grid-2">
+      <section class="dl-card">
+        <h2>🛠️ Công cụ Giảng dạy CSDL</h2>
+        <div style="display:grid;gap:10px;">
+          <a class="dl-btn outline" href="teacher-schema-builder.html">🧱 Xây dựng Schema mẫu (Bảng, Khóa, Quan hệ) →</a>
+          <a class="dl-btn outline" href="teacher-exercise-build.html">📋 Tạo &amp; Quản lý Bộ bài tập SQL / Chuẩn hóa →</a>
+          <a class="dl-btn outline" href="teacher-grading.html">✅ Chấm điểm &amp; Phản hồi lỗi thiết kế →</a>
+          <a class="dl-btn outline" href="teacher-class-analysis.html">📊 Xem báo cáo Phân tích năng lực lớp →</a>
+        </div>
+      </section>
+      <section class="dl-card">
+        <h2>📚 Chương trình học đang giảng dạy</h2>
+        <div id="gvChapters"></div>
+      </section>
+    </div>
+  </main>
+  <footer class="dl-footer">DataLesson · BNQ (BTL-22 CSE122) — Giao diện Giảng viên: teacher-dashboard.html</footer>
+  <script src="../../js/pages-shared.js"></script>
+  <script>
+    DataLessonMock.renderNav("teacher", "teacher-dashboard.html");
+    (async () => {
+      const db = await DataLessonMock.load();
+      const pending = (db.submissions || []).filter((s) => s.status === "pending").length;
+      document.getElementById("gvKpis").innerHTML = `
+        <div class="dl-kpi"><span>Schema mẫu đã dựng</span><strong>${(db.schemaBlueprints || []).length}</strong></div>
+        <div class="dl-kpi gold"><span>Bài tập đang mở</span><strong>${(db.exercises || []).filter((e) => e.status === "active").length}</strong></div>
+        <div class="dl-kpi red"><span>Bài nộp chờ chấm</span><strong>${pending}</strong></div>
+        <div class="dl-kpi"><span>Tổng sinh viên</span><strong>${(db.users || []).filter((u) => u.role === "student").length}</strong></div>`;
+      document.getElementById("gvChapters").innerHTML = (db.chapters || []).map((c) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--dl-border);">
+          <span><strong>${DataLessonMock.esc(c.title)}</strong></span>
+          <span class="dl-badge ${c.status === "published" ? "ok" : "muted"}">${c.status === "published" ? "Đang mở" : "Lưu trữ"}</span>
+        </div>`).join("");
+    })();
+  </script>
+</body>
+</html>

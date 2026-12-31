@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xây Schema mẫu — DataLesson BNQ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/pages-shared.css" />
+</head>
+<body>
+  <header id="dlTopbar" class="dl-topbar"></header>
+  <main class="dl-main">
+    <div class="dl-page-head">
+      <div>
+        <h1>🧱 Xây dựng Schema Mẫu (C/R/U)</h1>
+        <p>Giảng viên dựng bảng, khóa chính (PK), khóa ngoại (FK) để làm học liệu chuẩn cho SQL Playground &amp; bài tập.</p>
+      </div>
+    </div>
+
+    <div class="dl-grid-2">
+      <section class="dl-card">
+        <h2>Tạo / Cập nhật Schema mẫu</h2>
+        <form id="schemaForm">
+          <label class="dl-label" for="schName">Tên Schema *</label>
+          <input id="schName" class="dl-input" required placeholder="VD: QL_ThuVien" />
+          <label class="dl-label" for="schNF">Dạng chuẩn mục tiêu</label>
+          <select id="schNF" class="dl-select">
+            <option value="2NF">2NF</option>
+            <option value="3NF" selected>3NF</option>
+            <option value="BCNF">BCNF</option>
+          </select>
+          <label class="dl-label" for="schTables">Danh sách bảng &amp; cột (mỗi dòng: TenBang: pk*, cot2, cot3) *</label>
+          <textarea id="schTables" class="dl-textarea" rows="4" required placeholder="DOCGIA: MaDG*, HoTen, Lop&#10;SACH: MaSach*, TuaSach, TacGia"></textarea>
+          <label class="dl-label" for="schDesc">Mô tả nghiệp vụ</label>
+          <input id="schDesc" class="dl-input" placeholder="Dùng cho bài tập ER và SQL Chương 3–4" />
+          <div id="schMsg"></div>
+          <div style="margin-top:12px;">
+            <button type="submit" class="dl-btn red">💾 Lưu Schema mẫu</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="dl-card">
+        <h2>Danh sách Schema mẫu hiện có</h2>
+        <div id="schemaList"></div>
+      </section>
+    </div>
+  </main>
+  <footer class="dl-footer">DataLesson · BNQ (BTL-22 CSE122) — Giao diện Giảng viên: teacher-schema-builder.html</footer>
+  <script src="../../js/pages-shared.js"></script>
+  <script>
+    DataLessonMock.renderNav("teacher", "teacher-schema-builder.html");
+    let db = null;
+
+    function renderSchemas() {
+      const list = db.schemaBlueprints || [];
+      const wrap = document.getElementById("schemaList");
+      if (!list.length) {
+        wrap.innerHTML = '<div class="dl-state">Chưa có schema mẫu nào.</div>';
+        return;
+      }
+      wrap.innerHTML = list.map((s) => `
+        <article style="border:1px solid var(--dl-border);border-radius:12px;padding:12px;margin-bottom:10px;background:#FFFBF5;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong>${DataLessonMock.esc(s.name)}</strong>
+            <div>
+              <span class="dl-badge warn">${DataLessonMock.esc(s.normalForm)}</span>
+              <span class="dl-badge ${s.status === "archived" ? "muted" : "ok"}">${s.status === "archived" ? "Lưu trữ" : "Đang dùng"}</span>
+            </div>
+          </div>
+          <p style="margin:6px 0;font-size:0.86rem;color:var(--dl-brown-muted);">${DataLessonMock.esc(s.description || "")}</p>
+          <div class="dl-code" style="font-size:0.78rem;">${(s.tables || []).map((t) => `CREATE TABLE ${t.name} (${(t.columns || []).join(", ")});`).join("\n")}</div>
+          <div style="margin-top:8px;">
+            <button class="dl-btn outline sm" data-arch="${s.id}">${s.status === "archived" ? "Khôi phục" : "Lưu trữ"}</button>
+          </div>
+        </article>`).join("");
+      wrap.querySelectorAll("[data-arch]").forEach((b) => b.addEventListener("click", () => {
+        const item = db.schemaBlueprints.find((x) => x.id === b.dataset.arch);
+        if (item) {
+          item.status = item.status === "archived" ? "published" : "archived";
+          DataLessonMock.save(db);
+          renderSchemas();
+        }
+      }));
+    }
+
+    document.getElementById("schemaForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("schName").value.trim();
+      const normalForm = document.getElementById("schNF").value;
+      const lines = document.getElementById("schTables").value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const description = document.getElementById("schDesc").value.trim();
+      if (!name || !lines.length) {
+        document.getElementById("schMsg").innerHTML = '<div class="dl-alert err">Vui lòng nhập tên schema và ít nhất 1 bảng.</div>';
+        return;
+      }
+      const tables = lines.map((ln) => {
+        const [tName, colsStr] = ln.split(":");
+        const cols = (colsStr || "id*").split(",").map((c) => c.trim()).filter(Boolean);
+        return { name: (tName || "TABLE1").trim(), pk: cols.filter((c) => c.includes("*")), columns: cols };
+      });
+      db.schemaBlueprints.unshift({ id: "sch-" + Date.now(), name, normalForm, description, tables, status: "published" });
+      DataLessonMock.save(db);
+      e.target.reset();
+      document.getElementById("schMsg").innerHTML = '<div class="dl-alert ok">✅ Đã lưu schema mẫu mới thành công!</div>';
+      renderSchemas();
+    });
+
+    (async () => { db = await DataLessonMock.load(); renderSchemas(); })();
+  </script>
+</body>
+</html>

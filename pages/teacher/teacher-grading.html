@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chấm bài &amp; Phản hồi — DataLesson BNQ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/pages-shared.css" />
+</head>
+<body>
+  <header id="dlTopbar" class="dl-topbar"></header>
+  <main class="dl-main">
+    <div class="dl-page-head">
+      <div>
+        <h1>✅ Bàn Chấm bài &amp; Phản hồi Thiết kế (R/U)</h1>
+        <p>Duyệt bài nộp ER, SQL và Chuẩn hóa của sinh viên; chấm điểm thang 10 và chuyển trạng thái Đang chờ / Đạt / Chưa đạt.</p>
+      </div>
+      <select id="grFilter" class="dl-select" style="width:auto;">
+        <option value="all">Tất cả trạng thái</option>
+        <option value="pending">Đang chờ chấm</option>
+        <option value="passed">Đạt</option>
+        <option value="failed">Chưa đạt</option>
+      </select>
+    </div>
+
+    <div id="gradingList"></div>
+  </main>
+  <footer class="dl-footer">DataLesson · BNQ (BTL-22 CSE122) — Giao diện Giảng viên: teacher-grading.html</footer>
+  <script src="../../js/pages-shared.js"></script>
+  <script>
+    DataLessonMock.renderNav("teacher", "teacher-grading.html");
+    let db = null;
+
+    function renderGrading() {
+      const f = document.getElementById("grFilter").value;
+      const list = (db.submissions || []).filter((s) => f === "all" || s.status === f);
+      const wrap = document.getElementById("gradingList");
+      if (!list.length) {
+        wrap.innerHTML = '<div class="dl-state">Không có bài nộp nào ở trạng thái này.</div>';
+        return;
+      }
+      wrap.innerHTML = list.map((s) => `
+        <article class="dl-card" style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;">
+            <div>
+              <strong>${DataLessonMock.esc(s.studentName)}</strong> · ${DataLessonMock.esc(s.exerciseTitle)}
+            </div>
+            <span class="dl-badge ${s.status === "passed" ? "ok" : s.status === "failed" ? "err" : "warn"}">
+              ${s.status === "passed" ? "Đạt" : s.status === "failed" ? "Chưa đạt" : "Đang chờ"}
+            </span>
+          </div>
+          <div class="dl-code" style="margin:10px 0;">${DataLessonMock.esc(s.content)}</div>
+          <form data-subid="${s.id}" style="display:grid;grid-template-columns:120px 150px 1fr auto;gap:10px;align-items:end;">
+            <div>
+              <label class="dl-label" style="margin-top:0;">Điểm (0–10)</label>
+              <input name="score" type="number" min="0" max="10" step="0.5" class="dl-input" value="${s.score ?? ""}" required />
+            </div>
+            <div>
+              <label class="dl-label" style="margin-top:0;">Kết luận</label>
+              <select name="status" class="dl-select">
+                <option value="passed" ${s.status === "passed" ? "selected" : ""}>Đạt</option>
+                <option value="failed" ${s.status === "failed" ? "selected" : ""}>Chưa đạt</option>
+                <option value="pending" ${s.status === "pending" ? "selected" : ""}>Đang chờ</option>
+              </select>
+            </div>
+            <div>
+              <label class="dl-label" style="margin-top:0;">Nhận xét lỗi thiết kế</label>
+              <input name="feedback" class="dl-input" value="${DataLessonMock.esc(s.feedback || "")}" placeholder="Ghi chú khóa chính, JOIN hoặc dạng chuẩn..." />
+            </div>
+            <button type="submit" class="dl-btn red">Lưu điểm</button>
+          </form>
+        </article>`).join("");
+
+      wrap.querySelectorAll("form[data-subid]").forEach((form) => {
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const sub = db.submissions.find((x) => x.id === form.dataset.subid);
+          if (!sub) return;
+          sub.score = Number(form.score.value);
+          sub.status = form.status.value;
+          sub.feedback = form.feedback.value.trim();
+          DataLessonMock.save(db);
+          renderGrading();
+        });
+      });
+    }
+
+    document.getElementById("grFilter").addEventListener("change", renderGrading);
+    (async () => { db = await DataLessonMock.load(); renderGrading(); })();
+  </script>
+</body>
+</html>

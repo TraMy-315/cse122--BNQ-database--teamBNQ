@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thư viện Bài giảng &amp; Flashcard — DataLesson BNQ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/pages-shared.css" />
+  <style>
+    .flashcard { background: linear-gradient(135deg, #4A2511, #881313); color:#FFFBF5; border:2px solid #F5B800; border-radius:16px; padding:26px 20px; min-height:150px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; cursor:pointer; }
+    .flashcard.flipped { background: #FEF3C7; color:#4A2511; }
+  </style>
+</head>
+<body>
+  <header id="dlTopbar" class="dl-topbar"></header>
+  <main class="dl-main">
+    <div class="dl-page-head">
+      <div>
+        <h1>📚 Thư viện Bài giảng, Flashcard &amp; Đố nhanh</h1>
+        <p>Duyệt bài giảng theo chương, ôn tập thuật ngữ CSDL bằng thẻ Flashcard lật mặt và minigame đếm ngược.</p>
+      </div>
+      <input id="lesSearch" class="dl-input" style="max-width:280px;" placeholder="Tìm kiếm bài giảng..." />
+    </div>
+
+    <div class="dl-grid-2" style="margin-bottom:18px;">
+      <section class="dl-card">
+        <h2>🃏 Flashcard Thuật ngữ CSDL</h2>
+        <div id="fcBox" class="flashcard" title="Bấm để lật thẻ"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+          <button class="dl-btn outline sm" id="fcPrev">← Thẻ trước</button>
+          <span id="fcMeta" style="font-size:0.84rem;color:var(--dl-brown-muted);"></span>
+          <button class="dl-btn gold sm" id="fcNext">Thẻ sau →</button>
+        </div>
+      </section>
+
+      <section class="dl-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h2 style="margin:0;">⏱️ Đố nhanh Khái niệm</h2>
+          <span class="dl-badge err" id="quizTimer">30s</span>
+        </div>
+        <div id="quizBody" style="margin-top:10px;"></div>
+      </section>
+    </div>
+
+    <section class="dl-card">
+      <h2>📖 Danh sách Bài giảng</h2>
+      <div id="lessonList" class="dl-grid-2"></div>
+    </section>
+  </main>
+  <footer class="dl-footer">DataLesson · BNQ (BTL-22 CSE122) — Giao diện Sinh viên: student-lesson-library.html</footer>
+  <script src="../../js/pages-shared.js"></script>
+  <script>
+    DataLessonMock.renderNav("student", "student-lesson-library.html");
+    const CARDS = [
+      { q: "Khóa chính (Primary Key) là gì?", a: "Thuộc tính (hoặc tập thuộc tính) định danh duy nhất mỗi bộ trong bảng, không trùng lặp và không NULL." },
+      { q: "Phụ thuộc hàm X → Y có nghĩa là gì?", a: "Nếu hai bộ có cùng giá trị trên X thì bắt buộc phải có cùng giá trị trên Y." },
+      { q: "Tỉ số bản số 1:N xử lý thế nào khi sang bảng?", a: "Đưa khóa chính của thực thể phía 1 sang làm khóa ngoại của thực thể phía N." },
+      { q: "Điều kiện để một quan hệ đạt chuẩn 3NF?", a: "Đạt 2NF và không có thuộc tính không khóa nào phụ thuộc bắc cầu vào khóa chính." }
+    ];
+    let fcIdx = 0, flipped = false;
+    function renderCard() {
+      const box = document.getElementById("fcBox");
+      box.className = "flashcard" + (flipped ? " flipped" : "");
+      box.innerHTML = `<small style="opacity:0.8;margin-bottom:6px;">${flipped ? "ĐÁP ÁN (Bấm để lật lại)" : "THUẬT NGỮ (Bấm để xem giải thích)"}</small><strong style="font-size:1.05rem;">${flipped ? CARDS[fcIdx].a : CARDS[fcIdx].q}</strong>`;
+      document.getElementById("fcMeta").textContent = `${fcIdx + 1} / ${CARDS.length}`;
+    }
+    document.getElementById("fcBox").addEventListener("click", () => { flipped = !flipped; renderCard(); });
+    document.getElementById("fcPrev").addEventListener("click", () => { fcIdx = (fcIdx - 1 + CARDS.length) % CARDS.length; flipped = false; renderCard(); });
+    document.getElementById("fcNext").addEventListener("click", () => { fcIdx = (fcIdx + 1) % CARDS.length; flipped = false; renderCard(); });
+    renderCard();
+
+    // Mini countdown quiz
+    const QUIZ = [
+      { q: "Mệnh đề nào dùng để lọc kết quả SAU khi GROUP BY?", opts: ["WHERE", "HAVING", "ORDER BY", "DISTINCT"], ans: 1 },
+      { q: "Liên kết N:M khi chuyển sang mô hình quan hệ sẽ:", opts: ["Bỏ qua", "Gộp 1 bảng", "Tách thành bảng trung gian mới", "Tạo khóa duy nhất"], ans: 2 }
+    ];
+    let qIdx = 0, qScore = 0, sec = 30, timer = null;
+    function renderQuiz() {
+      const body = document.getElementById("quizBody");
+      if (qIdx >= QUIZ.length || sec <= 0) {
+        clearInterval(timer);
+        body.innerHTML = `<div class="dl-alert ok">🏁 Hoàn thành đố nhanh! Điểm của bạn: <strong>${qScore}/${QUIZ.length}</strong></div><button class="dl-btn primary sm" style="margin-top:8px;" id="qRestart">Chơi lại</button>`;
+        document.getElementById("qRestart").addEventListener("click", startQuiz);
+        return;
+      }
+      const cur = QUIZ[qIdx];
+      body.innerHTML = `<p style="font-weight:700;">Câu ${qIdx + 1}: ${cur.q}</p><div style="display:grid;gap:8px;">${cur.opts.map((o, i) => `<button class="dl-btn outline sm" data-qi="${i}">${o}</button>`).join("")}</div>`;
+      body.querySelectorAll("[data-qi]").forEach((b) => b.addEventListener("click", () => {
+        if (Number(b.dataset.qi) === cur.ans) qScore++;
+        qIdx++;
+        renderQuiz();
+      }));
+    }
+    function startQuiz() {
+      clearInterval(timer);
+      qIdx = 0; qScore = 0; sec = 30;
+      document.getElementById("quizTimer").textContent = "30s";
+      timer = setInterval(() => {
+        sec--;
+        document.getElementById("quizTimer").textContent = Math.max(0, sec) + "s";
+        if (sec <= 0) renderQuiz();
+      }, 1000);
+      renderQuiz();
+    }
+    startQuiz();
+
+    // Lessons list
+    (async () => {
+      const db = await DataLessonMock.load();
+      const lessons = db.lessons || [];
+      function drawLessons(kw = "") {
+        const list = lessons.filter((l) => l.title.toLowerCase().includes(kw.toLowerCase()));
+        document.getElementById("lessonList").innerHTML = list.length
+          ? list.map((l) => `
+            <article style="border:1px solid var(--dl-border);border-radius:12px;padding:14px;background:#FFFBF5;">
+              <div style="display:flex;justify-content:space-between;gap:8px;">
+                <span class="dl-badge warn">${DataLessonMock.esc(l.chapterId.toUpperCase())}</span>
+                <small style="color:var(--dl-brown-muted);">${l.durationMin} phút</small>
+              </div>
+              <h3 style="margin:8px 0 6px;font-size:1rem;">${DataLessonMock.esc(l.title)}</h3>
+              <p style="margin:0;font-size:0.86rem;color:var(--dl-brown-muted);">${DataLessonMock.esc(l.summary)}</p>
+            </article>`).join("")
+          : '<div class="dl-state">Không tìm thấy bài giảng phù hợp.</div>';
+      }
+      document.getElementById("lesSearch").addEventListener("input", (e) => drawLessons(e.target.value));
+      drawLessons();
+    })();
+  </script>
+</body>
+</html>

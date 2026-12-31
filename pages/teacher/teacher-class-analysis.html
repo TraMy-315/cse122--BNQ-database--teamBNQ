@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phân tích Năng lực Lớp — DataLesson BNQ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/pages-shared.css" />
+  <style>
+    .bar-track { height: 12px; background: var(--dl-cream-soft); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #B91C1C, #F5B800); border-radius: 999px; }
+  </style>
+</head>
+<body>
+  <header id="dlTopbar" class="dl-topbar"></header>
+  <main class="dl-main">
+    <div class="dl-page-head">
+      <div>
+        <h1>📊 Báo cáo Phân tích Năng lực Lớp (Read)</h1>
+        <p>Thống kê tỷ lệ hoàn thành và mức độ thành thạo ER, SQL, Chuẩn hóa theo từng chương của lớp học phần.</p>
+      </div>
+    </div>
+
+    <div class="dl-grid-2">
+      <section class="dl-card">
+        <h2>Tỷ lệ đạt theo từng Chương</h2>
+        <div id="chapterBars"></div>
+      </section>
+      <section class="dl-card">
+        <h2>Bảng năng lực Sinh viên</h2>
+        <div id="studentAnalysis" class="dl-table-wrap"></div>
+      </section>
+    </div>
+  </main>
+  <footer class="dl-footer">DataLesson · BNQ (BTL-22 CSE122) — Giao diện Giảng viên: teacher-class-analysis.html</footer>
+  <script src="../../js/pages-shared.js"></script>
+  <script>
+    DataLessonMock.renderNav("teacher", "teacher-class-analysis.html");
+    const METRICS = [
+      { name: "Chương 1: Tổng quan CSDL", pct: 92 },
+      { name: "Chương 2: Mô hình ER", pct: 84 },
+      { name: "Chương 3: Mô hình & Đại số Quan hệ", pct: 78 },
+      { name: "Chương 4: Ngôn ngữ SQL (JOIN / GROUP BY)", pct: 81 },
+      { name: "Chương 5: Phụ thuộc hàm & Chuẩn hóa 3NF/BCNF", pct: 68 }
+    ];
+    document.getElementById("chapterBars").innerHTML = METRICS.map((m) => `
+      <div style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;font-size:0.88rem;">
+          <strong>${m.name}</strong><span>${m.pct}% đạt</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${m.pct}%"></div></div>
+      </div>`).join("");
+
+    (async () => {
+      const db = await DataLessonMock.load();
+      const sv = (db.students || []);
+      document.getElementById("studentAnalysis").innerHTML = `
+        <table class="dl-table">
+          <thead><tr><th>Sinh viên</th><th>Lớp</th><th>GPA</th><th>Đánh giá</th></tr></thead>
+          <tbody>${sv.map((s) => `
+            <tr>
+              <td><strong>${DataLessonMock.esc(s.name)}</strong></td>
+              <td>${DataLessonMock.esc(s.class)}</td>
+              <td>${s.gpa}</td>
+              <td><span class="dl-badge ${s.gpa >= 3.5 ? "ok" : s.gpa >= 3.0 ? "warn" : "err"}">${s.gpa >= 3.5 ? "Xuất sắc" : s.gpa >= 3.0 ? "Khá" : "Cần kèm thêm"}</span></td>
+            </tr>`).join("")}</tbody>
+        </table>`;
+    })();
+  </script>
+</body>
+</html>

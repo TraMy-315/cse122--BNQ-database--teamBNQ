@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Góp ý chủ đề học liệu — DataLesson BNQ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/pages-shared.css" />
+</head>
+<body>
+  <header id="dlTopbar" class="dl-topbar"></header>
+  <main class="dl-main">
+    <div class="dl-page-head">
+      <div>
+        <h1>💬 Góp ý &amp; Đề xuất Chủ đề Cơ sở dữ liệu</h1>
+        <p>Khách truy cập có thể đề xuất các chủ đề SQL, ER hoặc Chuẩn hóa cần bổ sung vào hệ thống DataLesson.</p>
+      </div>
+    </div>
+
+    <div class="dl-grid-2">
+      <section class="dl-card">
+        <h2>Gửi đề xuất mới (Create)</h2>
+        <form id="feedbackForm" novalidate>
+          <label class="dl-label" for="fbAuthor">Họ tên của bạn *</label>
+          <input id="fbAuthor" class="dl-input" required placeholder="VD: Nguyễn Minh Anh" />
+          <label class="dl-label" for="fbEmail">Email liên hệ *</label>
+          <input id="fbEmail" class="dl-input" type="email" required placeholder="VD: anh.nm@student.edu.vn" />
+          <label class="dl-label" for="fbCat">Nhóm chủ đề</label>
+          <select id="fbCat" class="dl-select">
+            <option value="Mô hình ER">Mô hình ER</option>
+            <option value="SQL Playground">SQL Playground</option>
+            <option value="Chuẩn hóa BCNF">Chuẩn hóa 1NF–BCNF</option>
+            <option value="Đại số quan hệ">Đại số quan hệ</option>
+          </select>
+          <label class="dl-label" for="fbTopic">Nội dung chủ đề đề xuất *</label>
+          <textarea id="fbTopic" class="dl-textarea" rows="4" required placeholder="Mô tả chủ đề hoặc bài tập bạn muốn giảng viên bổ sung..."></textarea>
+          <div id="fbMsg"></div>
+          <div style="margin-top:12px;">
+            <button type="submit" class="dl-btn red">📨 Gửi góp ý</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="dl-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <h2 style="margin:0;">Danh sách đề xuất đã gửi (Read)</h2>
+          <select id="fbFilter" class="dl-select" style="width:auto;">
+            <option value="all">Tất cả trạng thái</option>
+            <option value="pending">Đang chờ duyệt</option>
+            <option value="approved">Đã tiếp nhận</option>
+          </select>
+        </div>
+        <div id="fbList"></div>
+      </section>
+    </div>
+  </main>
+  <footer class="dl-footer">DataLesson · BNQ (BTL-22 CSE122) — Giao diện Khách: visitor-topic-feedback.html</footer>
+  <script src="../../js/pages-shared.js"></script>
+  <script>
+    DataLessonMock.renderNav("visitor", "visitor-topic-feedback.html");
+    let db = null;
+    async function init() {
+      db = await DataLessonMock.load();
+      db.topicFeedbacks = db.topicFeedbacks || [];
+      renderList();
+    }
+    function renderList() {
+      const f = document.getElementById("fbFilter").value;
+      const list = db.topicFeedbacks.filter((x) => f === "all" || x.status === f);
+      const wrap = document.getElementById("fbList");
+      if (!list.length) {
+        wrap.innerHTML = '<div class="dl-state">Chưa có đề xuất nào khớp bộ lọc.</div>';
+        return;
+      }
+      wrap.innerHTML = list.map((it) => `
+        <article style="padding:12px;border:1px solid var(--dl-border);border-radius:12px;margin-bottom:10px;background:#FFFBF5;">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+            <strong>${DataLessonMock.esc(it.category)}</strong>
+            <span class="dl-badge ${it.status === "approved" ? "ok" : "warn"}">${it.status === "approved" ? "Đã tiếp nhận" : "Đang chờ"}</span>
+          </div>
+          <p style="margin:6px 0;font-size:0.9rem;">${DataLessonMock.esc(it.topic)}</p>
+          <small style="color:var(--dl-brown-muted);">Bởi ${DataLessonMock.esc(it.author)} · ${DataLessonMock.esc(it.createdAt || "")}</small>
+        </article>`).join("");
+    }
+    document.getElementById("fbFilter").addEventListener("change", renderList);
+    document.getElementById("feedbackForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const author = document.getElementById("fbAuthor").value.trim();
+      const email = document.getElementById("fbEmail").value.trim();
+      const category = document.getElementById("fbCat").value;
+      const topic = document.getElementById("fbTopic").value.trim();
+      const msg = document.getElementById("fbMsg");
+      if (!author || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || topic.length < 10) {
+        msg.innerHTML = '<div class="dl-alert err">Vui lòng nhập đầy đủ họ tên, email hợp lệ và nội dung tối thiểu 10 ký tự.</div>';
+        return;
+      }
+      db.topicFeedbacks.unshift({
+        id: "fb-" + Date.now(),
+        author, email, category, topic,
+        status: "pending",
+        createdAt: new Date().toISOString().slice(0, 10)
+      });
+      DataLessonMock.save(db);
+      e.target.reset();
+      msg.innerHTML = '<div class="dl-alert ok">✅ Cảm ơn bạn! Đề xuất đã được lưu với trạng thái Đang chờ duyệt.</div>';
+      renderList();
+    });
+    init();
+  </script>
+</body>
+</html>
