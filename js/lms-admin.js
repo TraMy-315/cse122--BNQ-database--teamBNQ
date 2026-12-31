@@ -11,10 +11,33 @@
     statusFilter: "",
     dashboard: null,
     users: [],
+    chapters: [],
     alerts: [],
     accessRequests: [],
     activity: null,
+    usingMock: false,
   };
+
+  async function loadMockDb() {
+    const KEY = "datalesson_btl22_store_v1";
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    try {
+      const r = await fetch("db.json");
+      if (r.ok) {
+        const d = await r.json();
+        try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {}
+        return d;
+      }
+    } catch {}
+    return { users: [], chapters: [], exercises: [], schemaBlueprints: [], topicFeedbacks: [] };
+  }
+
+  function saveMockDb(db) {
+    try { localStorage.setItem("datalesson_btl22_store_v1", JSON.stringify(db)); } catch {}
+  }
 
   function renderBarChart(title, series, valueKey, unit, altClass = "") {
     const recent = (series || []).slice(-14);
@@ -38,25 +61,85 @@
   }
 
   async function fetchAdminTabData() {
+    adminState.usingMock = false;
     if (adminState.tab === "dashboard") {
       const res = await LMS.api(`/api/admin/dashboard?range=${encodeURIComponent(adminState.range)}`);
-      if (res.ok) adminState.dashboard = res;
+      if (res.ok) {
+        adminState.dashboard = res;
+      } else {
+        adminState.usingMock = true;
+        const localUsers = window.BNQLocalBackend?.getAdminUsers?.()?.users || [];
+        const db = await loadMockDb();
+        const users = localUsers.length ? localUsers : (db.users || []);
+        const today = new Date();
+        const series = Array.from({ length: 7 }, (_, i) => {
+          const dt = new Date(today.getTime() - (6 - i) * 86400000);
+          return {
+            date: dt.toISOString().slice(0, 10),
+            activeMinutes: 35 + ((i * 17) % 45),
+            visits: 12 + ((i * 7) % 18),
+            activeUsers: Math.max(2, Math.min(users.length, 3 + (i % 4))),
+          };
+        });
+        adminState.dashboard = {
+          ok: true,
+          kpis: {
+            totalUsers: users.length,
+            totalStudents: users.filter((u) => u.role === "student").length,
+            totalLecturers: users.filter((u) => u.role === "lecturer").length,
+            activeUsers24h: users.filter((u) => u.status !== "disabled" && u.status !== "locked").length,
+            newUsersRange: 3,
+            totalClasses: (db.courses || []).length || 2,
+            totalAssignments: (db.exercises || []).length || 4,
+            totalExams: (db.chapters || []).length || 6,
+            totalActiveMinutes: series.reduce((s, r) => s + r.activeMinutes, 0),
+            openSecurityAlerts: 0,
+          },
+          series,
+        };
+      }
     } else if (adminState.tab === "users") {
       const qs = new URLSearchParams();
       if (adminState.search) qs.set("q", adminState.search);
       if (adminState.roleFilter) qs.set("role", adminState.roleFilter);
       if (adminState.statusFilter) qs.set("status", adminState.statusFilter);
       const res = await LMS.api(`/api/admin/users?${qs.toString()}`);
-      if (res.ok) adminState.users = res.users || [];
+      if (res.ok) {
+        adminState.users = res.users || [];
+      } else {
+        adminState.usingMock = true;
+        const localUsers = window.BNQLocalBackend?.getAdminUsers?.()?.users || [];
+        let list = localUsers.map((u) => ({
+          username: u.username,
+          full_name: u.full_name,
+          email: u.email,
+          role: u.role,
+          status: u.status || "active",
+          xp: u.xp || 0,
+        }));
+        if (adminState.search) {
+          const kw = adminState.search.toLowerCase();
+          list = list.filter((u) => `${u.username} ${u.full_name} ${u.email}`.toLowerCase().includes(kw));
+        }
+        if (adminState.roleFilter) list = list.filter((u) => u.role === adminState.roleFilter);
+        if (adminState.statusFilter) list = list.filter((u) => u.status === adminState.statusFilter);
+        adminState.users = list;
+      }
+    } else if (adminState.tab === "courses") {
+      const db = await loadMockDb();
+      adminState.chapters = db.chapters || [];
     } else if (adminState.tab === "security") {
       const res = await LMS.api("/api/admin/security/alerts");
       if (res.ok) adminState.alerts = res.alerts || [];
+      else adminState.alerts = [];
     } else if (adminState.tab === "access") {
       const res = await LMS.api("/api/admin/access-requests");
       if (res.ok) adminState.accessRequests = res.requests || [];
+      else adminState.accessRequests = [];
     } else if (adminState.tab === "activity") {
       const res = await LMS.api("/api/admin/activity");
       if (res.ok) adminState.activity = res;
+      else adminState.activity = { activeNow: [], recentLogs: [] };
     }
   }
 
@@ -64,10 +147,25 @@
     const root = $("#lmsAdminRoot");
     if (!root) return;
 
-    const tabsHtml = `
+    const quickBannerHtml = `
+      <div class="lms-card" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:#FFFBF5;border:1.5px solid #E4D5C1;">
+        <div>
+          <strong style="color:#4E2B15;">🛡️ 3 Bảng Quản trị chuẩn (BTL-22):</strong>
+          <span style="font-size:0.85rem;color:#725544;">Mở nhanh từng trang chuyên biệt hoặc quay về Trang chủ</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-outline-brown btn-sm" id="admGoHomeBtn">🏠 Về Trang chủ</button>
+          <a class="btn-outline-brown btn-sm" href="pages/admin/admin-dashboard.html" style="text-decoration:none;">📊 Bảng 1: Tổng quan Admin</a>
+          <a class="btn-outline-brown btn-sm" href="pages/admin/admin-user-management.html" style="text-decoration:none;">👥 Bảng 2: Quản lý người dùng</a>
+          <a class="btn-solid-brown btn-sm" href="pages/admin/admin-course-config.html" style="text-decoration:none;">⚙️ Bảng 3: Cấu hình khóa học</a>
+        </div>
+      </div>`;
+
+    const tabsHtml = quickBannerHtml + `
       <div class="lms-tabs">
-        <button class="lms-tab-btn ${adminState.tab === "dashboard" ? "active" : ""}" data-admtab="dashboard"><i class="bi bi-graph-up me-1"></i> Dashboard Thống kê</button>
-        <button class="lms-tab-btn ${adminState.tab === "users" ? "active" : ""}" data-admtab="users"><i class="bi bi-people-fill me-1"></i> Quản lý Tài khoản</button>
+        <button class="lms-tab-btn ${adminState.tab === "dashboard" ? "active" : ""}" data-admtab="dashboard"><i class="bi bi-graph-up me-1"></i> 1. Dashboard Thống kê</button>
+        <button class="lms-tab-btn ${adminState.tab === "users" ? "active" : ""}" data-admtab="users"><i class="bi bi-people-fill me-1"></i> 2. Quản lý Tài khoản</button>
+        <button class="lms-tab-btn ${adminState.tab === "courses" ? "active" : ""}" data-admtab="courses"><i class="bi bi-book-half me-1"></i> 3. Cấu hình Khóa học</button>
         <button class="lms-tab-btn ${adminState.tab === "access" ? "active" : ""}" data-admtab="access"><i class="bi bi-person-check-fill me-1"></i> Yêu cầu quyền /admin</button>
         <button class="lms-tab-btn ${adminState.tab === "security" ? "active" : ""}" data-admtab="security"><i class="bi bi-shield-exclamation me-1"></i> Cảnh báo IP &amp; Bảo mật</button>
         <button class="lms-tab-btn ${adminState.tab === "activity" ? "active" : ""}" data-admtab="activity"><i class="bi bi-clock-history me-1"></i> Nhật ký Hoạt động</button>
@@ -225,6 +323,32 @@
             </table>
           </div>
         </div>`;
+    } else if (adminState.tab === "courses") {
+      const chRows = (adminState.chapters || []).map((c) => `
+        <tr>
+          <td><strong>${escHtml(c.order ?? c.id)}</strong></td>
+          <td>${escHtml(c.title)}</td>
+          <td>${escHtml(c.lessonCount ?? 3)} bài</td>
+          <td><span class="lms-badge ${c.status === "published" ? "green" : "amber"}">${escHtml(c.status || "published")}</span></td>
+          <td>
+            <button class="btn-outline-brown btn-sm adm-toggle-ch" data-chid="${escHtml(c.id)}">
+              ${c.status === "published" ? "Lưu trữ" : "Xuất bản"}
+            </button>
+          </td>
+        </tr>`).join("");
+      bodyHtml = `
+        <div class="lms-card">
+          <div class="lms-card-head">
+            <h3>📚 Quản lý Chương học &amp; Dataset mẫu SQL</h3>
+            <a class="btn-solid-brown btn-sm" href="pages/admin/admin-course-config.html" style="text-decoration:none;">Mở toàn màn hình Cấu hình khóa học →</a>
+          </div>
+          <div class="lms-table-wrap">
+            <table class="lms-table">
+              <thead><tr><th>STT</th><th>Tên chương</th><th>Số bài</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+              <tbody>${chRows || '<tr><td colspan="5" class="lms-empty">Chưa có dữ liệu chương học.</td></tr>'}</tbody>
+            </table>
+          </div>
+        </div>`;
     } else if (adminState.tab === "security") {
       const cards = adminState.alerts.map((a) => `
         <div class="lms-item-card">
@@ -347,12 +471,36 @@
       });
     }
 
+    const goHomeBtn = $("#admGoHomeBtn", root);
+    if (goHomeBtn) {
+      goHomeBtn.addEventListener("click", () => {
+        if (typeof window.switchView === "function") window.switchView("home");
+      });
+    }
+
+    root.querySelectorAll(".adm-toggle-ch").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const db = await loadMockDb();
+        const ch = (db.chapters || []).find((x) => String(x.id) === String(btn.dataset.chid));
+        if (ch) {
+          ch.status = ch.status === "published" ? "archived" : "published";
+          saveMockDb(db);
+          showToast(`Đã chuyển "${ch.title}" sang trạng thái ${ch.status}.`);
+          await fetchAdminTabData();
+          renderAdminUI();
+        }
+      });
+    });
+
     root.querySelectorAll(".adm-role-sel").forEach((sel) => {
       sel.addEventListener("change", async () => {
-        const res = await LMS.api("/api/admin/users/role", "POST", {
+        let res = await LMS.api("/api/admin/users/role", "POST", {
           targetUsername: sel.dataset.user,
           role: sel.value,
         });
+        if (!res.ok && window.BNQLocalBackend?.updateUserRole) {
+          res = window.BNQLocalBackend.updateUserRole({ targetUsername: sel.dataset.user, role: sel.value });
+        }
         if (!res.ok) showToast(res.error || "Không thể đổi vai trò.");
         else showToast(`Đã đổi vai trò @${sel.dataset.user} thành ${sel.value}.`);
         await fetchAdminTabData();
