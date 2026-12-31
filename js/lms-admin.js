@@ -148,27 +148,18 @@
     if (!root) return;
 
     const quickBannerHtml = `
-      <div class="lms-card" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:#FFFBF5;border:1.5px solid #E4D5C1;">
-        <div>
-          <strong style="color:#4E2B15;">🛡️ 3 Bảng Quản trị chuẩn (BTL-22):</strong>
-          <span style="font-size:0.85rem;color:#725544;">Mở nhanh từng trang chuyên biệt hoặc quay về Trang chủ</span>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn-outline-brown btn-sm" id="admGoHomeBtn">🏠 Về Trang chủ</button>
-          <a class="btn-outline-brown btn-sm" href="pages/admin/admin-dashboard.html" style="text-decoration:none;">📊 Bảng 1: Tổng quan Admin</a>
-          <a class="btn-outline-brown btn-sm" href="pages/admin/admin-user-management.html" style="text-decoration:none;">👥 Bảng 2: Quản lý người dùng</a>
-          <a class="btn-solid-brown btn-sm" href="pages/admin/admin-course-config.html" style="text-decoration:none;">⚙️ Bảng 3: Cấu hình khóa học</a>
-        </div>
+      <div class="lms-card" style="margin-bottom:14px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:#FFFDF8;border:1.5px solid #E4D5C1;padding:12px 16px;">
+        <button type="button" class="btn-outline-brown btn-sm" id="admGoHomeBtn">🏠 Về Trang chủ</button>
+        <a class="btn-outline-brown btn-sm" href="pages/admin/admin-dashboard.html" style="text-decoration:none;">📊 Tổng quan Admin</a>
+        <a class="btn-outline-brown btn-sm" href="pages/admin/admin-user-management.html" style="text-decoration:none;">👥 Quản lý người dùng</a>
+        <a class="btn-solid-brown btn-sm" href="pages/admin/admin-course-config.html" style="text-decoration:none;">⚙️ Cấu hình khóa học</a>
       </div>`;
 
     const tabsHtml = quickBannerHtml + `
       <div class="lms-tabs">
-        <button class="lms-tab-btn ${adminState.tab === "dashboard" ? "active" : ""}" data-admtab="dashboard"><i class="bi bi-graph-up me-1"></i> 1. Dashboard Thống kê</button>
-        <button class="lms-tab-btn ${adminState.tab === "users" ? "active" : ""}" data-admtab="users"><i class="bi bi-people-fill me-1"></i> 2. Quản lý Tài khoản</button>
-        <button class="lms-tab-btn ${adminState.tab === "courses" ? "active" : ""}" data-admtab="courses"><i class="bi bi-book-half me-1"></i> 3. Cấu hình Khóa học</button>
-        <button class="lms-tab-btn ${adminState.tab === "access" ? "active" : ""}" data-admtab="access"><i class="bi bi-person-check-fill me-1"></i> Yêu cầu quyền /admin</button>
-        <button class="lms-tab-btn ${adminState.tab === "security" ? "active" : ""}" data-admtab="security"><i class="bi bi-shield-exclamation me-1"></i> Cảnh báo IP &amp; Bảo mật</button>
-        <button class="lms-tab-btn ${adminState.tab === "activity" ? "active" : ""}" data-admtab="activity"><i class="bi bi-clock-history me-1"></i> Nhật ký Hoạt động</button>
+        <button class="lms-tab-btn ${adminState.tab === "dashboard" ? "active" : ""}" data-admtab="dashboard"><i class="bi bi-graph-up me-1"></i> Tổng quan Admin</button>
+        <button class="lms-tab-btn ${adminState.tab === "users" ? "active" : ""}" data-admtab="users"><i class="bi bi-people-fill me-1"></i> Quản lý người dùng</button>
+        <button class="lms-tab-btn ${adminState.tab === "courses" ? "active" : ""}" data-admtab="courses"><i class="bi bi-book-half me-1"></i> Cấu hình khóa học</button>
       </div>`;
 
     let bodyHtml = "";

@@ -29,7 +29,6 @@ body {
   margin: 0;
   font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
   background-color: var(--dl-cream);
-  background-image: url("data:image/svg+xml,%3Csvg width='180' height='180' viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M28 18L31 26L39 29L31 32L28 40L25 32L17 29L25 26Z' fill='%238D5B4C' fill-opacity='0.24'/%3E%3Cpath d='M138 36L140 41L145 43L140 45L138 50L136 45L131 43L136 41Z' fill='%23A8776A' fill-opacity='0.24'/%3E%3Cpath d='M86 92L89 99L96 102L89 105L86 112L83 105L76 102L83 99Z' fill='%238D5B4C' fill-opacity='0.24'/%3E%3Cpath d='M154 134L156 140L162 142L156 144L154 150L152 144L146 142L152 140Z' fill='%237A4B3E' fill-opacity='0.24'/%3E%3Cpath d='M36 144L38 148L42 150L38 152L36 156L34 152L30 150L34 148Z' fill='%23A8776A' fill-opacity='0.24'/%3E%3Ccircle cx='66' cy='50' r='1.5' fill='%23906459' fill-opacity='0.3'/%3E%3Ccircle cx='120' cy='158' r='1.5' fill='%23906459' fill-opacity='0.3'/%3E%3C/svg%3E");
   color: #3A2214;
   min-height: 100vh;
   display: flex;
@@ -132,6 +131,8 @@ body {
 
 /* ==================== MAIN CONTAINER ==================== */
 .dl-main {
+  position: relative;
+  z-index: 1;
   max-width: 1260px;
   width: 100%;
   margin: 0 auto;
@@ -388,6 +389,8 @@ body {
 .dl-alert.info { background: var(--dl-gold-soft); color: var(--dl-brown-deep); border: 1.5px solid #E6B800; }
 
 .dl-footer {
+  position: relative;
+  z-index: 1;
   border-top: 1.5px solid var(--dl-border);
   padding: 16px 20px;
   text-align: center;
