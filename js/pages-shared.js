@@ -137,8 +137,15 @@ window.DataLessonMock = (function () {
     header.innerHTML = `
       <div class="dl-topbar-inner">
         <a class="dl-brand" href="../../index.html">
-          <span class="dl-brand-badge">DL</span>
-          <span>DataLesson · BNQ</span>
+          <svg class="dl-brand-logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M35 8C20.5 8 10 19.2 10 33.5C10 47.8 21.5 58 35.8 58C43.5 58 50.4 54.4 55 48.6C45.5 50.8 34.5 45.2 31.2 35C27.9 24.8 32.8 14.2 42.2 10.2C39.9 8.8 37.5 8 35 8Z" fill="#FFE074" stroke="#4E2B15" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M46 14L48.2 19.8L54 22L48.2 24.2L46 30L43.8 24.2L38 22L43.8 19.8L46 14Z" fill="#FFE074" stroke="#4E2B15" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="54" cy="34" r="2.5" fill="#FFE074" stroke="#4E2B15" stroke-width="1.5"/>
+          </svg>
+          <div class="dl-brand-text">
+            <span class="dl-brand-title">BNQ</span>
+            <span class="dl-brand-sub">Cơ sở dữ liệu · DataLesson</span>
+          </div>
         </a>
         <nav class="dl-nav" aria-label="Điều hướng vai trò">
           ${items.map((it) => `<a href="${it.href}" class="${it.href === activeFile ? "active" : ""}">${it.label}</a>`).join("")}

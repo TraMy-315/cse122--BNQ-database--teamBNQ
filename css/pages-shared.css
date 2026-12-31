@@ -1,20 +1,26 @@
 /* Shared stylesheet for BTL-22 DataLesson Role-Based Pages (pages/*/*.html)
-   Consistent warm BNQ palette: Cream, Brown, Red Accent, Gold, White */
+   100% synced with main BNQ web theme (css/styles.css):
+   Warm Cream (#FBF5EA) + Sparkle BG, Deep Brown (#4E2B15), Soft Gold (#FFE074), Blue CTA (#445DE6), Warm Card (#FFFDF8) */
 :root {
   --dl-cream: #FBF5EA;
   --dl-cream-soft: #F3E9D8;
-  --dl-white: #FFFFFF;
-  --dl-brown-deep: #4A2511;
-  --dl-brown: #6B3A1E;
-  --dl-brown-muted: #7C5842;
-  --dl-border: #DECBB6;
+  --dl-white: #FFFDF8;
+  --dl-brown-deep: #4E2B15;
+  --dl-brown: #6E442A;
+  --dl-brown-dark: #3B1E0D;
+  --dl-brown-muted: #725544;
+  --dl-border: #E4D5C1;
   --dl-red: #B91C1C;
   --dl-red-soft: #FEE2E2;
-  --dl-gold: #F5B800;
-  --dl-gold-soft: #FEF3C7;
+  --dl-gold: #FFE074;
+  --dl-gold-strong: #E6B800;
+  --dl-gold-soft: #FFF4CC;
+  --dl-blue: #445DE6;
+  --dl-blue-hover: #354BC8;
   --dl-green: #15803D;
   --dl-green-soft: #DCFCE7;
-  --dl-shadow: 0 10px 28px rgba(74, 37, 17, 0.08);
+  --dl-shadow: 0 10px 28px rgba(78, 43, 21, 0.10);
+  --dl-shadow-card: 0 14px 34px rgba(78, 43, 21, 0.12);
 }
 
 * { box-sizing: border-box; }
@@ -22,31 +28,34 @@
 body {
   margin: 0;
   font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
-  background: var(--dl-cream);
-  color: var(--dl-brown-deep);
+  background-color: var(--dl-cream);
+  background-image: url("data:image/svg+xml,%3Csvg width='180' height='180' viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M28 18L31 26L39 29L31 32L28 40L25 32L17 29L25 26Z' fill='%238D5B4C' fill-opacity='0.24'/%3E%3Cpath d='M138 36L140 41L145 43L140 45L138 50L136 45L131 43L136 41Z' fill='%23A8776A' fill-opacity='0.24'/%3E%3Cpath d='M86 92L89 99L96 102L89 105L86 112L83 105L76 102L83 99Z' fill='%238D5B4C' fill-opacity='0.24'/%3E%3Cpath d='M154 134L156 140L162 142L156 144L154 150L152 144L146 142L152 140Z' fill='%237A4B3E' fill-opacity='0.24'/%3E%3Cpath d='M36 144L38 148L42 150L38 152L36 156L34 152L30 150L34 148Z' fill='%23A8776A' fill-opacity='0.24'/%3E%3Ccircle cx='66' cy='50' r='1.5' fill='%23906459' fill-opacity='0.3'/%3E%3Ccircle cx='120' cy='158' r='1.5' fill='%23906459' fill-opacity='0.3'/%3E%3C/svg%3E");
+  color: #3A2214;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
+/* ==================== NAVBAR (Matches index.html .navbar) ==================== */
 .dl-topbar {
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: 50;
   background: rgba(251, 245, 234, 0.96);
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(10px);
   border-bottom: 1.5px solid var(--dl-border);
+  box-shadow: 0 4px 16px rgba(78, 43, 21, 0.06);
 }
 
 .dl-topbar-inner {
-  max-width: 1240px;
+  max-width: 1320px;
   margin: 0 auto;
-  padding: 10px 18px;
+  padding: 10px 20px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
 }
 
 .dl-brand {
@@ -55,19 +64,31 @@ body {
   gap: 10px;
   text-decoration: none;
   color: var(--dl-brown-deep);
-  font-weight: 800;
-  font-size: 1.1rem;
 }
 
-.dl-brand-badge {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--dl-brown-deep), var(--dl-red));
-  color: var(--dl-gold);
-  display: grid;
-  place-items: center;
+.dl-brand-logo {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.dl-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.dl-brand-title {
+  font-family: "Baloo 2", sans-serif;
+  font-size: 1.35rem;
   font-weight: 800;
+  color: var(--dl-brown-deep);
+}
+
+.dl-brand-sub {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--dl-brown-muted);
 }
 
 .dl-nav {
@@ -81,176 +102,271 @@ body {
   text-decoration: none;
   color: var(--dl-brown-deep);
   font-size: 0.86rem;
-  font-weight: 600;
-  padding: 6px 12px;
+  font-weight: 700;
+  padding: 7px 14px;
   border-radius: 999px;
-  border: 1px solid transparent;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  border: 1.5px solid transparent;
+  transition: all 0.16s ease;
 }
 
 .dl-nav a:hover {
-  background: var(--dl-gold-soft);
-  border-color: var(--dl-gold);
+  background: var(--dl-cream-soft);
+  border-color: var(--dl-border);
 }
 
 .dl-nav a.active {
   background: var(--dl-brown-deep);
-  color: var(--dl-white);
+  color: var(--dl-gold);
+  box-shadow: 0 4px 12px rgba(78, 43, 21, 0.2);
 }
 
 .dl-role-pill {
-  font-size: 0.76rem;
-  font-weight: 700;
-  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 5px 12px;
   border-radius: 999px;
-  background: var(--dl-gold-soft);
+  background: var(--dl-gold);
   color: var(--dl-brown-deep);
-  border: 1px solid var(--dl-gold);
+  border: 1.5px solid var(--dl-brown-deep);
 }
 
+/* ==================== MAIN CONTAINER ==================== */
 .dl-main {
-  max-width: 1240px;
+  max-width: 1260px;
   width: 100%;
   margin: 0 auto;
-  padding: 24px 18px 48px;
+  padding: 28px 20px 56px;
   flex: 1;
 }
 
 .dl-page-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 20px;
-  padding-bottom: 14px;
-  border-bottom: 1.5px solid var(--dl-border);
+  gap: 16px;
+  margin-bottom: 22px;
+  padding: 20px 24px;
+  background: linear-gradient(135deg, #4E2B15 0%, #6E442A 100%);
+  color: #FFFDF8;
+  border-radius: 20px;
+  box-shadow: var(--dl-shadow-card);
+  border: 1.5px solid #3B1E0D;
 }
 
 .dl-page-head h1 {
   margin: 0;
   font-family: "Baloo 2", sans-serif;
   font-size: 1.75rem;
-  color: var(--dl-brown-deep);
+  color: var(--dl-gold);
 }
 
 .dl-page-head p {
   margin: 4px 0 0;
-  color: var(--dl-brown-muted);
-  font-size: 0.94rem;
+  color: #F3E9D8;
+  font-size: 0.93rem;
 }
 
-.dl-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.dl-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.dl-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.dl-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.dl-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.dl-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 
+/* ==================== CARDS & KPIS ==================== */
 .dl-card {
   background: var(--dl-white);
   border: 1.5px solid var(--dl-border);
-  border-radius: 16px;
-  padding: 18px;
+  border-radius: 18px;
+  padding: 20px 22px;
   box-shadow: var(--dl-shadow);
 }
 
 .dl-card h2, .dl-card h3 {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
+  font-family: "Baloo 2", sans-serif;
   color: var(--dl-brown-deep);
 }
 
 .dl-kpi {
   background: var(--dl-white);
   border: 1.5px solid var(--dl-border);
-  border-top: 4px solid var(--dl-brown);
-  border-radius: 14px;
-  padding: 14px 16px;
+  border-top: 5px solid var(--dl-brown-deep);
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: var(--dl-shadow);
+  transition: transform 0.15s ease;
 }
 
-.dl-kpi span { font-size: 0.8rem; color: var(--dl-brown-muted); font-weight: 600; }
-.dl-kpi strong { display: block; font-size: 1.55rem; margin-top: 4px; color: var(--dl-brown-deep); }
-.dl-kpi.red { border-top-color: var(--dl-red); }
-.dl-kpi.gold { border-top-color: var(--dl-gold); }
+.dl-kpi:hover {
+  transform: translateY(-2px);
+}
 
+.dl-kpi span {
+  font-size: 0.82rem;
+  color: var(--dl-brown-muted);
+  font-weight: 700;
+}
+
+.dl-kpi strong {
+  display: block;
+  font-family: "Baloo 2", sans-serif;
+  font-size: 1.8rem;
+  margin-top: 4px;
+  color: var(--dl-brown-deep);
+}
+
+.dl-kpi.red { border-top-color: var(--dl-red); }
+.dl-kpi.gold { border-top-color: var(--dl-gold-strong); }
+
+/* ==================== BUTTONS (Matches index.html BNQ buttons) ==================== */
 .dl-btn {
-  border: none;
-  border-radius: 10px;
-  padding: 9px 15px;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  padding: 9px 16px;
   font-family: inherit;
   font-weight: 700;
   font-size: 0.88rem;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   text-decoration: none;
+  transition: all 0.16s ease;
 }
 
-.dl-btn.primary { background: var(--dl-brown-deep); color: var(--dl-white); }
-.dl-btn.red { background: var(--dl-red); color: var(--dl-white); }
-.dl-btn.gold { background: var(--dl-gold); color: var(--dl-brown-deep); }
-.dl-btn.outline { background: var(--dl-white); color: var(--dl-brown-deep); border: 1.5px solid var(--dl-brown); }
-.dl-btn.sm { padding: 6px 10px; font-size: 0.8rem; }
+.dl-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(0.96);
+}
 
+.dl-btn.primary {
+  background: var(--dl-brown-deep);
+  color: #FFFDF8;
+  box-shadow: 0 4px 12px rgba(78, 43, 21, 0.2);
+}
+
+.dl-page-head .dl-btn.primary {
+  background: var(--dl-gold);
+  color: var(--dl-brown-deep);
+  border-color: var(--dl-gold);
+}
+
+.dl-btn.red {
+  background: var(--dl-blue);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(68, 93, 230, 0.24);
+}
+
+.dl-btn.red:hover {
+  background: var(--dl-blue-hover);
+}
+
+.dl-btn.gold {
+  background: var(--dl-gold);
+  color: var(--dl-brown-deep);
+  border-color: #D9B036;
+}
+
+.dl-btn.outline {
+  background: var(--dl-cream);
+  color: var(--dl-brown-deep);
+  border: 1.5px solid var(--dl-brown);
+}
+
+.dl-btn.outline:hover {
+  background: var(--dl-cream-soft);
+}
+
+.dl-btn.sm {
+  padding: 6px 11px;
+  font-size: 0.8rem;
+  border-radius: 9px;
+}
+
+/* ==================== FORM CONTROLS ==================== */
 .dl-input, .dl-select, .dl-textarea {
   width: 100%;
-  padding: 9px 12px;
-  border-radius: 10px;
+  padding: 10px 13px;
+  border-radius: 12px;
   border: 1.5px solid var(--dl-border);
-  background: var(--dl-white);
+  background: #FFFFFF;
   color: var(--dl-brown-deep);
   font-family: inherit;
   font-size: 0.9rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dl-input:focus, .dl-select:focus, .dl-textarea:focus {
+  outline: none;
+  border-color: var(--dl-brown-deep);
+  box-shadow: 0 0 0 3px rgba(78, 43, 21, 0.12);
 }
 
 .dl-label {
   display: block;
   font-size: 0.84rem;
   font-weight: 700;
-  margin: 10px 0 4px;
+  margin: 10px 0 5px;
   color: var(--dl-brown-deep);
 }
 
+/* ==================== BADGES & TABLES ==================== */
 .dl-badge {
   display: inline-block;
-  padding: 3px 9px;
+  padding: 4px 10px;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: 0.76rem;
   font-weight: 700;
 }
 
-.dl-badge.ok { background: var(--dl-green-soft); color: var(--dl-green); }
-.dl-badge.warn { background: var(--dl-gold-soft); color: #92400E; }
-.dl-badge.err { background: var(--dl-red-soft); color: var(--dl-red); }
-.dl-badge.muted { background: var(--dl-cream-soft); color: var(--dl-brown-muted); }
+.dl-badge.ok { background: var(--dl-green-soft); color: var(--dl-green); border: 1px solid #86EFAC; }
+.dl-badge.warn { background: var(--dl-gold-soft); color: #92400E; border: 1px solid #F59E0B; }
+.dl-badge.err { background: var(--dl-red-soft); color: var(--dl-red); border: 1px solid #FCA5A5; }
+.dl-badge.muted { background: var(--dl-cream-soft); color: var(--dl-brown-muted); border: 1px solid var(--dl-border); }
 
-.dl-table-wrap { width: 100%; overflow-x: auto; }
+.dl-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1.5px solid var(--dl-border);
+}
+
 .dl-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.88rem;
+  background: #FFFFFF;
 }
+
 .dl-table th, .dl-table td {
-  padding: 10px 12px;
+  padding: 11px 14px;
   border-bottom: 1px solid var(--dl-border);
   text-align: left;
 }
+
 .dl-table th {
   background: var(--dl-cream-soft);
   color: var(--dl-brown-deep);
-  font-weight: 700;
+  font-weight: 800;
+}
+
+.dl-table tbody tr:hover {
+  background: #FFFBF2;
 }
 
 .dl-state {
   padding: 22px;
-  border-radius: 12px;
+  border-radius: 14px;
   border: 1.5px dashed var(--dl-border);
   background: var(--dl-cream-soft);
   text-align: center;
   color: var(--dl-brown-muted);
+  font-weight: 600;
 }
 
 .dl-code {
   background: var(--dl-brown-deep);
-  color: #FFE074;
+  color: var(--dl-gold);
   padding: 12px 14px;
   border-radius: 12px;
   font-family: "JetBrains Mono", monospace;
@@ -260,22 +376,25 @@ body {
 }
 
 .dl-alert {
-  padding: 10px 14px;
-  border-radius: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
   font-size: 0.88rem;
+  font-weight: 600;
   margin-top: 10px;
 }
-.dl-alert.ok { background: var(--dl-green-soft); color: var(--dl-green); border: 1px solid #86EFAC; }
-.dl-alert.err { background: var(--dl-red-soft); color: var(--dl-red); border: 1px solid #FCA5A5; }
-.dl-alert.info { background: var(--dl-gold-soft); color: var(--dl-brown-deep); border: 1px solid var(--dl-gold); }
+
+.dl-alert.ok { background: var(--dl-green-soft); color: var(--dl-green); border: 1.5px solid #86EFAC; }
+.dl-alert.err { background: var(--dl-red-soft); color: var(--dl-red); border: 1.5px solid #FCA5A5; }
+.dl-alert.info { background: var(--dl-gold-soft); color: var(--dl-brown-deep); border: 1.5px solid #E6B800; }
 
 .dl-footer {
-  border-top: 1px solid var(--dl-border);
-  padding: 14px 18px;
+  border-top: 1.5px solid var(--dl-border);
+  padding: 16px 20px;
   text-align: center;
-  font-size: 0.82rem;
+  font-size: 0.83rem;
+  font-weight: 600;
   color: var(--dl-brown-muted);
-  background: var(--dl-white);
+  background: rgba(255, 253, 248, 0.92);
 }
 
 @media (max-width: 900px) {
@@ -286,5 +405,6 @@ body {
 
 @media (max-width: 540px) {
   .dl-grid-4 { grid-template-columns: 1fr; }
+  .dl-page-head { padding: 16px; }
   .dl-page-head h1 { font-size: 1.4rem; }
 }
